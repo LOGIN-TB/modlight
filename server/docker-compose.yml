@@ -31,11 +31,16 @@ services:
       - MODLIGHT_LANG=${MODLIGHT_LANG:-en}
       # The box asks api.ipify.org once for the public IP; false turns that off.
       - PUBLIC_IP_LOOKUP=${PUBLIC_IP_LOOKUP:-true}
+      # Optional: ModLight Cloud. The activation code from your account at modlight.cloud; on the first
+      # start the server opens a tunnel and is reachable at https://<name>.modlight.cloud, without a
+      # public IP or an open port. Later: docker exec <container> modlight-cloud <CODE>.
+      - MODLIGHT_CLOUD_CODE=${MODLIGHT_CLOUD_CODE:-}
     volumes:
       # Database and master key. Back it up; losing it means pairing again and re-adding models.
       - modlight-data:/data
     ports:
-      # Remove this line when a reverse proxy on the same host forwards to the container.
+      # Remove this line when a reverse proxy on the same host forwards to the container, or when
+      # ModLight Cloud is the only way in (the tunnel needs no open port).
       - "8080:8080"
 volumes:
   modlight-data:

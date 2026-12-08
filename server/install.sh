@@ -15,6 +15,8 @@
 #   MODLIGHT_DIR   the folder to use
 #   MODLIGHT_LANG  de or en for the box (default: from LANG)
 #   HOST_IP        this machine's address in your network (default: found out, private ones only)
+#   MODLIGHT_CLOUD_CODE  an activation code from modlight.cloud: the server is then reachable at
+#                  https://<name>.modlight.cloud through a tunnel, without a public IP or open port
 #
 # Everything is wrapped in main() so that `curl … | sh` reads the whole script before running it.
 
@@ -81,6 +83,15 @@ main() {
     sleep 1
   done
 
+  # ModLight Cloud: only when a code is given for this run, so an update does not activate again.
+  if [ -n "${MODLIGHT_CLOUD_CODE:-}" ]; then
+    say "Activating ModLight Cloud …" "Aktiviere ModLight Cloud …"
+    $COMPOSE exec -T -e "MODLIGHT_LANG=$LANGUAGE" "$SERVICE" modlight-cloud "$MODLIGHT_CLOUD_CODE" </dev/null \
+      || say "ModLight Cloud was not activated (see above). Later: $COMPOSE exec $SERVICE modlight-cloud <CODE>" \
+             "ModLight Cloud wurde nicht aktiviert (siehe oben). Später: $COMPOSE exec $SERVICE modlight-cloud <CODE>"
+    # The server starts the tunnel on its next round, within 30 seconds; the box shows the address.
+  fi
+
   # The box, with what only the host knows: its address and the port it publishes.
   published=$($COMPOSE port "$SERVICE" 8080 </dev/null 2>/dev/null | head -n 1 | sed 's/.*://') || published=""
   set -- -e "MODLIGHT_LANG=$LANGUAGE"
@@ -95,6 +106,8 @@ main() {
       "Erneut anzeigen:  cd $(pwd) && $COMPOSE exec $SERVICE modlight-info"
   say "New pairing code: cd $(pwd) && $COMPOSE exec $SERVICE modlight-code" \
       "Neuer Kopplungscode: cd $(pwd) && $COMPOSE exec $SERVICE modlight-code"
+  say "ModLight Cloud:   cd $(pwd) && $COMPOSE exec $SERVICE modlight-cloud status" \
+      "ModLight Cloud:   cd $(pwd) && $COMPOSE exec $SERVICE modlight-cloud status"
 }
 
 say() { if [ "$LANGUAGE" = de ]; then printf '%s\n' "$2"; else printf '%s\n' "$1"; fi; }

@@ -307,6 +307,16 @@ extension AppModel {
         await reloadState()
     }
 
+    /// Reaches the server at another address from now on, e.g. its ModLight Cloud address instead of
+    /// one in the home network. The pairing stays: the device token belongs to the server, not the address.
+    func moveServer(_ id: UUID, to url: URL) async {
+        _ = try? await manager.store.update { state in
+            if let index = state.servers.firstIndex(where: { $0.id == id }) { state.servers[index].baseURL = url }
+        }
+        await reloadState()
+        await refreshServer(id)
+    }
+
     /// Changes the server's settings; returns an error sentence, or nil.
     @discardableResult
     func updateServer(_ id: UUID, _ change: ServerSettingsChange) async -> String? {

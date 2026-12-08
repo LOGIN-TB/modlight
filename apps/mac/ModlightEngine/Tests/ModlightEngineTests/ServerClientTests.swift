@@ -169,3 +169,27 @@ struct TelemetryDecodingTests {
         #expect(broken.telemetry.isEmpty)
     }
 }
+
+@Suite("ModLight Cloud status")
+struct CloudStatusDecodingTests {
+    private func snapshot(_ cloud: String) throws -> ServerSnapshot {
+        let text = #"{"version":"0.15.0","models":[],"runs":{},"settings":{"dailyLimitUsd":10,"monthlyLimitUsd":100,"heartbeatMinutes":15,"wakeWaitSeconds":600,"deleteStoppedAfterDays":3,"wakeOnRequest":true,"hostingRegion":"anywhere","secureCloudOnly":false,"timezone":"UTC","hasRunpodKey":true,"hasHuggingFaceToken":false},"spendByDay":{},"spend":{"todayUsd":0,"monthUsd":0,"dailyLimitUsd":10,"monthlyLimitUsd":100},"costPerHour":0"#
+            + (cloud.isEmpty ? "" : #","cloud":"# + cloud) + "}"
+        return try ServerClient.decoder.decode(ServerSnapshot.self, from: Data(text.utf8))
+    }
+
+    @Test("an active subscription gives the address from anywhere, with /v1 for agents")
+    func active() throws {
+        let s = try snapshot(#"{"activated":true,"url":"https://blue-falcon.modlight.cloud","status":"active","tunnel":"connected","lastHandshakeAt":"2026-12-08T10:00:00.123Z","lastHeartbeatAt":"2026-12-08T09:00:00Z","activatedAt":"2026-12-01T09:00:00Z","lastError":null,"accountUrl":"https://modlight.cloud"}"#)
+        #expect(s.cloud?.tunnel == .connected)
+        #expect(s.cloud?.gatewayURL == "https://blue-falcon.modlight.cloud/v1")
+        #expect(s.cloud?.lastHandshakeAt != nil)
+    }
+
+    @Test("expired or replaced: no address; an older server or an unknown value: no cloud, the snapshot stays")
+    func notReachable() throws {
+        #expect(try snapshot(#"{"activated":true,"url":"https://x.modlight.cloud","status":"expired","tunnel":"off","lastHandshakeAt":null,"lastHeartbeatAt":null,"activatedAt":null,"lastError":null,"accountUrl":"https://modlight.cloud"}"#).cloud?.reachableURL == nil)
+        #expect(try snapshot("").cloud == nil)
+        #expect(try snapshot(#"{"activated":true,"tunnel":"warp"}"#).cloud == nil)
+    }
+}

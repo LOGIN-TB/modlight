@@ -96,6 +96,9 @@ Both run by the same rules (shared cases in [`spec/`](spec/README.md)) and can b
 time; the app shows the Mac and every server side by side. Set up a server with
 [`server/`](server/README.md): one command on the server, which then shows address and pairing
 code, then **Add Server…** in the app.
+Without a public IP or open port, the optional ModLight Cloud subscription makes a server reachable
+from anywhere at `https://<name>.modlight.cloud` through a tunnel the server opens itself
+([server/README.md](server/README.md#modlight-cloud)).
 
 **Hosting per model:** anywhere, EU only, or EU and EEA, optionally Secure Cloud only. RunPod treats
 regions as a preference, so Modlight checks where each pod landed and deletes it if it is outside.

@@ -1457,6 +1457,56 @@
         }
       }
     },
+    "Activate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivieren"
+          }
+        }
+      }
+    },
+    "Activated elsewhere: enter the code again to use it here": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderswo aktiviert: Code erneut eingeben, um ihn hier zu nutzen"
+          }
+        }
+      }
+    },
+    "Activating…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiviere …"
+          }
+        }
+      }
+    },
+    "Activation code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktivierungscode"
+          }
+        }
+      }
+    },
+    "Active": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktiv"
+          }
+        }
+      }
+    },
     "Add First Model…": {
       "localizations": {
         "de": {
@@ -1703,6 +1753,16 @@
         }
       }
     },
+    "Address from anywhere": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse von überall"
+          }
+        }
+      }
+    },
     "Address in the network": {
       "localizations": {
         "de": {
@@ -1773,6 +1833,16 @@
         }
       }
     },
+    "Agents connect": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenten verbinden sich"
+          }
+        }
+      }
+    },
     "Agents get an error until a %@ is added (Settings → Providers → %@).": {
       "localizations": {
         "de": {
@@ -1785,6 +1855,16 @@
           "stringUnit": {
             "state": "new",
             "value": "Agents get an error until a %1$@ is added (Settings → Providers → %2$@)."
+          }
+        }
+      }
+    },
+    "Agents keep using their access keys. The connection is encrypted up to modlight.cloud and from there through the tunnel to the server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenten nutzen weiter ihre Zugangsschlüssel. Die Verbindung ist bis modlight.cloud verschlüsselt und von dort durch den Tunnel bis zum Server."
           }
         }
       }
@@ -2025,6 +2105,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bei einem Limit stoppt der Server seine Pods, startet oder weckt sie nicht wieder und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab. Tage zählen in der Zeitzone des Servers."
+          }
+        }
+      }
+    },
+    "At this app's address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über die Adresse dieser App"
           }
         }
       }
@@ -2959,6 +3049,36 @@
         }
       }
     },
+    "Disconnect": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trennen"
+          }
+        }
+      }
+    },
+    "Disconnect from ModLight Cloud?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von ModLight Cloud trennen?"
+          }
+        }
+      }
+    },
+    "Disconnect…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trennen …"
+          }
+        }
+      }
+    },
     "Disk": {
       "localizations": {
         "de": {
@@ -3189,6 +3309,16 @@
         }
       }
     },
+    "Expired": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgelaufen"
+          }
+        }
+      }
+    },
     "Extend": {
       "localizations": {
         "de": {
@@ -3395,6 +3525,16 @@
         }
       }
     },
+    "From anywhere (ModLight Cloud)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von überall (ModLight Cloud)"
+          }
+        }
+      }
+    },
     "From other Macs": {
       "localizations": {
         "de": {
@@ -3481,6 +3621,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Allgemein"
+          }
+        }
+      }
+    },
+    "Get ModLight Cloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight Cloud buchen"
           }
         }
       }
@@ -3761,6 +3911,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mit einem Befehl installieren"
+          }
+        }
+      }
+    },
+    "Interrupted, retrying": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unterbrochen, neuer Versuch läuft"
           }
         }
       }
@@ -4087,6 +4247,16 @@
         }
       }
     },
+    "Manage Subscription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abo verwalten"
+          }
+        }
+      }
+    },
     "Manage this model on this Mac again": {
       "localizations": {
         "de": {
@@ -4143,6 +4313,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Minute"
+          }
+        }
+      }
+    },
+    "ModLight Cloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight Cloud"
           }
         }
       }
@@ -4959,6 +5139,16 @@
         }
       }
     },
+    "Off": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus"
+          }
+        }
+      }
+    },
     "Off · nothing billed while stopped": {
       "localizations": {
         "de": {
@@ -5345,6 +5535,16 @@
         }
       }
     },
+    "Payment due: still active for a few days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahlung offen: noch einige Tage aktiv"
+          }
+        }
+      }
+    },
     "Per day": {
       "localizations": {
         "de": {
@@ -5591,6 +5791,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ratenlimits erscheinen nach der ersten Anfrage."
+          }
+        }
+      }
+    },
+    "Reach this server from anywhere at its own address under modlight.cloud, without a public IP address or an open port. The server opens the connection itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreiche diesen Server von überall unter einer eigenen Adresse bei modlight.cloud, ohne öffentliche IP-Adresse und ohne offenen Port. Der Server baut die Verbindung selbst auf."
           }
         }
       }
@@ -7169,6 +7379,16 @@
         }
       }
     },
+    "Subscription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abo"
+          }
+        }
+      }
+    },
     "Suggested": {
       "localizations": {
         "de": {
@@ -7305,6 +7525,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der RunPod-Rechner konnte seine Karte nicht ansprechen (CUDA-Fehler, bevor das Modell geladen wurde). Das liegt am Rechner, nicht am Modell: Starte auf einer neuen Karte oder wähle unter „Bearbeiten“ eine andere Kartenart."
+          }
+        }
+      }
+    },
+    "The address under modlight.cloud stops working for this server. The subscription stays; you can activate the server again with its code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse bei modlight.cloud funktioniert für diesen Server nicht mehr. Das Abo bleibt bestehen; mit seinem Code kannst du den Server wieder aktivieren."
           }
         }
       }
@@ -7867,6 +8097,16 @@
         }
       }
     },
+    "This Mac then reaches the server through ModLight Cloud, also away from home.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac erreicht den Server dann über ModLight Cloud, auch unterwegs."
+          }
+        }
+      }
+    },
     "This key may not manage pods. Create one with read and write access.": {
       "localizations": {
         "de": {
@@ -7923,6 +8163,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieser Server hat noch keinen %@. Trag ihn in den Einstellungen des Servers ein."
+          }
+        }
+      }
+    },
+    "This server is older than 0.15. Update it to use ModLight Cloud.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Server ist älter als 0.15. Aktualisiere ihn, um ModLight Cloud zu nutzen."
           }
         }
       }
@@ -8097,6 +8347,16 @@
         }
       }
     },
+    "Tunnel": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel"
+          }
+        }
+      }
+    },
     "US dollar ($)": {
       "localizations": {
         "de": {
@@ -8123,6 +8383,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unverschlüsselt. Nutze das nur in einem Netz, dem du vertraust."
+          }
+        }
+      }
+    },
+    "Unknown": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannt"
           }
         }
       }
@@ -8213,6 +8483,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Auslastung erscheint, sobald der Pod antwortet."
+          }
+        }
+      }
+    },
+    "Use This Address in This App": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Adresse in dieser App verwenden"
           }
         }
       }

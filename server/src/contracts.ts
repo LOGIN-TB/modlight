@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { VERSION } from './admin/routes.ts'
 import { FORWARDED_PATHS } from './gateway/routes.ts'
+import { cloudInfo } from './cloud/model.ts'
 import { gpuChoice, hostingPolicy, modelRun, modlightModel, podTelemetry, schedule, serverSettings, settingsPatch } from './model.ts'
 
 // The documents in spec/ that are generated from the server's own schemas, so they cannot drift:
@@ -47,8 +48,8 @@ export function openapi(): object {
     },
     components: {
       securitySchemes: {
-        device: { type: 'http', scheme: 'bearer', description: 'Device token (pld-…) from POST /pair.' },
-        client: { type: 'http', scheme: 'bearer', description: 'Client token (pl-…) created in the app.' },
+        device: { type: 'http', scheme: 'bearer', description: 'Device token (mld-…) from POST /pair.' },
+        client: { type: 'http', scheme: 'bearer', description: 'Client token (ml-…) created in the app.' },
         clientApiKey: { type: 'apiKey', in: 'header', name: 'x-api-key', description: 'Client token, as Claude Code sends ANTHROPIC_API_KEY.' },
       },
       schemas: {
@@ -77,6 +78,7 @@ export function openapi(): object {
             accounts: { type: 'object', additionalProperties: ref('APIAccount'), description: 'Per per-token provider with a key (venice, hetzner): the balance it reported, or (hetzner) what the server counted this month against the limit set in Modlight.' },
             apiUsageByHour: { type: 'object', description: 'Like apiUsage, per hour (yyyy-MM-ddTHH, server time zone), the last 48 hours.',
               additionalProperties: { type: 'object', additionalProperties: ref('APIUsageTotals') } },
+            cloud: ref('Cloud'),
             apiTelemetry: { type: 'object', description: 'Per API model id: its requests of the last 30 minutes and the latest rate limit from the provider.',
               additionalProperties: { type: 'object', properties: { samples: { type: 'array', items: ref('APIRequestSample') }, rateLimit: ref('APIRateLimit') } } },
           },
@@ -129,6 +131,7 @@ export function openapi(): object {
             token: { type: 'string', description: 'Only in the answer to POST /admin/client-tokens.' },
           },
         },
+        Cloud: { ...schema(cloudInfo), description: 'ModLight Cloud (0.15): the address under modlight.cloud this server is reachable at through its own tunnel, the subscription status from the last report, and the tunnel.' },
         Error: { type: 'object', properties: { error: { type: 'object', properties: { message: { type: 'string' }, code: { type: 'string' }, type: { type: 'string' } } } } },
       },
     },
@@ -186,6 +189,14 @@ export function openapi(): object {
       '/admin/devices': { get: { tags: ['admin'], security: device, summary: 'Paired apps', responses: { 200: ok('Devices') } } },
       '/admin/devices/{id}/revoke': { post: { tags: ['admin'], security: device, summary: 'Unpair an app', parameters: idParam, responses: { 204: { description: 'Revoked' } } } },
       '/admin/pair/new-code': { post: { tags: ['admin'], security: device, summary: 'A new pairing code for another device', responses: { 200: ok('Code') } } },
+      '/admin/cloud': { get: { tags: ['cloud'], security: device, summary: 'ModLight Cloud: address, subscription, tunnel', responses: { 200: ok('Cloud', ref('Cloud')) } } },
+      '/admin/cloud/activate': { post: {
+        tags: ['cloud'], security: device,
+        summary: 'Activate ModLight Cloud with a code from modlight.cloud; the server makes a key pair, sends the public half and opens the tunnel',
+        requestBody: { required: true, content: json({ type: 'object', required: ['code'], properties: { code: { type: 'string', description: 'MLC-XXXXX-XXXXX-XXXXX-X' } } }) },
+        responses: { 200: ok('Cloud', ref('Cloud')), 400: error, 402: error, 422: error, 429: error, 502: error },
+      } },
+      '/admin/cloud/disconnect': { post: { tags: ['cloud'], security: device, summary: 'Let go of the instance: the tunnel closes, the keys are deleted', responses: { 204: { description: 'Disconnected' } } } },
       '/admin/activity': { get: { tags: ['admin'], security: device, summary: 'The last 50 control actions', responses: { 200: ok('Entries') } } },
     },
   }

@@ -13,12 +13,12 @@
       "device": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Device token (pld-…) from POST /pair."
+        "description": "Device token (mld-…) from POST /pair."
       },
       "client": {
         "type": "http",
         "scheme": "bearer",
-        "description": "Client token (pl-…) created in the app."
+        "description": "Client token (ml-…) created in the app."
       },
       "clientApiKey": {
         "type": "apiKey",
@@ -1638,6 +1638,9 @@
               }
             }
           },
+          "cloud": {
+            "$ref": "#/components/schemas/Cloud"
+          },
           "apiTelemetry": {
             "type": "object",
             "description": "Per API model id: its requests of the last 30 minutes and the latest rate limit from the provider.",
@@ -1878,6 +1881,85 @@
             "description": "Only in the answer to POST /admin/client-tokens."
           }
         }
+      },
+      "Cloud": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "type": "object",
+        "properties": {
+          "activated": {
+            "type": "boolean"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "grace",
+                  "expired",
+                  "replaced"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tunnel": {
+            "type": "string",
+            "enum": [
+              "off",
+              "connecting",
+              "connected",
+              "error"
+            ]
+          },
+          "lastHandshakeAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastHeartbeatAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "activatedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "lastError": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "accountUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "activated",
+          "url",
+          "status",
+          "tunnel",
+          "lastHandshakeAt",
+          "lastHeartbeatAt",
+          "activatedAt",
+          "lastError",
+          "accountUrl"
+        ],
+        "description": "ModLight Cloud (0.15): the address under modlight.cloud this server is reachable at through its own tunnel, the subscription status from the last report, and the tunnel."
       },
       "Error": {
         "type": "object",
@@ -3948,6 +4030,143 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "/admin/cloud": {
+      "get": {
+        "tags": [
+          "cloud"
+        ],
+        "security": [
+          {
+            "device": []
+          }
+        ],
+        "summary": "ModLight Cloud: address, subscription, tunnel",
+        "responses": {
+          "200": {
+            "description": "Cloud",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cloud"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cloud/activate": {
+      "post": {
+        "tags": [
+          "cloud"
+        ],
+        "security": [
+          {
+            "device": []
+          }
+        ],
+        "summary": "Activate ModLight Cloud with a code from modlight.cloud; the server makes a key pair, sends the public half and opens the tunnel",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "code"
+                ],
+                "properties": {
+                  "code": {
+                    "type": "string",
+                    "description": "MLC-XXXXX-XXXXX-XXXXX-X"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Cloud",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Cloud"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/cloud/disconnect": {
+      "post": {
+        "tags": [
+          "cloud"
+        ],
+        "security": [
+          {
+            "device": []
+          }
+        ],
+        "summary": "Let go of the instance: the tunnel closes, the keys are deleted",
+        "responses": {
+          "204": {
+            "description": "Disconnected"
           }
         }
       }

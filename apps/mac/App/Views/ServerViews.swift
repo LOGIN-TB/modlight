@@ -134,8 +134,16 @@ struct ServerConnectionView: View {
     @State private var showPlaceholder = false
     @State private var error: String?
     @State private var testResult: String?
+    /// With ModLight Cloud: agents use the address from anywhere unless the user picks the other.
+    @State private var viaCloud = true
 
     private var server: ServerMirror? { model.server(serverID) }
+
+    /// The address agents use: through ModLight Cloud when the server has it and that is chosen.
+    private func agentURL(_ server: ServerMirror) -> String {
+        if viaCloud, let cloud = server.snapshot?.cloud?.gatewayURL { return cloud }
+        return server.entry.gatewayURL
+    }
 
     var body: some View {
         if let server {
@@ -144,7 +152,13 @@ struct ServerConnectionView: View {
                     ServerStatusLine(server: server)
                 }
                 Section {
-                    CopyRow(title: "Address", value: server.entry.gatewayURL, copied: $copied)
+                    if let cloud = server.snapshot?.cloud?.gatewayURL, cloud != server.entry.gatewayURL {
+                        Picker("Agents connect", selection: $viaCloud) {
+                            Text("From anywhere (ModLight Cloud)").tag(true)
+                            Text("At this app's address").tag(false)
+                        }
+                    }
+                    CopyRow(title: "Address", value: agentURL(server), copied: $copied)
                     if let key = newKey?.token {
                         HStack {
                             LabeledContent("New access key") { Text(key).font(.body.monospaced()).textSelection(.enabled) }
@@ -196,7 +210,8 @@ struct ServerConnectionView: View {
                                 Text("These files contain PASTE-ACCESS-KEY in place of a key: replace it with one of your keys before using them.")
                                     .font(.callout).foregroundStyle(.orange).padding(.top, 6)
                             }
-                            AgentConfigPanel(configs: configs(server), baseURL: server.entry.gatewayURL)
+                            AgentConfigPanel(configs: configs(server), baseURL: agentURL(server))
+                                .id(agentURL(server))
                                 .padding(.top, 6)
                         } else {
                             // Without a key the files only produce "401 wrong or missing API key":
@@ -244,7 +259,7 @@ struct ServerConnectionView: View {
 
     private func test() async {
         guard let server, let key = newKey?.token else { return }
-        var request = URLRequest(url: URL(string: "\(server.entry.gatewayURL)/models")!)
+        var request = URLRequest(url: URL(string: "\(agentURL(server))/models")!)
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         request.timeoutInterval = 8
         do {
@@ -398,6 +413,9 @@ struct ServerSettingsView: View {
                             .font(.caption).foregroundStyle(.orange)
                     }
                 }
+                if settings != nil {
+                    ServerCloudSection(serverID: serverID)
+                }
                 if let settings {
                     ServerProvidersSection(serverID: serverID)
                     rulesSection(settings)
@@ -486,5 +504,125 @@ struct ServerSettingsView: View {
     private func loadDevices() async {
         guard let server else { return }
         devices = (try? await server.client(model.keychain).devices()) ?? []
+    }
+}
+
+/// ModLight Cloud in a server's settings: activate with a code, the address from anywhere, the
+/// state of subscription and tunnel, disconnect.
+struct ServerCloudSection: View {
+    @Environment(AppModel.self) private var model
+    let serverID: UUID
+    @State private var code = ""
+    @State private var working = false
+    @State private var message: String?
+    @State private var copied: String?
+    @State private var confirmingDisconnect = false
+
+    private var server: ServerMirror? { model.server(serverID) }
+    private var cloud: CloudStatus? { server?.snapshot?.cloud }
+    private static let offer = URL(string: "https://modlight.ai/cloud")!
+
+    var body: some View {
+        if let server, server.snapshot != nil {
+            Section {
+                if let cloud, cloud.activated {
+                    if let url = cloud.url { CopyRow(title: "Address from anywhere", value: url, copied: $copied) }
+                    LabeledContent("Subscription") { Text(subscription(cloud.status)) }
+                    LabeledContent("Tunnel") { tunnel(cloud) }
+                    if let error = cloud.lastError, cloud.tunnel != .connected {
+                        Text(error).font(.caption).foregroundStyle(.secondary)
+                    }
+                    if let reachable = cloud.reachableURL, server.entry.gatewayURL != cloud.gatewayURL,
+                       let url = URL(string: reachable) {
+                        Button("Use This Address in This App") { Task { await model.moveServer(serverID, to: url) } }
+                            .help("This Mac then reaches the server through ModLight Cloud, also away from home.")
+                    }
+                    if cloud.status == .expired || cloud.status == .replaced { codeField }
+                    HStack {
+                        if let account = URL(string: cloud.accountUrl) {
+                            Link(destination: account) { Label("Manage Subscription", systemImage: "arrow.up.forward.square") }
+                        }
+                        Spacer()
+                        Button("Disconnect…", role: .destructive) { confirmingDisconnect = true }
+                            .disabled(working || server.status != .online)
+                    }
+                } else if cloud == nil {
+                    Text("This server is older than 0.15. Update it to use ModLight Cloud.")
+                        .foregroundStyle(.secondary)
+                } else {
+                    Text("Reach this server from anywhere at its own address under modlight.cloud, without a public IP address or an open port. The server opens the connection itself.")
+                        .fixedSize(horizontal: false, vertical: true)
+                    codeField
+                    Link(destination: Self.offer) { Label("Get ModLight Cloud", systemImage: "arrow.up.forward.square") }
+                }
+                if let message { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            } header: {
+                Text("ModLight Cloud")
+            } footer: {
+                Text("Agents keep using their access keys. The connection is encrypted up to modlight.cloud and from there through the tunnel to the server.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+            .confirmationDialog("Disconnect from ModLight Cloud?", isPresented: $confirmingDisconnect) {
+                Button("Disconnect", role: .destructive) { Task { await disconnect() } }
+            } message: {
+                Text("The address under modlight.cloud stops working for this server. The subscription stays; you can activate the server again with its code.")
+            }
+        }
+    }
+
+    private var codeField: some View {
+        HStack {
+            TextField("Activation code", text: $code, prompt: Text(verbatim: "MLC-XXXXX-XXXXX-XXXXX-X"))
+                .font(.body.monospaced())
+                .onSubmit { Task { await activate() } }
+            Button(working ? "Activating…" : "Activate") { Task { await activate() } }
+                .disabled(working || code.trimmingCharacters(in: .whitespaces).isEmpty || server?.status != .online)
+        }
+    }
+
+    private func subscription(_ status: CloudStatus.Subscription?) -> LocalizedStringKey {
+        switch status {
+        case .active: "Active"
+        case .grace: "Payment due: still active for a few days"
+        case .expired: "Expired"
+        case .replaced: "Activated elsewhere: enter the code again to use it here"
+        case nil: "Unknown"
+        }
+    }
+
+    @ViewBuilder private func tunnel(_ cloud: CloudStatus) -> some View {
+        switch cloud.tunnel {
+        case .connected: Label("Connected", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+        case .connecting: Label("Connecting…", systemImage: "hourglass")
+        case .error: Label("Interrupted, retrying", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+        case .off: Text("Off").foregroundStyle(.secondary)
+        }
+    }
+
+    private func activate() async {
+        guard let server else { return }
+        working = true
+        defer { working = false }
+        do {
+            _ = try await server.client(model.keychain).activateCloud(code: code)
+            code = ""
+            message = nil
+        } catch {
+            message = Describe.serverError(error)
+        }
+        await model.refreshServer(serverID)
+    }
+
+    private func disconnect() async {
+        guard let server else { return }
+        working = true
+        defer { working = false }
+        do {
+            try await server.client(model.keychain).disconnectCloud()
+            message = nil
+        } catch {
+            message = Describe.serverError(error)
+        }
+        await model.refreshServer(serverID)
     }
 }

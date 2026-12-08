@@ -20,6 +20,8 @@ Die Adresse nimmt der Kasten aus der Domain, die Coolify dem Dienst gibt, oder a
 
 Bevor der Server aus dem Internet erreichbar ist, braucht er eine https-Adresse. In Coolify trägst du dafür eine Domain für den Dienst ein, sonst stellst du einen Reverse Proxy wie Caddy davor. Modlight verbindet sich nur mit https-Adressen. Ausnahmen sind dieser Mac und das lokale Netz, dort warnt Modlight, dass die Verbindung unverschlüsselt ist.
 
+Ohne öffentliche IP-Adresse, Domain oder offenen Port gibt ModLight Cloud (siehe eigene Hilfeseite) dem Server eine https-Adresse bei modlight.cloud, über einen Tunnel, den der Server selbst aufbaut.
+
 ## Koppeln
 
 In der Seitenleiste unter „Modlight“ → „Server hinzufügen …“ gibst du die Adresse und den Kopplungscode ein. Danach erscheint der Server als eigener Abschnitt in der Seitenleiste. Wer nur einen Server nutzt, wählt im Willkommensbildschirm „Ich nutze einen Modlight-Server …“; dieser Mac braucht dann keinen eigenen RunPod-Schlüssel.
