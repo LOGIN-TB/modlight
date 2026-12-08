@@ -1,14 +1,98 @@
 import ModlightEngine
 import SwiftUI
 
-// Venice: ready models billed per token. The key, the catalog to add from, an API model's page
-// and the balance.
+// Per-token providers (Venice, Hetzner): ready models billed per token. The key, the catalog to add
+// from, and the texts. A new provider needs a case in `ModelProvider` and its texts here.
+
+// MARK: What the interface says about each provider
+
+extension ModelProvider {
+    /// The steps to get a key, shown beside the field.
+    var keySteps: [String] {
+        switch self {
+        case .venice: [
+            String(localized: "1. Create an account at venice.ai and add credit: USD credits by card or crypto, or a Pro plan with monthly credits."),
+            String(localized: "2. Open Settings → API and click \"Generate New API Key\"."),
+            String(localized: "3. Choose the type \"Inference Only\". An expiry date and a daily limit are optional."),
+            String(localized: "4. Copy the key and paste it here. Venice shows it only once."),
+        ]
+        case .hetzner: [
+            String(localized: "1. Sign in to the Hetzner Console (or create a Hetzner account) and choose a project."),
+            String(localized: "2. Open Inference in the project and create an inference token."),
+            String(localized: "3. A monthly limit for the token is optional. If you set one, enter it in Modlight as well, so it shows what is left."),
+            String(localized: "4. Copy the token and paste it here. Hetzner shows it only once."),
+        ]
+        case .runpod: []
+        }
+    }
+
+    var keyName: String {
+        switch self {
+        case .hetzner: String(localized: "Hetzner inference token")
+        default: String(localized: "\(displayName) API key")
+        }
+    }
+
+    var keyPlaceholder: String {
+        switch self {
+        case .venice: String(localized: "Paste the API key (VENICE_INFERENCE_KEY_…)")
+        case .hetzner: String(localized: "Paste the inference token")
+        case .runpod: String(localized: "Paste the API key")
+        }
+    }
+
+    /// Where an account is made.
+    var signUpPage: URL {
+        switch self {
+        case .venice: Links.veniceSignUp
+        case .hetzner: Links.hetznerSignUp
+        case .runpod: Links.runpodConsole
+        }
+    }
+
+    /// The provider's own price list.
+    var pricingPage: URL? {
+        switch self {
+        case .venice: Links.venicePricing
+        case .hetzner: HetznerClient.pricingPage
+        case .runpod: nil
+        }
+    }
+
+    /// The SF Symbol that stands for the provider in lists.
+    var symbol: String {
+        switch self {
+        case .runpod: "cpu"
+        case .venice: "sparkles"
+        case .hetzner: "building.columns"
+        }
+    }
+
+    /// One line on what the provider offers, for lists and the setup.
+    var tagline: String {
+        switch self {
+        case .runpod: String(localized: "Rented GPUs for your own pods, billed per hour.")
+        case .venice: String(localized: "Ready models billed per token in US dollars. Private ones keep no data.")
+        case .hetzner: String(localized: "Ready models billed per token in euros, hosted in the EU. No prompt or answer is stored.")
+        }
+    }
+
+    /// It publishes live figures per model (uptime, speed), which the model page shows beside ours.
+    var hasPublicFigures: Bool { self == .venice }
+
+    /// All its models run in the EU.
+    var hostedInEU: Bool { self == .hetzner }
+
+    /// The provider counts on a limit the user enters, instead of reporting a balance.
+    var usesEnteredMonthlyLimit: Bool { isAPI && !reportsBalance }
+}
 
 // MARK: Key
 
-/// Enter and check the Venice key, with the steps to get one right beside the field.
-struct VeniceKeyStep: View {
+/// Enter and check a provider key, with the steps to get one right beside the field.
+struct APIKeyStep: View {
     @Environment(AppModel.self) private var model
+    let provider: ModelProvider
     let onDone: () -> Void
     var showsSkip = false
     @State private var key = ""
@@ -17,26 +101,23 @@ struct VeniceKeyStep: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("Your Venice API key").font(.title.weight(.semibold))
+            Text("Your \(provider.keyName)").font(.title.weight(.semibold))
             VStack(alignment: .leading, spacing: 6) {
-                Text("1. Create an account at venice.ai and add credit: USD credits by card or crypto, or a Pro plan with monthly credits.")
-                Text("2. Open Settings → API and click \"Generate New API Key\".")
-                Text("3. Choose the type \"Inference Only\". An expiry date and a daily limit are optional.")
-                Text("4. Copy the key and paste it here. Venice shows it only once.")
+                ForEach(provider.keySteps, id: \.self) { Text($0) }
             }
             .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 16) {
-                Link(destination: Links.veniceAPIKeys) { Label("Open Venice API Settings", systemImage: "arrow.up.forward.square") }
-                Link(destination: Links.veniceSignUp) { Label("Create an Account", systemImage: "person.badge.plus") }
+                Link(destination: provider.keysPage) { Label("Open \(provider.displayName)", systemImage: "arrow.up.forward.square") }
+                Link(destination: provider.signUpPage) { Label("Create an Account", systemImage: "person.badge.plus") }
             }
-            SecureField("Paste the API key (VENICE_INFERENCE_KEY_…)", text: $key)
+            SecureField(provider.keyPlaceholder, text: $key)
                 .textFieldStyle(.roundedBorder)
                 .onSubmit { Task { await check() } }
             resultView
             Spacer()
             HStack {
                 if showsSkip { Button("Skip") { onDone() }.keyboardShortcut(.cancelAction) }
-                Text("The key is stored in this Mac's keychain and only ever sent to Venice.")
+                Text("The key is stored in this Mac's keychain and only ever sent to \(provider.displayName).")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Check and Save") { Task { await check() } }
@@ -48,16 +129,20 @@ struct VeniceKeyStep: View {
 
     @ViewBuilder private var resultView: some View {
         if checking {
-            ProgressView("Asking Venice…").controlSize(.small)
+            ProgressView("Asking \(provider.displayName)…").controlSize(.small)
         } else if let result {
             switch result {
             case .valid(let account):
-                Label("The key works. Balance: \(VeniceText.balances(account))", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                if provider.reportsBalance {
+                    Label("The key works. Balance: \(APIText.balances(account))", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                } else {
+                    Label("The key works.", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                }
             case .invalid:
-                Label("Venice does not accept this key. Check that it was copied completely, or create a new one.", systemImage: "xmark.octagon.fill")
+                Label("\(provider.displayName) does not accept this key. Check that it was copied completely, or create a new one.", systemImage: "xmark.octagon.fill")
                     .foregroundStyle(.red)
             case .unreachable(let why):
-                Label("Venice could not be reached (\(why)). Check the internet connection and try again.", systemImage: "wifi.exclamationmark")
+                Label("\(provider.displayName) could not be reached (\(why)). Check the internet connection and try again.", systemImage: "wifi.exclamationmark")
                     .foregroundStyle(.orange)
             }
         }
@@ -68,7 +153,7 @@ struct VeniceKeyStep: View {
         guard !trimmed.isEmpty else { return }
         checking = true
         defer { checking = false }
-        let outcome = await model.saveVeniceKey(trimmed)
+        let outcome = await model.saveKey(trimmed, for: provider)
         result = outcome
         if case .valid = outcome {
             key = ""
@@ -78,50 +163,31 @@ struct VeniceKeyStep: View {
     }
 }
 
-/// The Venice key in Settings → Providers.
-struct VeniceKeySettings: View {
-    @Environment(AppModel.self) private var model
-    @State private var editing = false
-    @State private var confirmingRemove = false
-
-    var body: some View {
-        LabeledContent("Venice API key", value: model.hasVeniceKey ? String(localized: "Saved in the keychain") : String(localized: "Not set"))
-        if let account = model.veniceAccount {
-            LabeledContent("Venice balance", value: VeniceText.balances(account))
-            if let expiry = account.keyExpiration {
-                LabeledContent("Key expires", value: Format.time(expiry))
-            }
-        }
-        HStack {
-            Button(model.hasVeniceKey ? "Replace Venice Key…" : "Add Venice Key…") { editing = true }
-            if model.hasVeniceKey {
-                Button("Remove Venice Key", role: .destructive) { confirmingRemove = true }
-            }
-        }
-        .sheet(isPresented: $editing) {
-            VeniceKeyStep(onDone: { editing = false }, showsSkip: true)
-                .environment(model)
-                .padding(20)
-                .frame(width: 560, height: 460)
-        }
-        .confirmationDialog("Remove the Venice key?", isPresented: $confirmingRemove) {
-            Button("Remove", role: .destructive) { model.removeVeniceKey() }
-        } message: {
-            Text("Venice models stay in Modlight but answer agents with an error until a key is added again.")
-        }
-    }
-}
-
 // MARK: Text
 
-enum VeniceText {
-    /// "$12.50 · 3.25 DIEM · $1.00 credits"
+enum APIText {
+    /// What is left at a provider. Venice: "$12.50 · 3.25 DIEM · $1.00 plan credits". A provider
+    /// counted against an entered limit: "€37.40 of €50.00 left", or "€12.60 this month" without one.
     static func balances(_ account: APIAccount) -> String {
+        if let spent = account.spentThisMonth {
+            let currency = Currency(rawValue: spent.currency) ?? .usd
+            if let limit = account.monthlyLimit {
+                let left = account.amount(limit.currency) ?? max(0, limit.amount - spent.amount)
+                return String(localized: "\(Format.money(left, in: currency)) of \(Format.money(limit.amount, in: currency)) left")
+            }
+            return String(localized: "\(Format.money(spent.amount, in: currency)) this month")
+        }
         var parts: [String] = []
         if let usd = account.amount("USD") { parts.append(usd.formatted(.currency(code: "USD").precision(.fractionLength(2)))) }
+        if let eur = account.amount("EUR") { parts.append(eur.formatted(.currency(code: "EUR").precision(.fractionLength(2)))) }
         if let diem = account.amount("DIEM"), diem > 0 { parts.append("\(diem.formatted(.number.precision(.fractionLength(0...2)))) DIEM") }
-        if let bundled = account.amount("BUNDLED_CREDITS"), bundled > 0 { parts.append(String(localized: "\(Format.money(bundled)) plan credits")) }
+        if let bundled = account.amount("BUNDLED_CREDITS"), bundled > 0 { parts.append(String(localized: "\(Format.money(bundled, in: .usd)) plan credits")) }
         return parts.isEmpty ? String(localized: "none") : parts.joined(separator: " · ")
+    }
+
+    /// The tile title for what is left at a provider.
+    static func balanceTitle(_ provider: ModelProvider) -> String {
+        provider.usesEnteredMonthlyLimit ? String(localized: "\(provider.displayName) this month") : String(localized: "\(provider.displayName) credit")
     }
 
     static func privacy(_ privacy: APIPrivacy) -> String {
@@ -131,10 +197,11 @@ enum VeniceText {
         }
     }
 
-    static func privacyHelp(_ privacy: APIPrivacy) -> String {
-        switch privacy {
-        case .private: String(localized: "Runs on hardware that keeps nothing: no prompt or answer is stored.")
-        case .anonymized: String(localized: "A third party (for example Anthropic, OpenAI or Google) runs the model. Venice passes the prompt on without who sent it; that provider's terms apply.")
+    static func privacyHelp(_ privacy: APIPrivacy, provider: ModelProvider = .venice) -> String {
+        switch (privacy, provider) {
+        case (.private, .hetzner): String(localized: "Runs in Hetzner's data centres in the EU, which keep no prompt or answer.")
+        case (.private, _): String(localized: "Runs on hardware that keeps nothing: no prompt or answer is stored.")
+        case (.anonymized, _): String(localized: "A third party (for example Anthropic, OpenAI or Google) runs the model. Venice passes the prompt on without who sent it; that provider's terms apply.")
         }
     }
 
@@ -144,13 +211,16 @@ enum VeniceText {
         case "vision": String(localized: "Images")
         case "reasoning": String(localized: "Reasoning")
         case "code": String(localized: "Code")
+        case "embedding": String(localized: "Embeddings")
         default: name
         }
     }
 
-    /// "$0.50 in · $2.00 out per 1M tokens"
+    /// "$0.50 in · $2.00 out per 1M tokens", in the currency the provider sets prices in.
     static func prices(_ pricing: APIPricing) -> String {
-        String(localized: "\(Format.perMillion(pricing.input)) in · \(Format.perMillion(pricing.output)) out per 1M tokens")
+        let c = pricing.priceCurrency
+        if pricing.output == 0 { return String(localized: "\(Format.perMillion(pricing.input, in: c)) per 1M tokens in") }
+        return String(localized: "\(Format.perMillion(pricing.input, in: c)) in · \(Format.perMillion(pricing.output, in: c)) out per 1M tokens")
     }
 
     static func limit(_ limit: APIAccount.RateLimit) -> String {
@@ -166,23 +236,30 @@ enum VeniceText {
 
 struct PrivacyBadge: View {
     let privacy: APIPrivacy
+    var provider: ModelProvider = .venice
 
     var body: some View {
-        Label(VeniceText.privacy(privacy), systemImage: privacy == .private ? "lock.shield" : "eye.slash")
-            .font(.caption)
-            .padding(.horizontal, 6).padding(.vertical, 2)
-            .background(privacy == .private ? Color.green.opacity(0.15) : Color.orange.opacity(0.15), in: Capsule())
-            .help(VeniceText.privacyHelp(privacy))
+        HStack(spacing: 4) {
+            Label(APIText.privacy(privacy), systemImage: privacy == .private ? "lock.shield" : "eye.slash")
+            if provider.hostedInEU { Text("EU").fontWeight(.semibold) }
+        }
+        .font(.caption)
+        .padding(.horizontal, 6).padding(.vertical, 2)
+        .background(privacy == .private ? Color.green.opacity(0.15) : Color.orange.opacity(0.15), in: Capsule())
+        .help(APIText.privacyHelp(privacy, provider: provider))
     }
 }
 
 // MARK: Adding
 
-/// "Add Model": a pod for a Hugging Face model, or a ready model at Venice.
+/// "Add Model": a pod for a Hugging Face model, or a ready model at a per-token provider.
 struct AddModelChooser: View {
     @Environment(AppModel.self) private var model
     let target: Source
-    enum Kind: Hashable { case pod, venice }
+    enum Kind: Hashable {
+        case pod
+        case api(ModelProvider)
+    }
     @State private var kind: Kind?
 
     init(target: Source, initial: Kind? = nil) {
@@ -191,18 +268,20 @@ struct AddModelChooser: View {
     }
 
     private var podPossible: Bool { model.canStart(in: target) }
-    private var venicePossible: Bool {
+    private func apiPossible(_ provider: ModelProvider) -> Bool {
         switch target {
         case .local: true
-        case .server: model.hasVeniceKey(in: target)
+        case .server: model.hasKey(provider, in: target)
         }
     }
 
     var body: some View {
         VStack(spacing: 0) {
             Picker("Where it runs", selection: Binding(get: { kind ?? defaultKind }, set: { kind = $0 })) {
-                Text("Own pod at RunPod · per hour").tag(Kind.pod)
-                Text("Ready model at Venice · per token").tag(Kind.venice)
+                Text("Own pod (RunPod) · per hour").tag(Kind.pod)
+                ForEach(ModelProvider.apiProviders, id: \.self) { provider in
+                    Text("\(provider.displayName) · per token").tag(Kind.api(provider))
+                }
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -217,17 +296,22 @@ struct AddModelChooser: View {
                         model.showingSetup = true
                     }
                 }
-            case .venice:
-                if venicePossible {
-                    AddVeniceModelView(target: target)
+            case .api(let provider):
+                if apiPossible(provider) {
+                    AddAPIModelView(provider: provider, target: target).id(provider)
                 } else {
-                    missing(String(localized: "This server has no Venice API key yet. Add it under the server's settings."), action: nil) {}
+                    missing(String(localized: "This server has no \(provider.keyName) yet. Add it under the server's settings."), action: nil) {}
                 }
             }
         }
     }
 
-    private var defaultKind: Kind { podPossible || !venicePossible ? (model.hasVeniceKey(in: target) && !podPossible ? .venice : .pod) : .venice }
+    /// Pods where they can start; else the first provider with a key; else pods.
+    private var defaultKind: Kind {
+        if podPossible { return .pod }
+        if let provider = ModelProvider.apiProviders.first(where: { model.hasKey($0, in: target) }) { return .api(provider) }
+        return target == .local ? .api(ModelProvider.apiProviders[0]) : .pod
+    }
 
     private func missing(_ text: String, action: String?, perform: @escaping () -> Void) -> some View {
         VStack(spacing: 14) {
@@ -245,11 +329,12 @@ struct AddModelChooser: View {
     }
 }
 
-/// Venice's catalog with search and filters; pick one, name it, add it. Nothing is charged until an
-/// agent uses it.
-struct AddVeniceModelView: View {
+/// A provider's catalog with search and filters; pick one, name it, add it. Nothing is charged
+/// until an agent uses it.
+struct AddAPIModelView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    let provider: ModelProvider
     let target: Source
 
     @State private var query = ""
@@ -263,9 +348,18 @@ struct AddVeniceModelView: View {
     @State private var showingKey = false
     @State private var saving = false
 
+    private var catalog: [APIModelOffer] { model.catalogs[provider] ?? [] }
+    private var hasAnonymized: Bool { catalog.contains { $0.privacy == .anonymized } }
+
+    /// The capabilities to filter by: those the catalog has, in a fixed order.
+    private var filters: [String] {
+        let present = Set(catalog.flatMap(\.capabilities))
+        return ["tools", "code", "reasoning", "vision", "embedding"].filter(present.contains)
+    }
+
     private var offers: [APIModelOffer] {
         let words = query.lowercased().split(separator: " ").map(String.init)
-        return model.veniceCatalog
+        return catalog
             .filter { includeAnonymized || $0.privacy == .private }
             .filter { needed.isSubset(of: Set($0.capabilities)) }
             .filter { offer in
@@ -278,7 +372,7 @@ struct AddVeniceModelView: View {
             }
     }
 
-    private var chosen: APIModelOffer? { model.veniceCatalog.first { $0.id == selected } }
+    private var chosen: APIModelOffer? { catalog.first { $0.id == selected } }
     private var takenNames: Set<String> { Set(model.models(in: target).map(\.name)) }
     private var nameProblem: String? {
         if name.isEmpty { return nil }
@@ -291,20 +385,22 @@ struct AddVeniceModelView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Add a Venice Model").font(.title2.weight(.semibold))
+                    Text("Add a \(provider.displayName) Model").font(.title2.weight(.semibold))
                     if case .server = target {
                         Label("On \(model.name(of: target))", systemImage: "server.rack").font(.callout).foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
-                Link("Venice prices", destination: Links.venicePricing).font(.callout)
+                if let pricing = provider.pricingPage {
+                    Link("\(provider.displayName) prices", destination: pricing).font(.callout)
+                }
             }
             .padding(20)
             Divider()
             VStack(alignment: .leading, spacing: 10) {
-                if target == .local && !model.hasVeniceKey {
+                if target == .local && !model.hasKey(provider) {
                     HStack {
-                        Label("Add your Venice API key, so agents can use what you add here.", systemImage: "key")
+                        Label("Add your \(provider.keyName), so agents can use what you add here.", systemImage: "key")
                         Spacer()
                         Button("Add Key…") { showingKey = true }
                     }
@@ -313,13 +409,15 @@ struct AddVeniceModelView: View {
                 }
                 HStack {
                     TextField("Search, e.g. qwen, coder, glm", text: $query).textFieldStyle(.roundedBorder)
-                    Toggle("Include anonymized", isOn: $includeAnonymized)
-                        .help(VeniceText.privacyHelp(.anonymized))
+                    if hasAnonymized {
+                        Toggle("Include anonymized", isOn: $includeAnonymized)
+                            .help(APIText.privacyHelp(.anonymized))
+                    }
                 }
                 HStack(spacing: 6) {
                     Text("Needs:").foregroundStyle(.secondary)
-                    ForEach(["tools", "code", "reasoning", "vision"], id: \.self) { capability in
-                        Toggle(VeniceText.capability(capability), isOn: Binding(
+                    ForEach(filters, id: \.self) { capability in
+                        Toggle(APIText.capability(capability), isOn: Binding(
                             get: { needed.contains(capability) },
                             set: { if $0 { needed.insert(capability) } else { needed.remove(capability) } }))
                             .toggleStyle(.button)
@@ -329,17 +427,17 @@ struct AddVeniceModelView: View {
                     Text("\(offers.count) models").font(.caption).foregroundStyle(.secondary)
                 }
                 List(offers, selection: $selected) { offer in
-                    VeniceOfferRow(offer: offer).tag(offer.id)
+                    APIOfferRow(offer: offer).tag(offer.id)
                 }
                 .overlay {
-                    if loading { ProgressView("Reading Venice's catalog…") }
+                    if loading { ProgressView("Reading \(provider.displayName)'s catalog…") }
                     else if let loadError {
                         VStack(spacing: 8) {
                             Label(loadError, systemImage: "wifi.exclamationmark").foregroundStyle(.orange)
                             Button("Try Again") { Task { await load(force: true) } }
                         }
                     } else if offers.isEmpty {
-                        Text(includeAnonymized ? "Nothing matches." : "Nothing matches among the private models. Include anonymized ones?")
+                        Text(includeAnonymized || !hasAnonymized ? "Nothing matches." : "Nothing matches among the private models. Include anonymized ones?")
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -354,8 +452,9 @@ struct AddVeniceModelView: View {
         .onChange(of: selected) {
             if !nameEdited, let chosen { name = uniqueName(chosen.suggestedName) }
         }
+        .onChange(of: model.hasKey(provider)) { Task { await load(force: true) } }
         .sheet(isPresented: $showingKey) {
-            VeniceKeyStep(onDone: { showingKey = false }, showsSkip: true)
+            APIKeyStep(provider: provider, onDone: { showingKey = false }, showsSkip: true)
                 .environment(model)
                 .padding(20)
                 .frame(width: 560, height: 460)
@@ -367,7 +466,7 @@ struct AddVeniceModelView: View {
             if let chosen {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(chosen.displayName).font(.callout.weight(.medium))
-                    Text(VeniceText.prices(chosen.pricing)).font(.caption).foregroundStyle(.secondary)
+                    Text(APIText.prices(chosen.pricing)).font(.caption).foregroundStyle(.secondary)
                 }
                 TextField("Name for agents", text: Binding(get: { name }, set: { name = $0; nameEdited = true }))
                     .textFieldStyle(.roundedBorder)
@@ -386,7 +485,7 @@ struct AddVeniceModelView: View {
     }
 
     private func uniqueName(_ base: String) -> String {
-        let start = ModlightModel.isValidName(base) ? base : "venice-model"
+        let start = ModlightModel.isValidName(base) ? base : "\(provider.rawValue)-model"
         var candidate = start
         var n = 2
         while takenNames.contains(candidate) { candidate = "\(start)-\(n)"; n += 1 }
@@ -394,14 +493,14 @@ struct AddVeniceModelView: View {
     }
 
     private func load(force: Bool) async {
-        guard force || model.veniceCatalog.isEmpty else { return }
+        guard force || catalog.isEmpty else { return }
         loading = true
         loadError = nil
         defer { loading = false }
         do {
-            try await model.loadVeniceCatalog(force: force)
+            try await model.loadCatalog(provider, force: force)
         } catch {
-            loadError = String(localized: "Venice's catalog could not be read.")
+            loadError = String(localized: "\(provider.displayName)'s catalog could not be read.")
         }
     }
 
@@ -413,7 +512,7 @@ struct AddVeniceModelView: View {
     }
 }
 
-struct VeniceOfferRow: View {
+struct APIOfferRow: View {
     let offer: APIModelOffer
 
     var body: some View {
@@ -421,11 +520,11 @@ struct VeniceOfferRow: View {
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
                     Text(offer.displayName).font(.body.weight(.medium))
-                    PrivacyBadge(privacy: offer.privacy)
+                    PrivacyBadge(privacy: offer.privacy, provider: offer.provider)
                 }
                 Text(offer.providerModelId).font(.caption).foregroundStyle(.secondary).textSelection(.enabled)
                 HStack(spacing: 6) {
-                    ForEach(offer.capabilities, id: \.self) { Text(VeniceText.capability($0)).font(.caption2).foregroundStyle(.secondary) }
+                    ForEach(offer.capabilities, id: \.self) { Text(APIText.capability($0)).font(.caption2).foregroundStyle(.secondary) }
                     if let removes = offer.removesAt {
                         Label("Retired on \(removes.formatted(date: .abbreviated, time: .omitted))", systemImage: "calendar.badge.exclamationmark")
                             .font(.caption2).foregroundStyle(.orange)
@@ -434,9 +533,13 @@ struct VeniceOfferRow: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
-                Text("\(Format.perMillion(offer.pricing.input)) / \(Format.perMillion(offer.pricing.output))")
+                let c = offer.pricing.priceCurrency
+                // Embedding models bill only what goes in.
+                Text(offer.pricing.output > 0
+                     ? "\(Format.perMillion(offer.pricing.input, in: c)) / \(Format.perMillion(offer.pricing.output, in: c))"
+                     : Format.perMillion(offer.pricing.input, in: c))
                     .font(.callout.monospacedDigit())
-                    .help("Per million tokens in / out")
+                    .help(offer.pricing.output > 0 ? "Per million tokens in / out" : "Per million tokens in")
                 Text("\(Format.tokens(offer.contextTokens)) context").font(.caption).foregroundStyle(.secondary)
             }
         }

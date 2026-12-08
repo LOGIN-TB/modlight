@@ -172,9 +172,9 @@ struct NoModelView: View {
     var body: some View {
         if !model.hasAnyProvider {
             ContentUnavailableView {
-                Label("Connect Modlight to RunPod or Venice", systemImage: "key")
+                Label("Connect Modlight to a Provider", systemImage: "key")
             } description: {
-                Text("RunPod for models on your own rented GPU, Venice for ready models billed per token. Setting up takes about a minute.")
+                Text("RunPod for models on your own rented GPU, Venice or Hetzner for ready models billed per token. Setting up takes about a minute.")
             } actions: {
                 Button("Set Up…") { model.showingSetup = true }.buttonStyle(.glassProminent)
             }
@@ -182,7 +182,7 @@ struct NoModelView: View {
             ContentUnavailableView {
                 Label("No Models Yet", systemImage: "cpu")
             } description: {
-                Text("Choose a model from Hugging Face for your own pod, or a ready model at Venice. Modlight shows what it costs.")
+                Text("Choose a model from Hugging Face for your own pod, or a ready model at Venice or Hetzner. Modlight shows what it costs.")
             } actions: {
                 Button("Add Model…") { model.showingAddModel = true }.buttonStyle(.glassProminent)
             }

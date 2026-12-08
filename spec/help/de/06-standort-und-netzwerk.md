@@ -2,7 +2,7 @@
 
 ## Wo deine Pods laufen
 
-Unter Einstellungen → Hosting legst du fest, wo Modlight Pods anlegen darf:
+Unter Einstellungen → Anbieter → RunPod legst du fest, wo Modlight Pods anlegen darf:
 
 - **Überall:** jedes Rechenzentrum von RunPod. Die größte Auswahl an Karten.
 - **Nur EU:** Rechenzentren in der EU, derzeit in Rumänien, Schweden, den Niederlanden, Tschechien und Frankreich.
@@ -17,7 +17,7 @@ Für die DSGVO bietet RunPod einen Auftragsverarbeitungsvertrag mit Standardvert
 
 ## Zugriff aus dem lokalen Netzwerk
 
-Unter Einstellungen → Netzwerk wählst du, wer sich verbinden darf:
+Unter Einstellungen → Netzwerk & Zugang wählst du, wer sich verbinden darf:
 
 - **Nur dieser Mac:** Standard. Nur Programme auf diesem Mac erreichen Modlight.
 - **Dieser Mac und das lokale Netzwerk:** Auch andere Rechner im selben Netz können deine Modelle nutzen. Unter „Verbindung“ stehen dann die Adresse mit dem Namen deines Macs (`<Name>.local`) und seiner IP.

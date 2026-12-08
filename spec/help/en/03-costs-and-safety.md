@@ -18,15 +18,19 @@ Every pod runs a small watchdog. If it hears nothing from Modlight for 15 minute
 
 ## Spending limits
 
-Under Settings → General you set how much Modlight may spend per day and per month. At a limit, Modlight stops the pods and does not start them again until the next day or month, not even when an agent asks.
+Under Settings → Costs & Limits you set how much Modlight may spend per day and per month. At a limit, Modlight stops the pods and does not start them again until the next day or month, not even when an agent asks.
 
-Models at Venice count too: Modlight adds their per-token costs to the same limits and sends no more requests to Venice once a limit is reached. More under "Venice".
+Models at Venice and Hetzner count too: Modlight adds their per-token costs to the same limits and sends them no more requests once a limit is reached. More under "Venice" and "Hetzner".
+
+## Euros or dollars
+
+RunPod and Venice bill in US dollars, Hetzner in euros. Under Settings → General you choose the currency Modlight shows amounts and keeps the limits in. It converts at the reference rate the European Central Bank publishes every working day, read once a day; nothing about you goes to the ECB. Switching the currency converts the limits too, rounded to whole amounts. A model's prices stay as the provider sets them, so Hetzner's are in euros.
 
 ![The Costs view](screenshots/en/costs.png)
 
-"Costs" opens with tiles for what is spent today and this month, what is billed per hour right now, and how long your RunPod and Venice credit lasts. The limits and the chart of the last 30 days are split into pods (green) and Venice (blue). Below are the Venice models by this month's cost and the pods with what they cost while running.
+"Costs" opens with tiles for what is spent today and this month, what is billed per hour right now, how long your RunPod and Venice credit lasts, and for Hetzner what is left of the monthly limit you entered. The limits and the chart of the last 30 days are split into pods (green), Venice (blue) and Hetzner (purple). Below are the API models by this month's cost and the pods with what they cost while running.
 
-The figures are Modlight's own count: price per hour times running time for pods, each answer's cost for Venice. RunPod's and Venice's billing is authoritative. RunPod credit covers the whole account, other pods included; under a day of runway its tile turns orange.
+The figures are Modlight's own count: price per hour times running time for pods, each answer's cost for Venice and Hetzner. The providers' billing is authoritative. RunPod credit covers the whole account, other pods included; under a day of runway its tile turns orange.
 
 The refresh button in the toolbar (⌘R) asks RunPod and every server at once. A pod you deleted in RunPod's console disappears from Modlight within seconds anyway.
 

@@ -3,8 +3,37 @@ import ModlightEngine
 
 /// Numbers, money and times as people read them, in their own locale.
 enum Format {
+    /// The currency money is shown in and the rate to it; set from the settings on each state reload.
+    /// Every amount Modlight keeps is in US dollars and goes through `display(_:)`.
+    nonisolated(unsafe) private(set) static var currency: Currency = .usd
+    nonisolated(unsafe) private(set) static var rates: ExchangeRates = .fallback
+
+    static func show(in currency: Currency, rates: ExchangeRates) {
+        self.currency = currency
+        self.rates = rates
+    }
+
+    /// US dollars in the display currency.
+    static func display(_ usd: Double) -> Double { rates.amount(usd: usd, in: currency) }
+
     static func money(_ usd: Double) -> String {
-        usd.formatted(.currency(code: "USD").precision(.fractionLength(usd < 10 ? 2 : 0)))
+        let amount = display(usd)
+        return amount.formatted(.currency(code: currency.code).precision(.fractionLength(amount < 10 ? 2 : 0)))
+    }
+
+    /// An amount in its own currency, as a provider bills it: "€12.50".
+    static func money(_ amount: Double, in currency: Currency) -> String {
+        amount.formatted(.currency(code: currency.code).precision(.fractionLength(amount < 10 ? 2 : 0)))
+    }
+
+    /// The display currency's symbol, e.g. "€", for labels next to a number field.
+    static var currencySymbol: String { symbol(of: currency) }
+
+    static func symbol(of currency: Currency) -> String {
+        let f = NumberFormatter()
+        f.numberStyle = .currency
+        f.currencyCode = currency.code
+        return f.currencySymbol ?? currency.code
     }
 
     /// This build's version, e.g. "0.6.1 (10)". Read from the bundle, which takes it from
@@ -23,9 +52,11 @@ enum Format {
     /// Storage costs fractions of a cent per hour, so it gets a third decimal place.
     static func storagePerHour(_ usd: Double) -> String {
         if usd <= 0 { return String(localized: "nothing") }
-        if usd < 0.0005 { return "< " + String(localized: "\(0.001.formatted(.currency(code: "USD").precision(.fractionLength(3))))/h") }
-        let digits = usd < 0.1 ? 3 : 2
-        return String(localized: "\(usd.formatted(.currency(code: "USD").precision(.fractionLength(digits))))/h")
+        let amount = display(usd)
+        let code = currency.code
+        if amount < 0.0005 { return "< " + String(localized: "\(0.001.formatted(.currency(code: code).precision(.fractionLength(3))))/h") }
+        let digits = amount < 0.1 ? 3 : 2
+        return String(localized: "\(amount.formatted(.currency(code: code).precision(.fractionLength(digits))))/h")
     }
 
     /// A kept disk while its pod is stopped: per hour, as RunPod bills it, and per month.
@@ -65,15 +96,18 @@ enum Format {
         return (n / 1_000_000).formatted(.number.precision(.fractionLength(count < 100_000_000 ? 1 : 0))) + " M"
     }
 
-    /// A price per million tokens: "$0.50"; small prices get more decimals.
-    static func perMillion(_ usd: Double) -> String {
-        usd.formatted(.currency(code: "USD").precision(.fractionLength(usd < 0.1 ? 3 : 2)))
+    /// A price per million tokens in the currency the provider sets it in: "$0.50", "0,63 €";
+    /// small prices get more decimals. Prices are shown as billed, not converted.
+    static func perMillion(_ price: Double, in currency: Currency = .usd) -> String {
+        price.formatted(.currency(code: currency.code).precision(.fractionLength(price < 0.1 ? 3 : 2)))
     }
 
     /// Cost of API use, down to a hundredth of a cent.
     static func smallMoney(_ usd: Double) -> String {
-        if usd > 0 && usd < 0.0001 { return "< " + 0.0001.formatted(.currency(code: "USD").precision(.fractionLength(4))) }
-        return usd.formatted(.currency(code: "USD").precision(.fractionLength(usd < 1 ? 4 : 2)))
+        let amount = display(usd)
+        let code = currency.code
+        if amount > 0 && amount < 0.0001 { return "< " + 0.0001.formatted(.currency(code: code).precision(.fractionLength(4))) }
+        return amount.formatted(.currency(code: code).precision(.fractionLength(amount < 1 ? 4 : 2)))
     }
 
     static func speed(_ tokensPerSecond: Double?) -> String {
@@ -89,11 +123,11 @@ enum Describe {
         case let e as ModlightError:
             switch e {
             case .missingRunpodKey:
-                return String(localized: "Add your RunPod API key first (Modlight → Settings → Providers).")
+                return String(localized: "Add your RunPod API key first (Modlight → Settings → Providers → RunPod).")
             case .limitReached(let which):
                 return which == "monthly-limit"
-                    ? String(localized: "The monthly spending limit is reached. Raise it in Settings to start again.")
-                    : String(localized: "Today's spending limit is reached. Raise it in Settings or start again tomorrow.")
+                    ? String(localized: "The monthly spending limit is reached. Raise it in Settings → Costs & Limits to start again.")
+                    : String(localized: "Today's spending limit is reached. Raise it in Settings → Costs & Limits or start again tomorrow.")
             case .noCapacity(let tried):
                 return String(localized: "RunPod has no free card right now (tried: \(tried.joined(separator: ", "))). Try again in a few minutes, or choose \"Fast\" for more card types.")
             case .noSuitableCard:
@@ -102,7 +136,7 @@ enum Describe {
                 return String(localized: "There is no model named \(name).")
             case .runpod(let status, let message):
                 return status == 401
-                    ? String(localized: "RunPod did not accept the API key. Check it in Settings → Providers.")
+                    ? String(localized: "RunPod did not accept the API key. Check it in Settings → Providers → RunPod.")
                     : String(localized: "RunPod refused: \(message)")
             case .notReadyInTime:
                 return String(localized: "The model is still loading. A new pod can take up to 25 minutes; resuming one takes about a minute.")
@@ -124,7 +158,7 @@ enum Describe {
             case .modelLookup(let message):
                 return String(localized: "Hugging Face could not describe the model, so it cannot be taken over yet: \(message)")
             case .missingProviderKey(let provider):
-                return String(localized: "Add your \(provider.displayName) API key first (Modlight → Settings → Providers).")
+                return String(localized: "Add your \(provider.keyName) first (Modlight → Settings → Providers → \(provider.displayName)).")
             case .provider(let failure):
                 return failure.message
             case .unsupportedPath(let path, let provider):

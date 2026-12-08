@@ -1,6 +1,6 @@
 {
   "name": "modlight-server",
-  "version": "0.13.0",
+  "version": "0.14.0",
   "private": true,
   "description": "Modlight server mode: the OpenAI/Anthropic-compatible gateway and pod lifecycle as a container, controlled by the Modlight app",
   "license": "MIT",

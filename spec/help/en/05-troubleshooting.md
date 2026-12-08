@@ -2,7 +2,7 @@
 
 ## "RunPod does not know this key"
 
-The key was not copied completely, or it was revoked. Create a new one at RunPod and paste it under Settings → Providers and access.
+The key was not copied completely, or it was revoked. Create a new one at RunPod and paste it under Settings → Providers → RunPod.
 
 ## "No free card at RunPod"
 
@@ -10,7 +10,7 @@ Every suitable card was taken at that moment. Try again in a few minutes, or set
 
 ## "Your card is taken" with a list of pricier cards
 
-Your card was taken and the free ones cost more than a replacement may (Settings → "Another card may cost more by"). Nothing was booked. Choose one of the cards, wait for Modlight to find one within the price, or allow a higher extra cost.
+Your card was taken and the free ones cost more than a replacement may (Settings → Providers → RunPod → "Another card may cost more by"). Nothing was booked. Choose one of the cards, wait for Modlight to find one within the price, or allow a higher extra cost.
 
 ## The start takes long
 
@@ -18,7 +18,7 @@ A new pod first downloads the engine (about 9 GB), then the model. Then vLLM sta
 
 ## "This model needs a Hugging Face token"
 
-Some publishers release their models only after you agree to their terms. Open the model page on huggingface.co, accept the terms, and add a token with read access under Settings → Providers and access.
+Some publishers release their models only after you agree to their terms. Open the model page on huggingface.co, accept the terms, and add a token with read access under Settings → Providers → Hugging Face.
 
 ## "RunPod placed the pod outside your chosen region"
 

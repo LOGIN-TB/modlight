@@ -325,6 +325,17 @@ public struct ModlightSettings: Codable, Sendable, Equatable {
     /// The monthly limit set at a provider for its key, in the provider's currency.
     public func monthlyLimit(at provider: ModelProvider) -> Double? { providerMonthlyLimits[provider.rawValue] }
 
+    /// Shows money in another currency. The limits are kept in it, so they are converted at
+    /// `rates` and rounded to whole units, at least 1 (as the server does).
+    public mutating func switchCurrency(to new: Currency, rates: ExchangeRates) {
+        guard new != currency else { return }
+        let old = currency
+        func convert(_ v: Double?) -> Double? { v.map { max(1, rates.convert($0, from: old, to: new).rounded()) } }
+        dailyLimit = convert(dailyLimit)
+        monthlyLimit = convert(monthlyLimit)
+        currency = new
+    }
+
     // Every field optional on read, so a settings file from an older version keeps its values.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)

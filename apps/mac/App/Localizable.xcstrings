@@ -57,6 +57,32 @@
         }
       }
     },
+    "%@ (ECB, %@)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ (EZB, %2$@)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ (ECB, %2$@)"
+          }
+        }
+      }
+    },
+    "%@ (approximate, not read yet)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (ungefähr, noch nicht abgerufen)"
+          }
+        }
+      }
+    },
     "%@ (this Mac)": {
       "localizations": {
         "de": {
@@ -83,12 +109,12 @@
         }
       }
     },
-    "%@ / %@": {
+    "%@ API key": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ / %2$@"
+            "value": "%@-API-Key"
           }
         }
       }
@@ -99,6 +125,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ ist belegt"
+          }
+        }
+      }
+    },
+    "%@ allows %lld requests a minute per model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ erlaubt %2$lld Anfragen pro Minute und Modell."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ allows %2$lld requests a minute per model."
           }
         }
       }
@@ -129,6 +171,52 @@
         }
       }
     },
+    "%@ could not be reached (%@). Check the internet connection and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ war nicht erreichbar (%2$@). Prüfe die Internetverbindung und versuche es noch einmal."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ could not be reached (%2$@). Check the internet connection and try again."
+          }
+        }
+      }
+    },
+    "%@ credit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guthaben bei %@"
+          }
+        }
+      }
+    },
+    "%@ did not accept this key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ hat diesen Key nicht angenommen."
+          }
+        }
+      }
+    },
+    "%@ does not accept this key. Check that it was copied completely, or create a new one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nimmt diesen Key nicht an. Prüfe, ob er vollständig kopiert wurde, oder erstelle einen neuen."
+          }
+        }
+      }
+    },
     "%@ does not serve %@.": {
       "localizations": {
         "de": {
@@ -145,6 +233,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ Downloads"
+          }
+        }
+      }
+    },
+    "%@ for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ für %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ for %2$@"
           }
         }
       }
@@ -231,12 +335,48 @@
         }
       }
     },
+    "%@ left · about %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noch %1$@ · etwa %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ left · about %2$@"
+          }
+        }
+      }
+    },
     "%@ manages this model now. Take it back to use it on this Mac.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ verwaltet dieses Modell jetzt. Hol es zurück, um es auf diesem Mac zu nutzen."
+          }
+        }
+      }
+    },
+    "%@ model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell bei %@"
+          }
+        }
+      }
+    },
+    "%@ models stay in Modlight but answer agents with an error until a key is added again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Modelle bei %@ bleiben in Modlight, antworten Agenten aber mit einem Fehler, bis wieder ein Key eingetragen ist."
           }
         }
       }
@@ -273,12 +413,38 @@
         }
       }
     },
+    "%@ of %@ left": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "noch %1$@ von %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ of %2$@ left"
+          }
+        }
+      }
+    },
     "%@ per 1M tokens": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ pro 1 Mio. Token"
+          }
+        }
+      }
+    },
+    "%@ per 1M tokens in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ pro 1 Mio. Token Eingabe"
           }
         }
       }
@@ -293,12 +459,54 @@
         }
       }
     },
+    "%@ prices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preise bei %@"
+          }
+        }
+      }
+    },
     "%@ read": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ gelesen"
+          }
+        }
+      }
+    },
+    "%@ reports no balance. Enter the monthly limit you set for the token in the %@ Console; Modlight counts each request at %@'s prices and shows what is left. Use with the same token outside Modlight is not counted.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ meldet kein Guthaben. Trag das Monatslimit ein, das du für den Token in der %2$@ Console gesetzt hast; Modlight zählt jede Anfrage zu den Preisen von %3$@ mit und zeigt, was übrig ist. Nutzung desselben Tokens außerhalb von Modlight wird nicht mitgezählt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ reports no balance. Enter the monthly limit you set for the token in the %2$@ Console; Modlight counts each request at %3$@'s prices and shows what is left. Use with the same token outside Modlight is not counted."
+          }
+        }
+      }
+    },
+    "%@ retires this model on %@. Add a successor before then.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ nimmt dieses Modell am %2$@ aus dem Angebot. Füge vorher einen Nachfolger hinzu."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ retires this model on %2$@. Add a successor before then."
           }
         }
       }
@@ -345,6 +553,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ nimmt bei %3$@ höchstens %2$@ Token. Diese Agenten schicken lange Anweisungen und brauchen mindestens 128k, besser 200k: Wähle ein Modell mit mehr Kontext."
+          }
+        }
+      }
+    },
+    "%@ this month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ diesen Monat"
           }
         }
       }
@@ -541,6 +759,26 @@
         }
       }
     },
+    "%@ · per token": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · pro Token"
+          }
+        }
+      }
+    },
+    "%@'s catalog could not be read.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Katalog von %@ ließ sich nicht lesen."
+          }
+        }
+      }
+    },
     "%@, last 30 minutes": {
       "localizations": {
         "de": {
@@ -577,6 +815,22 @@
           "stringUnit": {
             "state": "translated",
             "value": "jetzt %@/min"
+          }
+        }
+      }
+    },
+    "%@: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@: %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@: %2$@"
           }
         }
       }
@@ -883,6 +1137,16 @@
         }
       }
     },
+    "1. Sign in to the Hetzner Console (or create a Hetzner account) and choose a project.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Melde dich in der Hetzner Console an (oder lege ein Hetzner-Konto an) und wähle ein Projekt."
+          }
+        }
+      }
+    },
     "2 Hours": {
       "localizations": {
         "de": {
@@ -913,6 +1177,16 @@
         }
       }
     },
+    "2. Open Inference in the project and create an inference token.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Öffne im Projekt den Bereich Inference und erstelle einen Inference-Token."
+          }
+        }
+      }
+    },
     "2. Open Settings → API and click \"Generate New API Key\".": {
       "localizations": {
         "de": {
@@ -929,6 +1203,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "2. Klicke unter „API Keys“ auf „Create API Key“ und nenne ihn „Modlight“."
+          }
+        }
+      }
+    },
+    "3. A monthly limit for the token is optional. If you set one, enter it in Modlight as well, so it shows what is left.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Ein Monatslimit für den Token ist optional. Wenn du eins setzt, trag es auch in Modlight ein, damit es anzeigt, was übrig ist."
           }
         }
       }
@@ -1003,6 +1287,16 @@
         }
       }
     },
+    "4. Copy the token and paste it here. Hetzner shows it only once.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "4. Kopiere den Token und füge ihn hier ein. Hetzner zeigt ihn nur einmal an."
+          }
+        }
+      }
+    },
     "8 hours from now": {
       "localizations": {
         "de": {
@@ -1063,16 +1357,6 @@
         }
       }
     },
-    "A pod stops itself when the server has not been in touch for this long, for example when the server is down. When the chosen card is taken, the server takes another one only up to the set extra cost; above that it books nothing and waits for a cheaper card, and a start from this app asks.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein Pod stoppt sich selbst, wenn der Server sich so lange nicht gemeldet hat, etwa weil er ausgefallen ist. Ist die gewählte Karte belegt, nimmt der Server eine andere nur bis zum eingestellten Aufpreis. Darüber bucht er nichts und wartet auf eine günstigere Karte; ein Start aus dieser App fragt nach."
-          }
-        }
-      }
-    },
     "A third party (for example Anthropic, OpenAI or Google) runs the model. Venice passes the prompt on without who sent it; that provider's terms apply.": {
       "localizations": {
         "de": {
@@ -1123,6 +1407,16 @@
         }
       }
     },
+    "API models this month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "API-Modelle diesen Monat"
+          }
+        }
+      }
+    },
     "Above %@ tokens": {
       "localizations": {
         "de": {
@@ -1133,12 +1427,12 @@
         }
       }
     },
-    "Access": {
+    "Access for agents": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zugänge"
+            "value": "Zugang für Agenten"
           }
         }
       }
@@ -1153,12 +1447,12 @@
         }
       }
     },
-    "Add API Key…": {
+    "Account": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "API-Key hinzufügen …"
+            "value": "Konto"
           }
         }
       }
@@ -1243,12 +1537,12 @@
         }
       }
     },
-    "Add Venice Key…": {
+    "Add a %@ Model": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Venice-Key hinzufügen …"
+            "value": "Modell bei %@ hinzufügen"
           }
         }
       }
@@ -1259,16 +1553,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hugging-Face-Token hinzufügen"
-          }
-        }
-      }
-    },
-    "Add a Venice Model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-Modell hinzufügen"
           }
         }
       }
@@ -1363,32 +1647,38 @@
         }
       }
     },
-    "Add your %@ API key first (Modlight → Settings → Providers).": {
+    "Add your %@ first (Modlight → Settings → Providers → %@).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge zuerst deinen %@-API-Key hinzu (Modlight → Einstellungen → Anbieter)."
+            "value": "Trag zuerst deinen %1$@ ein (Modlight → Einstellungen → Anbieter → %2$@)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Add your %1$@ first (Modlight → Settings → Providers → %2$@)."
           }
         }
       }
     },
-    "Add your RunPod API key first (Modlight → Settings → Providers).": {
+    "Add your %@, so agents can use what you add here.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trage zuerst deinen RunPod-API-Key ein (Modlight → Einstellungen → Anbieter)."
+            "value": "Trag deinen %@ ein, damit Agenten nutzen können, was du hier hinzufügst."
           }
         }
       }
     },
-    "Add your Venice API key, so agents can use what you add here.": {
+    "Add your RunPod API key first (Modlight → Settings → Providers → RunPod).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge deinen Venice-API-Key hinzu, damit Agenten nutzen können, was du hier hinzufügst."
+            "value": "Trag zuerst deinen RunPod-API-Key ein (Modlight → Einstellungen → Anbieter → RunPod)."
           }
         }
       }
@@ -1433,6 +1723,16 @@
         }
       }
     },
+    "Add…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzufügen …"
+          }
+        }
+      }
+    },
     "Afterwards": {
       "localizations": {
         "de": {
@@ -1473,12 +1773,18 @@
         }
       }
     },
-    "Agents get an error until a Venice API key is added (Settings → Providers).": {
+    "Agents get an error until a %@ is added (Settings → Providers → %@).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agenten bekommen einen Fehler, bis ein Venice-API-Key eingetragen ist (Einstellungen → Anbieter)."
+            "value": "Agenten bekommen einen Fehler, bis ein %1$@ eingetragen ist (Einstellungen → Anbieter → %2$@)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Agents get an error until a %1$@ is added (Settings → Providers → %2$@)."
           }
         }
       }
@@ -1499,6 +1805,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Agenten auf diesem Mac können sich jetzt verbinden."
+          }
+        }
+      }
+    },
+    "Agents send this key with every request. The full key and ready configurations are under Connection.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenten schicken diesen Key mit jeder Anfrage. Den vollständigen Key und fertige Konfigurationen findest du unter Verbindung."
           }
         }
       }
@@ -1543,22 +1859,12 @@
         }
       }
     },
-    "Also Set Up RunPod…": {
+    "Also Set Up…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Auch RunPod einrichten …"
-          }
-        }
-      }
-    },
-    "Also Set Up Venice…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auch Venice einrichten …"
+            "value": "Außerdem einrichten …"
           }
         }
       }
@@ -1663,6 +1969,16 @@
         }
       }
     },
+    "Asking %@…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frage %@ …"
+          }
+        }
+      }
+    },
     "Asking Hugging Face…": {
       "localizations": {
         "de": {
@@ -1693,42 +2009,22 @@
         }
       }
     },
-    "Asking Venice…": {
+    "At a limit, Modlight stops this Mac's pods, does not start or wake them again, and refuses requests to API models until the next day or month.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frage Venice …"
+            "value": "Bei einem Limit stoppt Modlight die Pods dieses Macs, startet oder weckt sie nicht wieder und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab."
           }
         }
       }
     },
-    "At a limit, Modlight stops this Mac's pods and refuses requests to Venice models until the next day or month. Every pod also stops itself when it has not heard from Modlight for the set time, for example while this Mac sleeps. When the chosen card is taken, Modlight takes another one only up to the set extra cost; above that it asks, or, when nobody started it by hand, waits for a cheaper card.": {
+    "At a limit, the server stops its pods, does not start or wake them again, and refuses requests to API models until the next day or month. Days are counted in the server's time zone.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ist ein Limit erreicht, stoppt Modlight die Pods dieses Macs und lehnt Anfragen an Venice-Modelle bis zum nächsten Tag oder Monat ab. Jeder Pod stoppt sich außerdem selbst, wenn er die eingestellte Zeit nichts von Modlight hört, etwa während dieser Mac schläft. Ist die gewählte Karte vergeben, nimmt Modlight eine andere nur bis zum eingestellten Aufpreis; darüber fragt es nach oder wartet, wenn niemand von Hand gestartet hat, auf eine günstigere Karte."
-          }
-        }
-      }
-    },
-    "At a limit, Modlight stops this Mac's pods, does not start or wake them again, and refuses requests to Venice models until the next day or month.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ist ein Limit erreicht, stoppt Modlight die Pods dieses Macs, startet oder weckt sie nicht wieder und lehnt Anfragen an Venice-Modelle ab, bis zum nächsten Tag oder Monat."
-          }
-        }
-      }
-    },
-    "At a limit, the server stops its pods, does not start or wake them again, and refuses requests to Venice models until the next day or month. Days are counted in the server's time zone.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ist ein Limit erreicht, stoppt der Server seine Pods, startet oder weckt sie nicht wieder und lehnt Anfragen an Venice-Modelle ab, bis zum nächsten Tag oder Monat. Tage zählen in der Zeitzone des Servers."
+            "value": "Bei einem Limit stoppt der Server seine Pods, startet oder weckt sie nicht wieder und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab. Tage zählen in der Zeitzone des Servers."
           }
         }
       }
@@ -1903,6 +2199,16 @@
         }
       }
     },
+    "Check Now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt prüfen"
+          }
+        }
+      }
+    },
     "Check and Save": {
       "localizations": {
         "de": {
@@ -1913,22 +2219,32 @@
         }
       }
     },
-    "Check and Save Token": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token prüfen und speichern"
-          }
-        }
-      }
-    },
     "Check for Updates…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Nach Updates suchen …"
+          }
+        }
+      }
+    },
+    "Checked %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geprüft %@"
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird geprüft …"
           }
         }
       }
@@ -1953,12 +2269,12 @@
         }
       }
     },
-    "Choose a model from Hugging Face for your own pod, or a ready model at Venice. Modlight shows what it costs.": {
+    "Choose a model from Hugging Face for your own pod, or a ready model at Venice or Hetzner. Modlight shows what it costs.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle ein Modell von Hugging Face für deinen eigenen Pod oder ein fertiges Modell bei Venice. Modlight zeigt, was es kostet."
+            "value": "Wähle ein Modell von Hugging Face für deinen eigenen Pod oder ein fertiges Modell bei Venice oder Hetzner. Modlight zeigt, was es kostet."
           }
         }
       }
@@ -2053,22 +2369,22 @@
         }
       }
     },
-    "Connect Modlight to RunPod or Venice": {
+    "Connect Modlight to a Provider": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modlight mit RunPod oder Venice verbinden"
+            "value": "Modlight mit einem Anbieter verbinden"
           }
         }
       }
     },
-    "Connect RunPod or Venice": {
+    "Connect a provider": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod oder Venice verbinden"
+            "value": "Anbieter verbinden"
           }
         }
       }
@@ -2193,12 +2509,12 @@
         }
       }
     },
-    "Copies this Mac's RunPod and Venice keys, Hugging Face token, limits and rules to the server, and hands models over with their pods and disks.": {
+    "Copies this Mac's provider keys, Hugging Face token, currency, limits and rules to the server, and hands models over with their pods and disks.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopiert die RunPod- und Venice-Keys, den Hugging-Face-Token, die Limits und Regeln dieses Macs auf den Server und übergibt Modelle mit ihren Pods und Festplatten."
+            "value": "Überträgt die Anbieter-Keys, den Hugging-Face-Token, die Währung, Limits und Regeln dieses Macs auf den Server und übergibt Modelle mit ihren Pods und Festplatten."
           }
         }
       }
@@ -2283,6 +2599,16 @@
         }
       }
     },
+    "Cost": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kosten"
+          }
+        }
+      }
+    },
     "Cost per hour now": {
       "localizations": {
         "de": {
@@ -2333,12 +2659,12 @@
         }
       }
     },
-    "Costs and safety": {
+    "Costs & Limits": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kosten und Sicherheit"
+            "value": "Kosten & Limits"
           }
         }
       }
@@ -2373,6 +2699,16 @@
         }
       }
     },
+    "Counted this month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Monat gezählt"
+          }
+        }
+      }
+    },
     "Create": {
       "localizations": {
         "de": {
@@ -2393,22 +2729,22 @@
         }
       }
     },
+    "Create New Key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuen Key erstellen"
+          }
+        }
+      }
+    },
     "Create New Modlight Key…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Neuen Modlight-Schlüssel erstellen …"
-          }
-        }
-      }
-    },
-    "Create a RunPod API key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RunPod-API-Key anlegen"
           }
         }
       }
@@ -2423,12 +2759,12 @@
         }
       }
     },
-    "Create a Venice API key": {
+    "Create a new Modlight key?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Venice-API-Key anlegen"
+            "value": "Neuen Modlight-Key erstellen?"
           }
         }
       }
@@ -2453,12 +2789,52 @@
         }
       }
     },
+    "Create an account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto anlegen"
+          }
+        }
+      }
+    },
+    "Credit": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guthaben"
+          }
+        }
+      }
+    },
+    "Credit low": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guthaben knapp"
+          }
+        }
+      }
+    },
     "Critical": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Kritisch"
+          }
+        }
+      }
+    },
+    "Currency": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Währung"
           }
         }
       }
@@ -2503,16 +2879,6 @@
         }
       }
     },
-    "Default location for new models": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Standard-Standort für neue Modelle"
-          }
-        }
-      }
-    },
     "Delete": {
       "localizations": {
         "de": {
@@ -2539,16 +2905,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modell löschen …"
-          }
-        }
-      }
-    },
-    "Delete stopped pods after": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gestoppte Pods löschen nach"
           }
         }
       }
@@ -2589,6 +2945,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Löschen entfernt das Modell nur von diesem Mac. Sein Pod bleibt beim anderen Mac."
+          }
+        }
+      }
+    },
+    "Details…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details …"
           }
         }
       }
@@ -2643,6 +3009,16 @@
         }
       }
     },
+    "EU": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "EU"
+          }
+        }
+      }
+    },
     "EU and EEA": {
       "localizations": {
         "de": {
@@ -2673,12 +3049,12 @@
         }
       }
     },
-    "Each model keeps its own location; change it under Edit. Secure Cloud runs in certified data centers (RunPod names SOC 2, ISO 27001, PCI DSS) instead of on community hosts, usually at a higher price. With a region chosen, Modlight uses Secure Cloud only, because community hosts report no location. RunPod treats the region as a preference and gives no data residency guarantee, so Modlight checks where each pod landed and deletes it straight away if it is outside. Fewer cards are available with these limits.": {
+    "Each model keeps its own location; change it under Edit. Secure Cloud runs in certified data centers instead of on community hosts, usually at a higher price. With a region chosen, Modlight uses Secure Cloud only and deletes a pod straight away if it landed outside.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedes Modell behält seinen eigenen Standort; ändern lässt er sich unter „Bearbeiten“. Secure Cloud läuft in zertifizierten Rechenzentren (RunPod nennt SOC 2, ISO 27001, PCI DSS) statt auf Community-Rechnern, meist zu einem höheren Preis. Mit einer gewählten Region nutzt Modlight nur Secure Cloud, weil Community-Rechner keinen Standort melden. RunPod behandelt die Region als Wunsch und garantiert keinen Datenstandort. Modlight prüft deshalb, wo jeder Pod gelandet ist, und löscht ihn sofort, wenn er außerhalb liegt. Mit diesen Einschränkungen gibt es weniger Karten."
+            "value": "Jedes Modell behält seinen eigenen Standort; ändern kannst du ihn unter Bearbeiten. Secure Cloud läuft in zertifizierten Rechenzentren statt auf Community-Hosts, meist etwas teurer. Mit gewählter Region nutzt Modlight nur Secure Cloud und löscht einen Pod sofort, wenn er außerhalb gelandet ist."
           }
         }
       }
@@ -2709,6 +3085,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bearbeiten …"
+          }
+        }
+      }
+    },
+    "Embeddings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Embeddings"
           }
         }
       }
@@ -2769,6 +3155,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Fehler"
+          }
+        }
+      }
+    },
+    "Euro (€)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Euro (€)"
+          }
+        }
+      }
+    },
+    "Every pod stops itself when it has not heard from Modlight for the set time, for example while this Mac sleeps or the server is down. When the chosen card is taken, Modlight takes another one only up to the set extra cost; above that it asks, or waits for a cheaper card.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder Pod stoppt sich selbst, wenn er die eingestellte Zeit nichts von Modlight gehört hat, etwa während dieser Mac schläft oder der Server ausfällt. Ist die gewählte Karte vergeben, nimmt Modlight eine andere nur bis zum eingestellten Aufpreis; darüber fragt es oder wartet auf eine günstigere Karte."
+          }
+        }
+      }
+    },
+    "Exchange rate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wechselkurs"
           }
         }
       }
@@ -2969,12 +3385,12 @@
         }
       }
     },
-    "From Hugging Face for a pod, or a ready one from Venice; Modlight shows the price.": {
+    "From Hugging Face for a pod, or a ready one from Venice or Hetzner; Modlight shows the price.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Von Hugging Face für einen Pod oder ein fertiges von Venice; Modlight zeigt den Preis."
+            "value": "Von Hugging Face für einen Pod oder ein fertiges bei Venice oder Hetzner; Modlight zeigt den Preis."
           }
         }
       }
@@ -3005,6 +3421,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "GPU %@"
+          }
+        }
+      }
+    },
+    "GPU & Containers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU & Container"
           }
         }
       }
@@ -3115,6 +3541,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ wird übergeben …"
+          }
+        }
+      }
+    },
+    "Hetzner inference token": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hetzner-Inference-Token"
           }
         }
       }
@@ -3299,6 +3735,16 @@
         }
       }
     },
+    "Inference APIs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inferenz-APIs"
+          }
+        }
+      }
+    },
     "Install": {
       "localizations": {
         "de": {
@@ -3391,6 +3837,16 @@
         }
       }
     },
+    "Key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Key"
+          }
+        }
+      }
+    },
     "Key expires": {
       "localizations": {
         "de": {
@@ -3431,6 +3887,16 @@
         }
       }
     },
+    "Lasts": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reicht"
+          }
+        }
+      }
+    },
     "Lasts about %@ at the current rate": {
       "localizations": {
         "de": {
@@ -3461,12 +3927,32 @@
         }
       }
     },
+    "Left": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übrig"
+          }
+        }
+      }
+    },
     "Licence": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Lizenz"
+          }
+        }
+      }
+    },
+    "Limit nearly reached": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Limit fast erreicht"
           }
         }
       }
@@ -3507,6 +3993,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limits jetzt"
+          }
+        }
+      }
+    },
+    "Links": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links"
           }
         }
       }
@@ -3661,6 +4157,16 @@
         }
       }
     },
+    "Model Sources": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modellquellen"
+          }
+        }
+      }
+    },
     "Model details": {
       "localizations": {
         "de": {
@@ -3781,32 +4287,12 @@
         }
       }
     },
-    "Modlight is connected to RunPod": {
+    "Modlight is connected to %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modlight ist mit RunPod verbunden"
-          }
-        }
-      }
-    },
-    "Modlight is connected to RunPod and Venice": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight ist mit RunPod und Venice verbunden"
-          }
-        }
-      }
-    },
-    "Modlight is connected to Venice": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight ist mit Venice verbunden"
+            "value": "Modlight ist mit %@ verbunden"
           }
         }
       }
@@ -3817,6 +4303,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modlight läuft aus dem Disk-Image oder deinem Download-Ordner. Im Programme-Ordner startet es zuverlässig bei der Anmeldung und aktualisiert sich selbst."
+          }
+        }
+      }
+    },
+    "Modlight key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modlight-Key"
           }
         }
       }
@@ -3913,6 +4409,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modlight: Anfragen an %@ laufen"
+          }
+        }
+      }
+    },
+    "Monthly limit of the token": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatslimit des Tokens"
           }
         }
       }
@@ -4017,6 +4523,16 @@
         }
       }
     },
+    "Network & Access": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Netzwerk & Zugang"
+          }
+        }
+      }
+    },
     "New Access Key": {
       "localizations": {
         "de": {
@@ -4087,12 +4603,12 @@
         }
       }
     },
-    "Next, add a ready model from Venice's catalog. It costs nothing until an agent uses it.": {
+    "Next, add a ready model from the catalog. It costs nothing until an agent uses it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge als Nächstes ein fertiges Modell aus dem Venice-Katalog hinzu. Es kostet nichts, bis ein Agent es nutzt."
+            "value": "Füge als Nächstes ein fertiges Modell aus dem Katalog hinzu. Es kostet nichts, bis ein Agent es nutzt."
           }
         }
       }
@@ -4333,6 +4849,16 @@
         }
       }
     },
+    "Not set up": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht eingerichtet"
+          }
+        }
+      }
+    },
     "Not supported by this model": {
       "localizations": {
         "de": {
@@ -4373,12 +4899,12 @@
         }
       }
     },
-    "Nothing is deleted at Venice; you can add the model again at any time.": {
+    "Nothing is deleted at %@; you can add the model again at any time.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bei Venice wird nichts gelöscht; du kannst das Modell jederzeit wieder hinzufügen."
+            "value": "Bei %@ wird nichts gelöscht; du kannst das Modell jederzeit wieder hinzufügen."
           }
         }
       }
@@ -4439,6 +4965,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aus · im gestoppten Zustand kostenlos"
+          }
+        }
+      }
+    },
+    "Off: an agent gets an error until you start the model in Modlight. Pods only; API models need no start.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus: Ein Agent bekommt einen Fehler, bis du das Modell in Modlight startest. Gilt nur für Pods; API-Modelle brauchen keinen Start."
           }
         }
       }
@@ -4533,6 +5069,16 @@
         }
       }
     },
+    "Open %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ öffnen"
+          }
+        }
+      }
+    },
     "Open Folder in Finder": {
       "localizations": {
         "de": {
@@ -4583,32 +5129,22 @@
         }
       }
     },
+    "Open RunPod settings": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen bei RunPod öffnen"
+          }
+        }
+      }
+    },
     "Open Settings": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Einstellungen öffnen"
-          }
-        }
-      }
-    },
-    "Open Venice API Settings": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-API-Einstellungen öffnen"
-          }
-        }
-      }
-    },
-    "Open Venice API settings": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-API-Einstellungen öffnen"
           }
         }
       }
@@ -4629,6 +5165,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenCode"
+          }
+        }
+      }
+    },
+    "Optional": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional"
           }
         }
       }
@@ -4699,12 +5245,12 @@
         }
       }
     },
-    "Own pod at RunPod · per hour": {
+    "Own pod (RunPod) · per hour": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eigener Pod bei RunPod · pro Stunde"
+            "value": "Eigener Pod (RunPod) · pro Stunde"
           }
         }
       }
@@ -4759,16 +5305,6 @@
         }
       }
     },
-    "Paste a new token": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neuen Token einfügen"
-          }
-        }
-      }
-    },
     "Paste the API key": {
       "localizations": {
         "de": {
@@ -4789,6 +5325,16 @@
         }
       }
     },
+    "Paste the inference token": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inference-Token einfügen"
+          }
+        }
+      }
+    },
     "Paste the token (hf_…)": {
       "localizations": {
         "de": {
@@ -4805,6 +5351,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Pro Tag"
+          }
+        }
+      }
+    },
+    "Per million tokens in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Million Token Eingabe"
           }
         }
       }
@@ -4859,6 +5415,16 @@
         }
       }
     },
+    "Pods download without an account again, and gated models cannot be loaded.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pods laden dann wieder ohne Konto herunter, und gesperrte Modelle lassen sich nicht laden."
+          }
+        }
+      }
+    },
     "Pods need a RunPod API key.": {
       "localizations": {
         "de": {
@@ -4909,6 +5475,16 @@
         }
       }
     },
+    "Prices and capabilities": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preise und Fähigkeiten"
+          }
+        }
+      }
+    },
     "Prices as of": {
       "localizations": {
         "de": {
@@ -4919,12 +5495,12 @@
         }
       }
     },
-    "Prices, capabilities and Venice's figures": {
+    "Prices, capabilities and %@'s figures": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Preise, Fähigkeiten und Werte von Venice"
+            "value": "Preise, Fähigkeiten und Zahlen von %@"
           }
         }
       }
@@ -4949,12 +5525,22 @@
         }
       }
     },
-    "Providers and access": {
+    "Provider keys (RunPod, Venice, Hetzner) and Hugging Face token": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anbieter und Zugänge"
+            "value": "Anbieter-Keys (RunPod, Venice, Hetzner) und Hugging-Face-Token"
+          }
+        }
+      }
+    },
+    "Providers": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anbieter"
           }
         }
       }
@@ -5039,12 +5625,12 @@
         }
       }
     },
-    "Reading Venice's catalog…": {
+    "Reading %@'s catalog…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lese den Venice-Katalog …"
+            "value": "Lese den Katalog von %@ …"
           }
         }
       }
@@ -5089,12 +5675,22 @@
         }
       }
     },
-    "Ready model at Venice · per token": {
+    "Ready models billed per token in US dollars. Private ones keep no data.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Fertiges Modell bei Venice · pro Token"
+            "value": "Fertige Modelle, abgerechnet pro Token in US-Dollar. Private speichern keine Daten."
+          }
+        }
+      }
+    },
+    "Ready models billed per token in euros, hosted in the EU. No prompt or answer is stored.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertige Modelle, abgerechnet pro Token in Euro, gehostet in der EU. Kein Prompt und keine Antwort wird gespeichert."
           }
         }
       }
@@ -5159,32 +5755,12 @@
         }
       }
     },
-    "Remove Token": {
+    "Remove the %@?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Token entfernen"
-          }
-        }
-      }
-    },
-    "Remove Venice Key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-Key entfernen"
-          }
-        }
-      }
-    },
-    "Remove the Venice key?": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-Key entfernen?"
+            "value": "%@ entfernen?"
           }
         }
       }
@@ -5229,32 +5805,22 @@
         }
       }
     },
-    "Replace API Key…": {
+    "Rented GPUs for your own pods, billed per hour.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "API-Key ersetzen …"
+            "value": "Gemietete GPUs für deine eigenen Pods, abgerechnet pro Stunde."
           }
         }
       }
     },
-    "Replace Venice Key…": {
+    "Replace…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Venice-Key ersetzen …"
-          }
-        }
-      }
-    },
-    "Replace key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schlüssel ersetzen"
+            "value": "Ersetzen …"
           }
         }
       }
@@ -5399,12 +5965,12 @@
         }
       }
     },
-    "RunPod and Venice API keys and Hugging Face token": {
+    "RunPod and Venice bill in US dollars, Hetzner in euros. Modlight converts at the European Central Bank's daily reference rate, so its figures can differ slightly from the invoices. Switching converts the spending limits too.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod- und Venice-API-Keys und Hugging-Face-Token"
+            "value": "RunPod und Venice rechnen in US-Dollar ab, Hetzner in Euro. Modlight rechnet zum täglichen Referenzkurs der Europäischen Zentralbank um, daher können seine Zahlen leicht von den Rechnungen abweichen. Ein Wechsel rechnet auch die Ausgabelimits um."
           }
         }
       }
@@ -5429,12 +5995,12 @@
         }
       }
     },
-    "RunPod did not accept the API key. Check it in Settings → Providers.": {
+    "RunPod did not accept the API key. Check it in Settings → Providers → RunPod.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod hat den API-Key nicht angenommen. Prüfe ihn unter Einstellungen → Anbieter."
+            "value": "RunPod hat den API-Key nicht angenommen. Prüfe ihn unter Einstellungen → Anbieter → RunPod."
           }
         }
       }
@@ -5459,22 +6025,22 @@
         }
       }
     },
-    "RunPod for models on your own rented GPU, Venice for ready models billed per token. Setting up takes about a minute.": {
+    "RunPod for models on your own rented GPU, Venice or Hetzner for ready models billed per token. Setting up takes about a minute.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod für Modelle auf deiner eigenen gemieteten Karte, Venice für fertige Modelle mit Abrechnung pro Token. Die Einrichtung dauert etwa eine Minute."
+            "value": "RunPod für Modelle auf deiner eigenen gemieteten GPU, Venice oder Hetzner für fertige Modelle, abgerechnet pro Token. Die Einrichtung dauert etwa eine Minute."
           }
         }
       }
     },
-    "RunPod for your own pods, Venice for ready models billed per token.": {
+    "RunPod for your own pods, Venice or Hetzner for ready models billed per token.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod für deine eigenen Pods, Venice für fertige Modelle mit Abrechnung pro Token."
+            "value": "RunPod für eigene Pods, Venice oder Hetzner für fertige Modelle, abgerechnet pro Token."
           }
         }
       }
@@ -5525,16 +6091,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "RunPod hat einen Fehler gemeldet."
-          }
-        }
-      }
-    },
-    "RunPod: your own model on a rented GPU, billed per hour. Modlight suggests the card, and every start has an end.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RunPod: dein eigenes Modell auf einer gemieteten Karte, abgerechnet pro Stunde. Modlight schlägt die Karte vor, und jeder Start hat ein Ende."
           }
         }
       }
@@ -5621,6 +6177,16 @@
         }
       }
     },
+    "Runs in Hetzner's data centres in the EU, which keep no prompt or answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft in Hetzners Rechenzentren in der EU, die weder Prompt noch Antwort speichern."
+          }
+        }
+      }
+    },
     "Runs on": {
       "localizations": {
         "de": {
@@ -5651,12 +6217,22 @@
         }
       }
     },
-    "Safety stop without the server": {
+    "Safety and price": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Notbremse ohne Server"
+            "value": "Sicherheit und Preis"
+          }
+        }
+      }
+    },
+    "Safety stops, the region and the extra cost for replacement cards belong to RunPod: Settings → Providers → RunPod. A Hetzner token's monthly limit is entered under Providers → Hetzner.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notbremse, Region und Aufpreis für Ersatzkarten gehören zu RunPod: Einstellungen → Anbieter → RunPod. Das Monatslimit eines Hetzner-Tokens trägst du unter Anbieter → Hetzner ein."
           }
         }
       }
@@ -5731,12 +6307,12 @@
         }
       }
     },
-    "Saved. Balance: %@. Venice models can be added to the server now.": {
+    "Saved. %@ models can be added to the server now.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gespeichert. Guthaben: %@. Venice-Modelle lassen sich jetzt auf dem Server hinzufügen."
+            "value": "Gespeichert. Modelle bei %@ lassen sich jetzt auf dem Server hinzufügen."
           }
         }
       }
@@ -5851,22 +6427,12 @@
         }
       }
     },
-    "Set Up RunPod": {
+    "Set Up %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod einrichten"
-          }
-        }
-      }
-    },
-    "Set Up Venice": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice einrichten"
+            "value": "%@ einrichten"
           }
         }
       }
@@ -5927,6 +6493,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modell zeigen"
+          }
+        }
+      }
+    },
+    "Show money in": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beträge anzeigen in"
           }
         }
       }
@@ -6011,12 +6587,12 @@
         }
       }
     },
-    "Spending limits cover both. Your keys stay in this Mac's keychain.": {
+    "Spending limits cover them all. Your keys stay in this Mac's keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Ausgabenlimits gelten für beides. Deine Schlüssel bleiben im Schlüsselbund dieses Macs."
+            "value": "Die Ausgabelimits gelten für alle zusammen. Deine Keys bleiben im Schlüsselbund dieses Macs."
           }
         }
       }
@@ -6031,12 +6607,12 @@
         }
       }
     },
-    "Spending per day, last 30 days, pods and Venice": {
+    "Spending per day, last 30 days, by provider": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ausgaben pro Tag, letzte 30 Tage, Pods und Venice"
+            "value": "Ausgaben pro Tag, letzte 30 Tage, nach Anbieter"
           }
         }
       }
@@ -6573,6 +7149,26 @@
         }
       }
     },
+    "Stored encrypted on the server. Modlight on this Mac never reads it back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verschlüsselt auf dem Server gespeichert. Modlight auf diesem Mac liest ihn nie zurück."
+          }
+        }
+      }
+    },
+    "Stored in this Mac's keychain and only ever sent to %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Im Schlüsselbund dieses Macs gespeichert und nur an %@ gesendet."
+          }
+        }
+      }
+    },
     "Suggested": {
       "localizations": {
         "de": {
@@ -6779,6 +7375,16 @@
         }
       }
     },
+    "The current key stops working at once. Paste the new one into every agent's configuration.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der bisherige Key funktioniert sofort nicht mehr. Trag den neuen in die Konfiguration jedes Agenten ein."
+          }
+        }
+      }
+    },
     "The engine made no progress for 10 minutes while loading (often a stalled download on that machine), so Modlight stopped the pod. Start again, or start on a new card. Its last line:": {
       "localizations": {
         "de": {
@@ -6799,12 +7405,22 @@
         }
       }
     },
-    "The first start takes 10–25 minutes, longer than an agent waits. Venice models need no start.": {
+    "The first start takes 10–25 minutes, longer than an agent waits. Ready models at Venice or Hetzner need no start.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der erste Start dauert 10–25 Minuten, länger als ein Agent wartet. Venice-Modelle brauchen keinen Start."
+            "value": "Der erste Start dauert 10–25 Minuten, länger als ein Agent wartet. Fertige Modelle bei Venice oder Hetzner brauchen keinen Start."
+          }
+        }
+      }
+    },
+    "The key is stored in this Mac's keychain and only ever sent to %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Key wird im Schlüsselbund dieses Macs gespeichert und nur an %@ gesendet."
           }
         }
       }
@@ -6815,16 +7431,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Key liegt im Schlüsselbund dieses Macs und geht nur an RunPod."
-          }
-        }
-      }
-    },
-    "The key is stored in this Mac's keychain and only ever sent to Venice.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Key liegt im Schlüsselbund dieses Macs und geht nur an Venice."
           }
         }
       }
@@ -6865,6 +7471,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die letzten Zeilen, die die Engine vor dem Abbruch geschrieben hat. Die Ursache steht meist bei einer Fehlerzeile, oft oberhalb des letzten Tracebacks."
+          }
+        }
+      }
+    },
+    "The limits are in the server's currency; switching converts them at the day's ECB rate. Safety stops, region and replacement cards are under Providers → RunPod.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Limits gelten in der Währung des Servers; ein Wechsel rechnet sie zum EZB-Tageskurs um. Notbremse, Region und Ersatzkarten findest du unter Anbieter → RunPod."
+          }
+        }
+      }
+    },
+    "The limits cover pods and API models of every provider together. At a limit, Modlight stops this Mac's pods and refuses requests to API models until the next day or month. Leave a field empty for no limit.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Limits gelten für Pods und API-Modelle aller Anbieter zusammen. Bei einem Limit stoppt Modlight die Pods dieses Macs und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab. Lass ein Feld leer für kein Limit."
           }
         }
       }
@@ -6929,12 +7555,12 @@
         }
       }
     },
-    "The monthly spending limit is reached. Raise it in Settings to start again.": {
+    "The monthly spending limit is reached. Raise it in Settings → Costs & Limits to start again.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Monatslimit ist erreicht. Erhöhe es in den Einstellungen, um wieder zu starten."
+            "value": "Das monatliche Ausgabelimit ist erreicht. Erhöhe es unter Einstellungen → Kosten & Limits, um wieder zu starten."
           }
         }
       }
@@ -7005,12 +7631,12 @@
         }
       }
     },
-    "The server already has a RunPod key; ticking the first box replaces it with this Mac's. Rules are the daily and monthly limit, heartbeat, wake on request, deletion of unused disks, region and this Mac's time zone.": {
+    "The server already has a RunPod key; ticking the first box replaces it with this Mac's. Rules are the currency, the daily and monthly limit, heartbeat, wake on request, deletion of unused disks, region and this Mac's time zone.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Server hat schon einen RunPod-Schlüssel; mit dem ersten Haken ersetzt ihn der dieses Macs. Regeln sind Tages- und Monatslimit, Heartbeat, Wecken bei Anfrage, Löschen ungenutzter Festplatten, Region und die Zeitzone dieses Macs."
+            "value": "Der Server hat schon einen RunPod-Key; mit dem ersten Häkchen ersetzt ihn der dieses Macs. Regeln sind Währung, Tages- und Monatslimit, Notbremse, Starten bei Anfrage, Löschen ungenutzter Festplatten, Region und die Zeitzone dieses Macs."
           }
         }
       }
@@ -7021,6 +7647,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Server hat schon ein Modell mit diesem Namen. Benenne zuerst eines davon um."
+          }
+        }
+      }
+    },
+    "The server checks the key and stores it encrypted. Modlight on this Mac never reads it back.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server prüft den Key und speichert ihn verschlüsselt. Modlight auf diesem Mac liest ihn nie zurück."
           }
         }
       }
@@ -7075,22 +7711,22 @@
         }
       }
     },
-    "The server starts and pays for its pods with its own RunPod key, and for Venice models with its own Venice key, both stored encrypted on the server. Modlight on this Mac never reads them back.": {
+    "The server starts and pays for its pods and API models with its own keys, stored encrypted on the server.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Server startet und bezahlt seine Pods mit seinem eigenen RunPod-Key und Venice-Modelle mit seinem eigenen Venice-Key; beide liegen verschlüsselt auf dem Server. Modlight auf diesem Mac liest sie nie zurück."
+            "value": "Der Server startet und bezahlt seine Pods und API-Modelle mit eigenen Keys, die verschlüsselt auf dem Server liegen."
           }
         }
       }
     },
-    "The server then pays RunPod from the same account. Rules are the daily and monthly limit, heartbeat, wake on request, deletion of unused disks, region and this Mac's time zone.": {
+    "The server then pays RunPod from the same account. Rules are the currency, the daily and monthly limit, heartbeat, wake on request, deletion of unused disks, region and this Mac's time zone.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Server bezahlt RunPod dann aus demselben Konto. Regeln sind Tages- und Monatslimit, Heartbeat, Wecken bei Anfrage, Löschen ungenutzter Festplatten, Region und die Zeitzone dieses Macs."
+            "value": "Der Server bezahlt RunPod dann vom selben Konto. Regeln sind Währung, Tages- und Monatslimit, Notbremse, Starten bei Anfrage, Löschen ungenutzter Festplatten, Region und die Zeitzone dieses Macs."
           }
         }
       }
@@ -7125,22 +7761,22 @@
         }
       }
     },
-    "These figures are Modlight's own count: pods as price per hour × running time, Venice models from the cost or tokens in each answer. Your RunPod and Venice accounts show the exact charges, including use outside Modlight.": {
+    "These figures are Modlight's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside Modlight.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Zahlen zählt Modlight selbst: Pods als Preis pro Stunde × Laufzeit, Venice-Modelle aus den Kosten oder Token jeder Antwort. Die genauen Beträge, auch für Nutzung außerhalb von Modlight, zeigen deine Konten bei RunPod und Venice."
+            "value": "Diese Zahlen zählt Modlight selbst: Pods als Preis pro Stunde × Laufzeit, API-Modelle aus den Kosten oder Token jeder Antwort, Euro-Preise zum EZB-Tageskurs. Die genauen Beträge, auch für Nutzung außerhalb von Modlight, zeigen deine Konten bei den Anbietern."
           }
         }
       }
     },
-    "These figures are the server's own count: pods as price per hour × running time, Venice models from the cost or tokens in each answer. Your RunPod and Venice accounts show the exact charges, including use outside Modlight.": {
+    "These figures are the server's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside Modlight.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Zahlen zählt der Server selbst: Pods als Preis pro Stunde × Laufzeit, Venice-Modelle aus den Kosten oder Token jeder Antwort. Die genauen Beträge, auch für Nutzung außerhalb von Modlight, zeigen deine Konten bei RunPod und Venice."
+            "value": "Diese Zahlen zählt der Server selbst: Pods als Preis pro Stunde × Laufzeit, API-Modelle aus den Kosten oder Token jeder Antwort, Euro-Preise zum EZB-Tageskurs. Die genauen Beträge, auch für Nutzung außerhalb von Modlight, zeigen deine Konten bei den Anbietern."
           }
         }
       }
@@ -7281,12 +7917,22 @@
         }
       }
     },
-    "This server has no Venice API key yet. Add it under the server's settings.": {
+    "This server has no %@ yet. Add it under the server's settings.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Server hat noch keinen Venice-API-Key. Trage ihn in den Einstellungen des Servers ein."
+            "value": "Dieser Server hat noch keinen %@. Trag ihn in den Einstellungen des Servers ein."
+          }
+        }
+      }
+    },
+    "Tier": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stufe"
           }
         }
       }
@@ -7331,12 +7977,12 @@
         }
       }
     },
-    "Today's spending limit is reached. Raise it in Settings or start again tomorrow.": {
+    "Today's spending limit is reached. Raise it in Settings → Costs & Limits or start again tomorrow.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Tageslimit ist erreicht. Erhöhe es in den Einstellungen oder starte morgen wieder."
+            "value": "Das heutige Ausgabelimit ist erreicht. Erhöhe es unter Einstellungen → Kosten & Limits oder starte morgen wieder."
           }
         }
       }
@@ -7451,12 +8097,12 @@
         }
       }
     },
-    "USD": {
+    "US dollar ($)": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "USD"
+            "value": "US-Dollar ($)"
           }
         }
       }
@@ -7641,66 +8287,6 @@
         }
       }
     },
-    "Venice API key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-API-Key"
-          }
-        }
-      }
-    },
-    "Venice balance": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-Guthaben"
-          }
-        }
-      }
-    },
-    "Venice could not be reached (%@). Check the internet connection and try again.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice war nicht erreichbar (%@). Prüfe die Internetverbindung und versuche es noch einmal."
-          }
-        }
-      }
-    },
-    "Venice credit": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Guthaben bei Venice"
-          }
-        }
-      }
-    },
-    "Venice did not accept this key.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice hat diesen Key nicht angenommen."
-          }
-        }
-      }
-    },
-    "Venice does not accept this key. Check that it was copied completely, or create a new one.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice nimmt diesen Key nicht an. Prüfe, ob er vollständig kopiert wurde, oder erstelle einen neuen."
-          }
-        }
-      }
-    },
     "Venice median %@": {
       "localizations": {
         "de": {
@@ -7717,86 +8303,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Median bei Venice %lld"
-          }
-        }
-      }
-    },
-    "Venice model": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-Modell"
-          }
-        }
-      }
-    },
-    "Venice models stay in Modlight but answer agents with an error until a key is added again.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-Modelle bleiben in Modlight, antworten Agenten aber mit einem Fehler, bis wieder ein Key eingetragen ist."
-          }
-        }
-      }
-    },
-    "Venice models this month": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-Modelle diesen Monat"
-          }
-        }
-      }
-    },
-    "Venice prices": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice-Preise"
-          }
-        }
-      }
-    },
-    "Venice retires this model on %@. Add a successor before then.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice schaltet dieses Modell am %@ ab. Füge vorher einen Nachfolger hinzu."
-          }
-        }
-      }
-    },
-    "Venice serves ready models per token; an \"Inference Only\" key is enough. A Hugging Face token is recommended: pods download over addresses RunPod shares with others, and Hugging Face limits anonymous downloads more strictly. It is required for gated models. After a new Modlight key, paste it into your agents' configuration.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice bietet fertige Modelle pro Token an; ein Key vom Typ „Inference Only“ genügt. Ein Hugging-Face-Token wird empfohlen: Pods laden über Adressen, die RunPod mit anderen teilt, und Hugging Face begrenzt anonyme Downloads strenger. Für gesperrte Modelle ist er nötig. Nach einem neuen Modlight-Key trage ihn in die Konfiguration deiner Agenten ein."
-          }
-        }
-      }
-    },
-    "Venice's catalog could not be read.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Venice-Katalog konnte nicht gelesen werden."
-          }
-        }
-      }
-    },
-    "Venice: ready models, billed per token, with nothing to start. Private ones keep no data.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Venice: fertige Modelle, abgerechnet pro Token, ohne etwas zu starten. Private Modelle speichern keine Daten."
           }
         }
       }
@@ -7921,6 +8427,26 @@
         }
       }
     },
+    "Where new pods may run": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo neue Pods laufen dürfen"
+          }
+        }
+      }
+    },
+    "Where pods download model weights. A token is recommended and needed for gated models.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von hier laden Pods die Modellgewichte. Ein Token ist empfohlen und für gesperrte Modelle nötig."
+          }
+        }
+      }
+    },
     "Where pods may run": {
       "localizations": {
         "de": {
@@ -7981,12 +8507,22 @@
         }
       }
     },
-    "You need an account with some credit at RunPod or Venice, or both. Each takes about a minute.": {
+    "You need an account with some credit at one of them, or several. Each takes about a minute.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du brauchst ein Konto mit etwas Guthaben bei RunPod oder Venice, oder bei beiden. Jedes dauert etwa eine Minute."
+            "value": "Du brauchst ein Konto mit etwas Guthaben bei einem davon oder mehreren. Jedes dauert etwa eine Minute."
+          }
+        }
+      }
+    },
+    "Your %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein %@"
           }
         }
       }
@@ -7997,16 +8533,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein RunPod-API-Key"
-          }
-        }
-      }
-    },
-    "Your Venice API key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dein Venice-API-Key"
           }
         }
       }
@@ -8033,6 +8559,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine Karte fasst hier keine %@ Token mehr, deshalb ist die Empfehlung gewählt."
+          }
+        }
+      }
+    },
+    "about %@ at the current rate": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etwa %@ beim aktuellen Verbrauch"
           }
         }
       }
@@ -8177,6 +8713,16 @@
         }
       }
     },
+    "no limit entered": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "kein Limit eingetragen"
+          }
+        }
+      }
+    },
     "none": {
       "localizations": {
         "de": {
@@ -8277,22 +8823,28 @@
         }
       }
     },
-    "pods %@ · Venice %@": {
+    "pods %@ · API %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pods %1$@ · Venice %2$@"
+            "value": "Pods %1$@ · API %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "pods %1$@ · API %2$@"
           }
         }
       }
     },
-    "pods and Venice": {
+    "pods and API models": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pods und Venice"
+            "value": "Pods und API-Modelle"
           }
         }
       }
@@ -8447,6 +8999,16 @@
         }
       }
     },
+    "• At Hetzner: GLM-5.3 for agents, or GLM-5.3-Flash when speed and price matter more.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "• Bei Hetzner: GLM-5.3 für Agenten, oder GLM-5.3-Flash, wenn Tempo und Preis wichtiger sind."
+          }
+        }
+      }
+    },
     "• At Venice: a private model that can use tools and is marked for code.": {
       "localizations": {
         "de": {
@@ -8457,12 +9019,12 @@
         }
       }
     },
-    "• Optional: a Hugging Face token, only for gated models (Settings → Providers).": {
+    "• Optional: a Hugging Face token, only for gated models (Settings → Providers → Hugging Face).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "• Optional: ein Hugging-Face-Token, nur für gesperrte Modelle (Einstellungen → Anbieter)."
+            "value": "• Optional: ein Hugging-Face-Token, nur für gesperrte Modelle (Einstellungen → Anbieter → Hugging Face)."
           }
         }
       }

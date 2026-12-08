@@ -1,8 +1,8 @@
 # Erste Schritte
 
-Modlight gibt deinem Coding-Agenten auf diesem Mac, zum Beispiel OpenCode, eine Adresse und einen Schlüssel für offene Sprachmodelle, egal wo sie laufen: auf einer gemieteten Grafikkarte bei RunPod, die Modlight startet und wieder stoppt, oder als fertiges Modell bei Venice, abgerechnet pro Token. Der Agent spricht mit jedem Modell wie mit einem OpenAI-Dienst; Modlight leitet die Anfrage weiter und behält die Kosten im Blick.
+Modlight gibt deinem Coding-Agenten auf diesem Mac, zum Beispiel OpenCode, eine Adresse und einen Schlüssel für offene Sprachmodelle, egal wo sie laufen: auf einer gemieteten Grafikkarte bei RunPod, die Modlight startet und wieder stoppt, oder als fertiges Modell bei Venice oder Hetzner, abgerechnet pro Token. Der Agent spricht mit jedem Modell wie mit einem OpenAI-Dienst; Modlight leitet die Anfrage weiter und behält die Kosten im Blick.
 
-Diese Seite beginnt mit RunPod. Für Venice gibt es die Seite „Venice“.
+Diese Seite beginnt mit RunPod. Für Venice und Hetzner gibt es eigene Seiten.
 
 ## Die Übersicht
 
@@ -49,6 +49,6 @@ Den Knopf „Starten“ findest du beim Modell direkt unter seinem Status, in de
 
 ![Starten mit „Läuft bis“](screenshots/de/start.png)
 
-## Ohne Pod: Venice
+## Ohne Pod: Venice oder Hetzner
 
-Statt eine Karte zu mieten, kannst du auch ein fertiges Modell von Venice.ai verwenden. Es antwortet sofort und kostet pro Token statt pro Stunde. Dafür brauchst du ein Konto und einen API-Key bei Venice. Wie das geht, steht unter „Venice“.
+Statt eine Karte zu mieten, kannst du auch ein fertiges Modell von Venice.ai verwenden. Es antwortet sofort und kostet pro Token statt pro Stunde. Dafür brauchst du ein Konto und einen API-Key bei Venice. Wie das geht, steht unter „Venice“. Hetzner bietet fertige Modelle genauso an, gehostet in der EU und abgerechnet in Euro; siehe „Hetzner“.

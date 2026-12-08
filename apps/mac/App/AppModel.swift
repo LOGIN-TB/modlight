@@ -50,13 +50,17 @@ final class AppModel {
     /// Telemetry for the screenshots, instead of live pods.
     var sampleTelemetry: [UUID: [PodTelemetry]]?
     private(set) var hasRunpodKey = false
-    private(set) var hasVeniceKey = false
-    /// The Venice account behind this Mac's key: balances, tier, key expiry, rate limits.
-    private(set) var veniceAccount: APIAccount?
-    private(set) var veniceAccountCheckedAt: Date?
-    /// Venice's catalog, read when the add sheet or a price check needs it.
-    private(set) var veniceCatalog: [APIModelOffer] = []
-    private(set) var veniceCatalogLoadedAt: Date?
+    /// The per-token providers with a key in this Mac's keychain.
+    private(set) var providerKeys: Set<ModelProvider> = []
+    /// The account behind each provider key that reports one (Venice: balances, tier, key expiry,
+    /// rate limits). A provider without a balance API is counted from `state` instead, see `account(_:)`.
+    private var reportedAccounts: [ModelProvider: APIAccount] = [:]
+    private var accountCheckedAt: [ModelProvider: Date] = [:]
+    /// Each provider's catalog, read when the add sheet or a price check needs it.
+    private(set) var catalogs: [ModelProvider: [APIModelOffer]] = [:]
+    private var catalogLoadedAt: [ModelProvider: Date] = [:]
+    /// When the ECB's rate was last asked for.
+    private var ratesCheckedAt: Date?
     private(set) var hasHuggingFaceToken = false
     private(set) var gatewayKey: String?
     enum GatewayStatus: Equatable { case starting, running, failed(String) }
@@ -99,11 +103,21 @@ final class AppModel {
             try? keychain.write(key, for: .gatewayKey)
             gatewayKey = key
         }
-        showingSetup = !hasRunpodKey && !hasVeniceKey
+        showingSetup = !hasAnyProvider
     }
 
-    /// Any provider set up on this Mac: RunPod for pods, Venice for API models.
-    var hasAnyProvider: Bool { hasRunpodKey || hasVeniceKey }
+    /// Any provider set up on this Mac: RunPod for pods, or a per-token provider for API models.
+    var hasAnyProvider: Bool { hasRunpodKey || !providerKeys.isEmpty }
+
+    /// Whether this Mac has a key for a per-token provider.
+    func hasKey(_ provider: ModelProvider) -> Bool { providerKeys.contains(provider) }
+
+    /// The account behind a provider key: as the provider reports it, or for one that reports
+    /// nothing (Hetzner), the monthly limit set here less what Modlight counted this month.
+    func account(_ provider: ModelProvider) -> APIAccount? {
+        guard hasKey(provider) else { return nil }
+        return provider.reportsBalance ? reportedAccounts[provider] : state.countedAccount(provider, on: now)
+    }
 
     /// Starts the gateway and the two loops: a fast one that mirrors state for the interface and
     /// a slower one that asks RunPod and applies the rules.
@@ -135,8 +149,9 @@ final class AppModel {
                 guard let self else { return }
                 await self.refreshOtherMacsPods()
                 await self.refreshBalance()
-                await self.refreshVeniceAccount()
-                await self.refreshVenicePrices()
+                await self.refreshRates()
+                await self.refreshAccounts()
+                await self.refreshPrices()
                 await self.refreshVenicePerformance()
                 try? await Task.sleep(for: .seconds(60))
             }
@@ -170,12 +185,16 @@ final class AppModel {
         if live.samples != localAPISamples { localAPISamples = live.samples }
         if live.rateLimits != localAPIRateLimits { localAPIRateLimits = live.rateLimits }
         now = .now
+        Format.show(in: state.settings.currency, rates: state.rates)
         syncServers()
         notifier.compare(previous: previous, current: state)
-        // A request to a Venice model was booked: read the balance again soon, so it follows use.
-        if previous.apiUsage != state.apiUsage, hasVeniceKey,
-           veniceAccountCheckedAt.map({ Date.now.timeIntervalSince($0) > 5 }) ?? true {
-            Task { await refreshVeniceAccount() }
+        // A request to a model of a provider with a balance was booked: read the balance again
+        // soon, so it follows use.
+        if previous.apiUsage != state.apiUsage {
+            for provider in ModelProvider.apiProviders where provider.reportsBalance && hasKey(provider)
+                && (accountCheckedAt[provider].map { Date.now.timeIntervalSince($0) > 5 } ?? true) {
+                Task { await refreshAccount(provider) }
+            }
         }
         if selection == nil || !isValid(selection) { selection = .overview }
     }
@@ -203,7 +222,7 @@ final class AppModel {
 
     private func refreshSecrets() {
         hasRunpodKey = keychain.contains(.runpodAPIKey)
-        hasVeniceKey = keychain.contains(.veniceAPIKey)
+        providerKeys = Set(ModelProvider.apiProviders.filter { keychain.contains($0.keychainItem) })
         hasHuggingFaceToken = keychain.contains(.huggingFaceToken)
         gatewayKey = try? keychain.read(.gatewayKey)
     }
@@ -270,60 +289,107 @@ final class AppModel {
         refreshSecrets()
     }
 
-    /// Checks a Venice key and saves it when Venice accepts it.
-    func saveVeniceKey(_ key: String) async -> APIKeyCheck {
-        let outcome = await VeniceClient(apiKey: key).checkKey()
+    /// Checks a provider key and saves it when the provider accepts it.
+    func saveKey(_ key: String, for provider: ModelProvider) async -> APIKeyCheck {
+        guard let client = APIProviderClients.client(for: provider, apiKey: key) else { return .invalid }
+        let outcome = await client.checkKey()
         if case .valid(let account) = outcome {
             do {
-                try keychain.write(key, for: .veniceAPIKey)
+                try keychain.write(key, for: provider.keychainItem)
             } catch {
                 return .unreachable(error.localizedDescription)
             }
             refreshSecrets()
-            veniceAccount = account
-            veniceAccountCheckedAt = .now
+            reportedAccounts[provider] = account
+            accountCheckedAt[provider] = .now
+            // Hetzner narrows its catalog to what the key may use: read it again with the key.
+            catalogLoadedAt[provider] = nil
         }
         return outcome
     }
 
-    func removeVeniceKey() {
-        try? keychain.delete(.veniceAPIKey)
+    func removeKey(for provider: ModelProvider) {
+        try? keychain.delete(provider.keychainItem)
         refreshSecrets()
-        veniceAccount = nil
-        veniceAccountCheckedAt = nil
+        reportedAccounts[provider] = nil
+        accountCheckedAt[provider] = nil
     }
 
-    func venice() -> VeniceClient { VeniceClient(apiKey: try? keychain.read(.veniceAPIKey)) }
-
-    /// Reads the Venice balance. A failure keeps the last answer (it shows its time).
-    func refreshVeniceAccount() async {
-        guard hasVeniceKey else { veniceAccount = nil; return }
-        veniceAccountCheckedAt = .now
-        if let account = try? await venice().account() { veniceAccount = account }
+    /// A client for a per-token provider with this Mac's key, if there is one.
+    func client(_ provider: ModelProvider) -> (any APIProviderClient)? {
+        APIProviderClients.client(for: provider, apiKey: try? keychain.read(provider.keychainItem))
     }
 
-    /// Venice's catalog; read again after an hour.
+    /// Reads a provider's balance. A failure keeps the last answer (it shows its time).
+    func refreshAccount(_ provider: ModelProvider) async {
+        guard hasKey(provider) else { reportedAccounts[provider] = nil; return }
+        guard provider.reportsBalance, let client = client(provider) else { return }
+        accountCheckedAt[provider] = .now
+        if let account = try? await client.account() { reportedAccounts[provider] = account }
+    }
+
+    func refreshAccounts() async {
+        for provider in ModelProvider.apiProviders { await refreshAccount(provider) }
+    }
+
+    /// When a provider's balance was last asked for.
+    func accountChecked(_ provider: ModelProvider) -> Date? { accountCheckedAt[provider] }
+
+    /// A provider's catalog; read again after an hour.
     @discardableResult
-    func loadVeniceCatalog(force: Bool = false) async throws -> [APIModelOffer] {
-        if !force, let at = veniceCatalogLoadedAt, Date.now.timeIntervalSince(at) < 3600, !veniceCatalog.isEmpty { return veniceCatalog }
-        veniceCatalog = try await venice().catalog()
-        veniceCatalogLoadedAt = .now
-        return veniceCatalog
+    func loadCatalog(_ provider: ModelProvider, force: Bool = false) async throws -> [APIModelOffer] {
+        let cached = catalogs[provider] ?? []
+        if !force, let at = catalogLoadedAt[provider], Date.now.timeIntervalSince(at) < 3600, !cached.isEmpty { return cached }
+        guard let client = client(provider) else { return [] }
+        let catalog = try await client.catalog()
+        catalogs[provider] = catalog
+        catalogLoadedAt[provider] = .now
+        return catalog
     }
 
-    /// Venice changes prices now and then: once a day each Venice model on this Mac takes the
+    /// Providers change prices now and then: once a day each API model on this Mac takes the
     /// catalog's current ones, so costs are counted right.
-    func refreshVenicePrices() async {
-        let stale = state.models.filter { $0.provider == .venice && ($0.api.map { Date.now.timeIntervalSince($0.pricedAt) > 86_400 } ?? false) }
-        guard !stale.isEmpty, let catalog = try? await loadVeniceCatalog() else { return }
-        for var item in stale {
-            guard let offer = catalog.first(where: { $0.providerModelId == item.api?.providerModelId }) else { continue }
-            item.api?.pricing = offer.pricing
-            item.api?.pricedAt = .now
-            item.api?.removesAt = offer.removesAt
-            try? await manager.save(item)
+    func refreshPrices() async {
+        var changed = false
+        for provider in ModelProvider.apiProviders {
+            let stale = state.models.filter { $0.provider == provider && ($0.api.map { Date.now.timeIntervalSince($0.pricedAt) > 86_400 } ?? false) }
+            guard !stale.isEmpty, let catalog = try? await loadCatalog(provider) else { continue }
+            for var item in stale {
+                guard let offer = catalog.first(where: { $0.providerModelId == item.api?.providerModelId }) else { continue }
+                item.api?.pricing = offer.pricing
+                item.api?.pricedAt = .now
+                item.api?.removesAt = offer.removesAt
+                try? await manager.save(item)
+                changed = true
+            }
         }
+        if changed { await reloadState() }
+    }
+
+    /// The ECB's euro rate, once a day (it changes on working days). Kept in the state, so a Mac
+    /// without internet goes on with the last one.
+    func refreshRates(force: Bool = false) async {
+        let today = Self.ecbDay.string(from: .now)
+        if !force, state.exchangeRates?.date == today { return }
+        if !force, let at = ratesCheckedAt, Date.now.timeIntervalSince(at) < 6 * 3600 { return }
+        ratesCheckedAt = .now
+        guard let rates = try? await ExchangeRates.fetch() else { return }
+        _ = try? await manager.store.update { $0.exchangeRates = rates }
         await reloadState()
+    }
+
+    private static let ecbDay: DateFormatter = {
+        let f = DateFormatter()
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "Europe/Berlin")
+        f.dateFormat = "yyyy-MM-dd"
+        return f
+    }()
+
+    /// The currency money is shown in. Limits are kept in it, so they are converted with it.
+    func setCurrency(_ currency: Currency) async {
+        let rates = state.rates
+        await updateSettings { $0.switchCurrency(to: currency, rates: rates) }
     }
 
     /// Venice's public per-model figures, when a Venice model is set up here or on a server.
@@ -343,9 +409,9 @@ final class AppModel {
         venicePerformance = performance
     }
 
-    /// Venice's rate limits for one model, from the account.
-    func veniceLimits(for providerModelId: String) -> [APIAccount.RateLimit] {
-        veniceAccount?.rateLimits.filter { $0.model == providerModelId } ?? []
+    /// A provider's rate limits for one model, from the account.
+    func rateLimits(_ provider: ModelProvider, for providerModelId: String) -> [APIAccount.RateLimit] {
+        account(provider)?.rateLimits.filter { $0.model == providerModelId } ?? []
     }
 
     func newGatewayKey() {
@@ -474,12 +540,12 @@ final class AppModel {
     /// Sample credit for the help snapshots.
     func showBalanceForSnapshots(_ balance: RunpodBalance) { localBalance = balance }
 
-    /// A sample Venice account and catalog for the help snapshots.
-    func showVeniceForSnapshots(account: APIAccount, catalog: [APIModelOffer]) {
-        veniceAccount = account
-        veniceAccountCheckedAt = .now
-        veniceCatalog = catalog
-        veniceCatalogLoadedAt = .now
+    /// A sample account and catalog for the help snapshots.
+    func showProviderForSnapshots(_ provider: ModelProvider, account: APIAccount?, catalog: [APIModelOffer]) {
+        reportedAccounts[provider] = account
+        accountCheckedAt[provider] = .now
+        catalogs[provider] = catalog
+        catalogLoadedAt[provider] = .now
     }
 
     /// Reads the account's credit. A failure keeps the last answer (it shows its time).

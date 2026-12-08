@@ -24,11 +24,11 @@ Before the server is reachable from the internet it needs an https address. In C
 
 In the sidebar under "Modlight" → "Add Server…", enter the address and the pairing code. The server then appears as its own section in the sidebar. If you only use a server, choose "I Use a Modlight Server…" on the welcome screen; this Mac then needs no RunPod key of its own.
 
-Right after pairing, Modlight offers to bring this Mac's setup along: the RunPod API key and the Hugging Face token, the spending limits and rules, and models with their pods. A model moves with its pod and kept disk, so nothing is downloaded again, and a running one keeps running. It then leaves this Mac. The same is under "Server Settings" → "Bring This Mac's Setup Along…", and for a single model in its context menu under "Hand Over to Server".
+Right after pairing, Modlight offers to bring this Mac's setup along: the keys for RunPod, Venice and Hetzner and the Hugging Face token, the currency, spending limits and rules, and models with their pods. A model moves with its pod and kept disk, so nothing is downloaded again, and a running one keeps running. It then leaves this Mac. The same is under "Server Settings" → "Bring This Mac's Setup Along…", and for a single model in its context menu under "Hand Over to Server".
 
 ![Bringing this Mac's setup along](screenshots/en/server-transfer.png)
 
-The server pays for its pods with the RunPod API key. It is stored encrypted on the server; Modlight on the Mac never reads it back. Under "Server Settings" you can also enter or change it there, and set the daily and monthly limits, the safety stop and the default location.
+The server pays for its pods with the RunPod API key and for its API models with the Venice and Hetzner keys. They are stored encrypted on the server; Modlight on the Mac never reads them back. "Server Settings" lists the same providers as the Mac's settings: with "Set Up…" or "Details…" you enter a key there and, for RunPod, set the safety stop, the default location and the extra cost for replacement cards. Below you choose the server's currency and its daily and monthly limits.
 
 ![Server settings](screenshots/en/server-settings.png)
 

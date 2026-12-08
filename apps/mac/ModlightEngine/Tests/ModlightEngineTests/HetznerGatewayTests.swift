@@ -153,4 +153,19 @@ struct HetznerCatalogTests {
         let again = try JSONDecoder().decode(ModlightSettings.self, from: written)
         #expect(again == settings)
     }
+
+    @Test func switchingTheCurrencyConvertsTheLimits() {
+        var settings = ModlightSettings()
+        settings.currency = .usd
+        settings.dailyLimit = 20
+        settings.monthlyLimit = nil
+        settings.switchCurrency(to: .eur, rates: ExchangeRates(usdPerEur: 1.25, date: "2026-12-07"))
+        #expect(settings.currency == .eur && settings.dailyLimit == 16 && settings.monthlyLimit == nil)
+        // Small limits stay at least 1, as on the server.
+        settings.dailyLimit = 0.4
+        settings.switchCurrency(to: .usd, rates: ExchangeRates(usdPerEur: 1.25, date: nil))
+        #expect(settings.currency == .usd && settings.dailyLimit == 1)
+        settings.switchCurrency(to: .usd, rates: .fallback)
+        #expect(settings.dailyLimit == 1)
+    }
 }

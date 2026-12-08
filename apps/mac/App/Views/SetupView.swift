@@ -1,11 +1,13 @@
 import ModlightEngine
 import SwiftUI
 
-/// First run: a provider (RunPod for own pods, Venice for ready models, or both), for pods the
-/// optional Hugging Face token, and then straight to the first model. Can be left and resumed.
+/// First run: a provider (RunPod for own pods, Venice or Hetzner for ready models, or several), for
+/// pods the optional Hugging Face token, and then straight to the first model. Can be left and resumed.
 struct SetupView: View {
     @Environment(AppModel.self) private var model
     @State private var page = 0
+    /// The per-token provider whose key page 4 asks for.
+    @State private var apiProvider: ModelProvider = .venice
     private func dismiss() { model.showingSetup = false }
 
     var body: some View {
@@ -15,16 +17,25 @@ struct SetupView: View {
                 case 0: welcome
                 case 1: RunpodKeyStep(onDone: { page = 2 })
                 case 2: HuggingFaceStep(onDone: { page = 3 })
-                case 4: VeniceKeyStep(onDone: { page = 3 }, showsSkip: true)
+                case 4: APIKeyStep(provider: apiProvider, onDone: { page = 3 }, showsSkip: true).id(apiProvider)
                 default: done
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(24)
         }
-        .frame(maxWidth: 600, maxHeight: 520)
+        .frame(maxWidth: 600, maxHeight: 560)
         .onAppear {
-            if model.hasRunpodKey { page = model.hasHuggingFaceToken ? 3 : 2 } else if model.hasVeniceKey { page = 3 }
+            if model.hasRunpodKey { page = model.hasHuggingFaceToken ? 3 : 2 } else if model.hasAnyProvider { page = 3 }
+        }
+    }
+
+    private func setUp(_ provider: ModelProvider) {
+        if provider == .runpod {
+            page = 1
+        } else {
+            apiProvider = provider
+            page = 4
         }
     }
 
@@ -33,33 +44,43 @@ struct SetupView: View {
             Image(systemName: "lightbulb.max").font(.system(size: 44)).foregroundStyle(.tint).accessibilityHidden(true)
             Text("Welcome to Modlight").font(.largeTitle.weight(.semibold))
             Text("Modlight gives the coding agent on this Mac, for example OpenCode or Claude Code, language models of your choice, behind one address and one key. You decide where each model runs.")
+                .fixedSize(horizontal: false, vertical: true)
             VStack(alignment: .leading, spacing: 10) {
-                Label("RunPod: your own model on a rented GPU, billed per hour. Modlight suggests the card, and every start has an end.", systemImage: "cpu")
-                Label("Venice: ready models, billed per token, with nothing to start. Private ones keep no data.", systemImage: "sparkles")
-                Label("Spending limits cover both. Your keys stay in this Mac's keychain.", systemImage: "lock")
+                ForEach([ModelProvider.runpod] + ModelProvider.apiProviders, id: \.self) { provider in
+                    HStack(alignment: .firstTextBaseline) {
+                        Label {
+                            Text("\(provider.displayName): \(provider.tagline)").foregroundStyle(.secondary)
+                        } icon: {
+                            Image(systemName: provider.symbol).foregroundStyle(Color(nsColor: provider.activityColor))
+                        }
+                        Spacer(minLength: 12)
+                        Button("Set Up \(provider.displayName)") { setUp(provider) }
+                    }
+                }
+                Label("Spending limits cover them all. Your keys stay in this Mac's keychain.", systemImage: "lock")
+                    .foregroundStyle(.secondary)
             }
-            .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)
             Spacer()
-            Text("You need an account with some credit at RunPod or Venice, or both. Each takes about a minute.")
+            Text("You need an account with some credit at one of them, or several. Each takes about a minute.")
                 .font(.callout)
             HStack {
                 Button("Later") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 // A server has its own keys: nothing to set up on this Mac.
                 Button("I Use a Modlight Server…") { dismiss(); model.showingAddServer = true }
-                Button("Set Up Venice") { page = 4 }
-                Button("Set Up RunPod") { page = 1 }.buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
             }
         }
     }
 
+    /// The providers connected on this Mac, RunPod first.
+    private var connected: [ModelProvider] {
+        (model.hasRunpodKey ? [.runpod] : []) + ModelProvider.apiProviders.filter { model.hasKey($0) }
+    }
+
     private var doneTitle: String {
-        switch (model.hasRunpodKey, model.hasVeniceKey) {
-        case (true, true): String(localized: "Modlight is connected to RunPod and Venice")
-        case (false, true): String(localized: "Modlight is connected to Venice")
-        default: String(localized: "Modlight is connected to RunPod")
-        }
+        let names = connected.map(\.displayName).formatted(.list(type: .and))
+        return String(localized: "Modlight is connected to \(names)")
     }
 
     private var done: some View {
@@ -69,16 +90,19 @@ struct SetupView: View {
             if model.hasRunpodKey {
                 Text("Next, add a model. For a pod, Modlight checks whether it suits a coding agent, suggests a GPU and shows the cost per hour. Nothing is started or charged until you press Start.")
             } else {
-                Text("Next, add a ready model from Venice's catalog. It costs nothing until an agent uses it.")
+                Text("Next, add a ready model from the catalog. It costs nothing until an agent uses it.")
             }
             VStack(alignment: .leading, spacing: 6) {
                 Text("Good first choices for coding:").font(.headline)
                 if model.hasRunpodKey {
                     Text("• A 4-bit build (AWQ, GPTQ or INT4) of a coding model between 7 and 32 billion parameters.")
-                    Text("• Optional: a Hugging Face token, only for gated models (Settings → Providers).")
+                    Text("• Optional: a Hugging Face token, only for gated models (Settings → Providers → Hugging Face).")
                 }
-                if model.hasVeniceKey {
+                if model.hasKey(.venice) {
                     Text("• At Venice: a private model that can use tools and is marked for code.")
+                }
+                if model.hasKey(.hetzner) {
+                    Text("• At Hetzner: GLM-5.3 for agents, or GLM-5.3-Flash when speed and price matter more.")
                 }
             }
             .foregroundStyle(.secondary)
@@ -86,8 +110,13 @@ struct SetupView: View {
             HStack {
                 Button("Close") { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
-                if !model.hasVeniceKey { Button("Also Set Up Venice…") { page = 4 } }
-                if !model.hasRunpodKey { Button("Also Set Up RunPod…") { page = 1 } }
+                Menu("Also Set Up…") {
+                    ForEach(([ModelProvider.runpod] + ModelProvider.apiProviders).filter { !connected.contains($0) }, id: \.self) { provider in
+                        Button(provider.displayName) { setUp(provider) }
+                    }
+                }
+                .fixedSize()
+                .disabled(connected.count == ModelProvider.allCases.count)
                 Button("Add First Model…") {
                     dismiss()
 

@@ -18,15 +18,19 @@ In jedem Pod läuft ein kleiner Wächter. Hört er 15 Minuten nichts von Modligh
 
 ## Ausgabelimits
 
-Unter Einstellungen → Allgemein legst du fest, wie viel Modlight pro Tag und pro Monat ausgeben darf. Ist ein Limit erreicht, stoppt Modlight die Pods und startet sie bis zum nächsten Tag oder Monat nicht wieder, auch nicht auf Anfrage eines Agenten.
+Unter Einstellungen → Kosten & Limits legst du fest, wie viel Modlight pro Tag und pro Monat ausgeben darf. Ist ein Limit erreicht, stoppt Modlight die Pods und startet sie bis zum nächsten Tag oder Monat nicht wieder, auch nicht auf Anfrage eines Agenten.
 
-Modelle bei Venice zählen mit: Modlight rechnet ihre Kosten pro Token in dieselben Limits ein und schickt am Limit keine Anfragen mehr an Venice. Mehr dazu unter „Venice“.
+Modelle bei Venice und Hetzner zählen mit: Modlight rechnet ihre Kosten pro Token in dieselben Limits ein und schickt am Limit keine Anfragen mehr an sie. Mehr dazu unter „Venice“ und „Hetzner“.
+
+## Euro oder Dollar
+
+RunPod und Venice rechnen in US-Dollar ab, Hetzner in Euro. Unter Einstellungen → Allgemein wählst du, in welcher Währung Modlight Beträge zeigt und die Limits führt. Umgerechnet wird zum Referenzkurs, den die Europäische Zentralbank an jedem Arbeitstag veröffentlicht; Modlight holt ihn einmal am Tag. Dabei geht nichts über dich an die EZB. Wechselst du die Währung, rechnet Modlight die Limits mit um und rundet auf ganze Beträge. Die Preise eines Modells stehen weiter so da, wie der Anbieter sie festlegt, bei Hetzner also in Euro.
 
 ![Die Ansicht „Kosten“](screenshots/de/costs.png)
 
-„Kosten“ zeigt oben in Kacheln, was heute und diesen Monat ausgegeben ist, was im Moment pro Stunde anfällt und wie lange die Guthaben bei RunPod und Venice noch reichen. Die Limits und das Diagramm der letzten 30 Tage sind nach Pods (grün) und Venice (blau) geteilt. Darunter stehen die Venice-Modelle nach Kosten im Monat und die Pods mit ihren laufenden Kosten.
+„Kosten“ zeigt oben in Kacheln, was heute und diesen Monat ausgegeben ist, was im Moment pro Stunde anfällt und wie lange die Guthaben bei RunPod und Venice noch reichen; bei Hetzner, was vom eingetragenen Monatslimit übrig ist. Die Limits und das Diagramm der letzten 30 Tage sind nach Pods (grün), Venice (blau) und Hetzner (lila) geteilt. Darunter stehen die API-Modelle nach Kosten im Monat und die Pods mit ihren laufenden Kosten.
 
-Die Zahlen zählt Modlight selbst: bei Pods Preis pro Stunde mal Laufzeit, bei Venice aus jeder Antwort. Genau abgerechnet wird bei RunPod und Venice. Das Guthaben bei RunPod gilt für das ganze Konto, andere Pods eingeschlossen; unter einem Tag Reichweite wird die Kachel orange.
+Die Zahlen zählt Modlight selbst: bei Pods Preis pro Stunde mal Laufzeit, bei Venice und Hetzner aus jeder Antwort. Genau abgerechnet wird bei den Anbietern. Das Guthaben bei RunPod gilt für das ganze Konto, andere Pods eingeschlossen; unter einem Tag Reichweite wird die Kachel orange.
 
 Der Knopf zum Aktualisieren in der Symbolleiste (⌘R) fragt RunPod und alle Server sofort. Ein Pod, den du in der RunPod-Konsole gelöscht hast, verschwindet aus Modlight ohnehin binnen Sekunden.
 

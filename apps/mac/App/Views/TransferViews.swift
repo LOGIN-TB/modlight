@@ -42,13 +42,13 @@ struct TransferSheet: View {
             Divider()
             Form {
                 Section {
-                    Toggle("RunPod and Venice API keys and Hugging Face token", isOn: $keys)
-                        .disabled(!model.hasRunpodKey)
+                    Toggle("Provider keys (RunPod, Venice, Hetzner) and Hugging Face token", isOn: $keys)
+                        .disabled(!model.hasAnyProvider)
                     Toggle("Spending limits and rules", isOn: $rules)
                 } footer: {
                     Text(serverHasKey
-                         ? "The server already has a RunPod key; ticking the first box replaces it with this Mac's. Rules are the daily and monthly limit, heartbeat, wake on request, deletion of unused disks, region and this Mac's time zone."
-                         : "The server then pays RunPod from the same account. Rules are the daily and monthly limit, heartbeat, wake on request, deletion of unused disks, region and this Mac's time zone.")
+                         ? "The server already has a RunPod key; ticking the first box replaces it with this Mac's. Rules are the currency, the daily and monthly limit, heartbeat, wake on request, deletion of unused disks, region and this Mac's time zone."
+                         : "The server then pays RunPod from the same account. Rules are the currency, the daily and monthly limit, heartbeat, wake on request, deletion of unused disks, region and this Mac's time zone.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 if !candidates.isEmpty {
@@ -95,7 +95,7 @@ struct TransferSheet: View {
         .frame(width: 560, height: candidates.isEmpty ? 400 : 600)
         .onAppear {
             let fresh = !serverHasKey && !request.forModel
-            keys = fresh && model.hasRunpodKey
+            keys = fresh && model.hasAnyProvider
             rules = fresh
             chosen = request.models.intersection(ready)
         }

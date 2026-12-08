@@ -61,8 +61,9 @@ final class ServerMirror: Identifiable {
     func run(_ id: UUID) -> ModelRun { snapshot?.run(id) ?? ModelRun() }
     var models: [ModlightModel] { snapshot?.models ?? [] }
     var canStart: Bool { status == .online && snapshot?.settings.hasRunpodKey == true }
-    /// The server has a Venice key, so Venice models can be added there.
-    var acceptsVenice: Bool { status == .online && snapshot?.settings.hasVeniceKey == true }
+    /// The server has a key for a per-token provider, so that provider's models can be added there.
+    func accepts(_ provider: ModelProvider) -> Bool { status == .online && snapshot?.settings.hasKey(provider) == true }
+    var acceptsAnyAPI: Bool { ModelProvider.apiProviders.contains(where: accepts) }
 }
 
 extension AppModel {
@@ -127,7 +128,7 @@ extension AppModel {
     func canAdd(in source: Source) -> Bool {
         switch source {
         case .local: hasAnyProvider
-        case .server(let id): canStart(in: source) || server(id)?.acceptsVenice == true
+        case .server(let id): canStart(in: source) || server(id)?.acceptsAnyAPI == true
         }
     }
 
@@ -157,6 +158,18 @@ extension AppModel {
         case .local: state.spend(on: .now)
         case .server(let id):
             server(id)?.snapshot?.spend ?? Spend(todayUsd: 0, monthUsd: 0, dailyLimitUsd: nil, monthlyLimitUsd: nil)
+        }
+    }
+
+    /// A source's spending limits as set, in the currency they are set in.
+    func limitSettings(in source: Source) -> (daily: Double?, monthly: Double?, currency: Currency) {
+        switch source {
+        case .local:
+            let s = state.settings
+            return (s.dailyLimit, s.monthlyLimit, s.currency)
+        case .server(let id):
+            let s = server(id)?.snapshot?.settings
+            return (s?.dailyLimitUsd, s?.monthlyLimitUsd, s?.limitCurrency ?? .usd)
         }
     }
 
@@ -309,19 +322,23 @@ extension AppModel {
 
     // MARK: From this Mac to a server
 
-    /// Copies this Mac's RunPod and Venice keys and Hugging Face token (`keys`) and its limits and rules
+    /// Copies this Mac's provider keys and Hugging Face token (`keys`) and its limits, currency and rules
     /// (`rules`) to a server, so nothing is typed twice. Returns an error sentence, or nil.
     func copyFromThisMac(to id: UUID, keys: Bool, rules: Bool) async -> String? {
         var change = ServerSettingsChange()
         if keys {
             if let key = try? keychain.read(.runpodAPIKey), !key.isEmpty { change.runpodApiKey(key) }
             if let token = try? keychain.read(.huggingFaceToken), !token.isEmpty { change.huggingFaceToken(token) }
-            if let venice = try? keychain.read(.veniceAPIKey), !venice.isEmpty { change.veniceApiKey(venice) }
+            for provider in ModelProvider.apiProviders {
+                if let key = try? keychain.read(provider.keychainItem), !key.isEmpty { change.apiKey(key, for: provider) }
+            }
         }
         if rules {
             let s = state.settings
-            change.dailyLimit(s.dailyLimitUsd)
-            change.monthlyLimit(s.monthlyLimitUsd)
+            change.currency(s.currency)
+            change.dailyLimit(s.dailyLimit)
+            change.monthlyLimit(s.monthlyLimit)
+            if !s.providerMonthlyLimits.isEmpty { change.providerMonthlyLimits(s.providerMonthlyLimits) }
             // The server's ranges are narrower than what an old state file may hold.
             change.heartbeatMinutes(min(60, max(5, s.heartbeatMinutes)))
             change.wakeWaitSeconds(min(900, max(30, s.wakeWaitSeconds)))
@@ -406,19 +423,24 @@ extension AppModel {
         }
     }
 
-    /// The Venice account that pays for a source's Venice models.
-    func veniceAccount(in source: Source) -> APIAccount? {
+    /// The account that pays for a source's models at a per-token provider.
+    func account(_ provider: ModelProvider, in source: Source) -> APIAccount? {
         switch source {
-        case .local: veniceAccount
-        case .server(let id): server(id)?.snapshot?.veniceAccount
+        case .local: account(provider)
+        case .server(let id): server(id)?.snapshot?.account(provider)
         }
     }
 
-    func hasVeniceKey(in source: Source) -> Bool {
+    func hasKey(_ provider: ModelProvider, in source: Source) -> Bool {
         switch source {
-        case .local: hasVeniceKey
-        case .server(let id): server(id)?.snapshot?.settings.hasVeniceKey == true
+        case .local: hasKey(provider)
+        case .server(let id): server(id)?.snapshot?.settings.hasKey(provider) == true
         }
+    }
+
+    /// Per-token providers with a key in a source.
+    func apiProviders(in source: Source) -> [ModelProvider] {
+        ModelProvider.apiProviders.filter { hasKey($0, in: source) }
     }
 
     /// `yyyy-MM-dd` of today and `yyyy-MM` of this month, as the usage is kept.
@@ -481,7 +503,8 @@ extension AppModel {
     /// The half-hour summary of an API model, with the runway of the balance that pays for it.
     func apiSummary(_ id: UUID) -> APITelemetrySummary {
         let source = source(of: id)
-        return APITelemetry.summary(apiSamples(id), now: now, balanceUsd: veniceAccount(in: source)?.usd)
+        let provider = model(id)?.provider ?? .venice
+        return APITelemetry.summary(apiSamples(id), now: now, balanceUsd: account(provider, in: source)?.spendableUsd(state.rates))
     }
 
     /// Cost per hour of today for an API model (or all of a source's API models with nil), 0…23.
@@ -515,6 +538,21 @@ extension AppModel {
         for (day, usd) in total {
             let apiUsd = api[day]?.values.map(\.usd).reduce(0, +) ?? 0
             out[day] = (max(0, usd - apiUsd), apiUsd)
+        }
+        return out
+    }
+
+    /// What a source's API models cost per day, by provider. A model removed since counts for
+    /// Venice, the only per-token provider before 0.14.
+    func apiSpendByDay(in source: Source) -> [String: [ModelProvider: Double]] {
+        let api: [String: [String: APIUsageTotals]] = switch source {
+        case .local: state.apiUsage
+        case .server(let id): server(id)?.snapshot?.apiUsage ?? [:]
+        }
+        let providers = Dictionary(models(in: source).map { ($0.id.uuidString, $0.provider) }, uniquingKeysWith: { a, _ in a })
+        var out: [String: [ModelProvider: Double]] = [:]
+        for (day, entries) in api {
+            for (id, totals) in entries { out[day, default: [:]][providers[id] ?? .venice, default: 0] += totals.usd }
         }
         return out
     }
