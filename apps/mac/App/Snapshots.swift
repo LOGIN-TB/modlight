@@ -21,8 +21,9 @@ enum Snapshots {
         try? keychain.write("rp-sample", for: .runpodAPIKey)
         try? keychain.write("ml-SampleKeyForScreenshotsOnly", for: .gatewayKey)
         try? keychain.write("VENICE_INFERENCE_KEY_sample", for: .veniceAPIKey)
+        try? keychain.write("hetzner-sample", for: .hetznerAPIKey)
         defer {
-            for item in [KeychainStore.Item.runpodAPIKey, .gatewayKey, .veniceAPIKey] { try? keychain.delete(item) }
+            for item in [KeychainStore.Item.runpodAPIKey, .gatewayKey, .veniceAPIKey, .hetznerAPIKey] { try? keychain.delete(item) }
             try? FileManager.default.removeItem(at: storeURL)
         }
 
@@ -38,7 +39,10 @@ enum Snapshots {
         model.sampleTelemetry = [running.id: sampleTelemetry(gpu: "NVIDIA L40S", memoryGB: 48)]
         model.showOtherMacsPodsForSnapshots(sampleOtherMacsPods())
         model.showBalanceForSnapshots(RunpodBalance(usd: 37.8, spendPerHourUsd: 1.21, spendLimitUsd: 80, checkedAt: .now))
-        model.showVeniceForSnapshots(account: sampleVeniceAccount(), catalog: sampleVeniceOffers())
+        model.showProviderForSnapshots(.venice, account: sampleVeniceAccount(), catalog: sampleVeniceOffers())
+        if let hetzner = try? HetznerClient.offers(catalog: HetznerClient.bundledCatalog(), served: nil) {
+            model.showProviderForSnapshots(.hetzner, account: nil, catalog: hetzner)
+        }
         if let venice = model.state.models.first(where: { !$0.isPod }), let pricing = venice.api?.pricing {
             model.showAPITelemetryForSnapshots(
                 samples: [venice.id: sampleAPISamples(pricing: pricing)],
@@ -72,7 +76,14 @@ enum Snapshots {
             RunpodKeyStep(onDone: {}).environment(model).padding(24).frame(width: 600, height: 520)
         }
         render("menubar", size: CGSize(width: 300, height: 240), into: folder) { MenuBarView().environment(model) }
-        render("settings", size: CGSize(width: 640, height: 900), into: folder) { SettingsContent().environment(model) }
+        for tab in SettingsTab.allCases {
+            render("settings-\(tab.rawValue)", size: CGSize(width: 780, height: 560), into: folder) {
+                SettingsContent(initialTab: tab).environment(model)
+            }
+        }
+        render("settings-hetzner", size: CGSize(width: 560, height: 620), into: folder) {
+            ProviderDetailView(entry: .provider(.hetzner), source: .local).environment(model)
+        }
         render("add-model", size: CGSize(width: 760, height: 600), into: folder) { AddModelSheet(editing: running).environment(model) }
         render("move", size: CGSize(width: 460, height: 360), into: folder) { MoveToApplicationsView() }
         // Venice: a ready model, the catalog to add from, the key step.
@@ -81,9 +92,13 @@ enum Snapshots {
                 NavigationStack { APIModelDetailView(item: venice) }.environment(model)
             }
         }
-        render("add-venice", size: CGSize(width: 760, height: 650), into: folder) { AddModelChooser(target: .local, initial: .venice).environment(model) }
+        render("add-venice", size: CGSize(width: 760, height: 650), into: folder) { AddModelChooser(target: .local, initial: .api(.venice)).environment(model) }
         render("setup-venice", size: CGSize(width: 600, height: 520), into: folder) {
-            VeniceKeyStep(onDone: {}).environment(model).padding(24).frame(width: 600, height: 520)
+            APIKeyStep(provider: .venice, onDone: {}).environment(model).padding(24).frame(width: 600, height: 520)
+        }
+        render("add-hetzner", size: CGSize(width: 760, height: 650), into: folder) { AddModelChooser(target: .local, initial: .api(.hetzner)).environment(model) }
+        render("setup-hetzner", size: CGSize(width: 600, height: 520), into: folder) {
+            APIKeyStep(provider: .hetzner, onDone: {}).environment(model).padding(24).frame(width: 600, height: 520)
         }
         // A model another Mac took over, as this Mac shows it.
         let released = model.state.models[1].id

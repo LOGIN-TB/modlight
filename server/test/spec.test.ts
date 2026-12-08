@@ -14,6 +14,8 @@ import * as bridge from '../src/gateway/anthropicBridge.ts'
 import type { GPUType } from '../src/runpod/types.ts'
 import { costOf, providerFailure, rewriteForProvider, supportsPath, usageFrom } from '../src/providers/api.ts'
 import * as venice from '../src/providers/venice.ts'
+import * as hetzner from '../src/providers/hetzner.ts'
+import * as currencyRules from '../src/providers/currency.ts'
 import * as telemetry from '../src/providers/telemetry.ts'
 
 // Every case in spec/cases that applies to the server. The spec is the source of truth: when a
@@ -26,7 +28,7 @@ const APP_ONLY = new Set(['kvProfile', 'ggufQuants', 'ggufKvProfile'])
 
 const FILES = ['scheduler.json', 'scheduler-modlight.json', 'capacity.json', 'gpu-suggest.json', 'pod-plan.json',
   'hosting.json', 'gateway.json', 'kv-profile.json', 'gguf.json', 'price-guard.json', 'api-provider.json',
-  'anthropic-bridge.json', 'api-telemetry.json']
+  'anthropic-bridge.json', 'api-telemetry.json', 'currency.json']
 
 const catalogs = new Map<string, GPUType[]>()
 function catalog(path: string): GPUType[] {
@@ -111,7 +113,14 @@ function run(c: SpecCase): unknown {
     case 'looksDegenerate': return looksDegenerate(i.text)
     case 'veniceOffers': return venice.offers(JSON.parse(readFileSync(specPath(i.catalog), 'utf8')))
     case 'veniceOffer': return venice.offer(i.entry)
-    case 'apiCost': return costOf(i.usage, i.pricing)
+    case 'apiCost': {
+      const c = costOf(i.usage, i.pricing, i.rates ?? undefined)
+      return i.pricing.currency ? c : { usd: c.usd, source: c.source }
+    }
+    case 'hetznerOffers': return hetzner.hetznerOffers(JSON.parse(readFileSync(specPath(i.catalog), 'utf8')), i.served)
+    case 'countedAccount': return venice.countedAccount(i.spent, i.limit, i.currency)
+    case 'ecbRates': return currencyRules.ecbRates(i.xml)
+    case 'convertCurrency': return currencyRules.convert(i.amount, i.from, i.to, i.rates)
     case 'apiUsage': return usageFrom(i.body)
     case 'apiForward': return rewriteForProvider(i.body, i.path, i.provider, i.providerModelId)
     case 'apiPathSupported': return supportsPath(i.path, i.provider)

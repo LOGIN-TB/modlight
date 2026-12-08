@@ -265,7 +265,8 @@
       "type": "string",
       "enum": [
         "runpod",
-        "venice"
+        "venice",
+        "hetzner"
       ]
     },
     "api": {
@@ -389,6 +390,20 @@
                       "required": [
                         "input",
                         "output"
+                      ]
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "currency": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "USD",
+                        "EUR"
                       ]
                     },
                     {

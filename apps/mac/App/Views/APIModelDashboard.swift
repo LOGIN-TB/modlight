@@ -12,7 +12,7 @@ struct APIModelDetailView: View {
     private var source: Source { model.source(of: item.id) }
     private var spec: APIModelSpec? { item.api }
     private var tint: Color { Color(nsColor: item.provider.activityColor) }
-    private var hasKey: Bool { model.hasVeniceKey(in: source) }
+    private var hasKey: Bool { model.hasKey(item.provider, in: source) }
 
     var body: some View {
         let today = model.apiTotals(item.id, period: AppModel.todayKey)
@@ -58,7 +58,7 @@ struct APIModelDetailView: View {
         .confirmationDialog("Remove \(item.name)?", isPresented: $confirmingDelete) {
             Button("Remove", role: .destructive) { Task { await model.remove(item) } }
         } message: {
-            Text("Nothing is deleted at Venice; you can add the model again at any time.")
+            Text("Nothing is deleted at \(item.provider.displayName); you can add the model again at any time.")
         }
     }
 
@@ -66,14 +66,14 @@ struct APIModelDetailView: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
-            Image(systemName: "sparkles").font(.title2).foregroundStyle(tint).accessibilityHidden(true)
+            Image(systemName: item.provider.symbol).font(.title2).foregroundStyle(tint).accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 3) {
                 Text(spec?.displayName ?? item.name).font(.title2.weight(.semibold))
                 HStack(spacing: 8) {
                     Text(item.provider.displayName)
                     if let spec {
-                        PrivacyBadge(privacy: spec.privacy)
-                        Text(VeniceText.prices(spec.pricing))
+                        PrivacyBadge(privacy: spec.privacy, provider: item.provider)
+                        Text(APIText.prices(spec.pricing))
                     }
                 }
                 .font(.callout).foregroundStyle(.secondary)
@@ -97,11 +97,11 @@ struct APIModelDetailView: View {
 
     @ViewBuilder private var notices: some View {
         if !hasKey {
-            Label("Agents get an error until a Venice API key is added (Settings → Providers).", systemImage: "key.slash")
+            Label("Agents get an error until a \(item.provider.keyName) is added (Settings → Providers → \(item.provider.displayName)).", systemImage: "key.slash")
                 .foregroundStyle(.orange)
         }
         if let removes = spec?.removesAt {
-            Label("Venice retires this model on \(removes.formatted(date: .long, time: .omitted)). Add a successor before then.",
+            Label("\(item.provider.displayName) retires this model on \(removes.formatted(date: .long, time: .omitted)). Add a successor before then.",
                   systemImage: "calendar.badge.exclamationmark")
                 .foregroundStyle(.orange)
         }
@@ -113,7 +113,7 @@ struct APIModelDetailView: View {
     // MARK: Tiles
 
     private func tiles(today: APIUsageTotals, live: APITelemetrySummary) -> some View {
-        let venice = model.performance(of: item)?.lastHour
+        let published = model.performance(of: item)?.lastHour
         let todayCache = today.promptTokens > 0 ? Double(today.cachedTokens) / Double(today.promptTokens) : nil
         return MetricGrid(minimumTileWidth: 128) {
             MetricTile("Cost today", value: Format.smallMoney(today.usd), symbol: "dollarsign.circle",
@@ -126,10 +126,10 @@ struct APIModelDetailView: View {
                        status: Self.cacheStatus(todayCache), tint: tint)
             MetricTile("Writing", value: live.tokensPerSecondMedian.map { String(localized: "\(Int($0.rounded())) tok/s") } ?? "–",
                        symbol: "text.cursor",
-                       caption: venice?.tokensPerSecond.map { String(localized: "Venice median \(Int($0.rounded()))") } ?? String(localized: "median, last 30 min"),
+                       caption: published?.tokensPerSecond.map { String(localized: "Venice median \(Int($0.rounded()))") } ?? String(localized: "median, last 30 min"),
                        tint: tint)
             MetricTile("First token", value: live.ttftP50Ms.map(Self.seconds) ?? "–", symbol: "timer",
-                       caption: venice?.ttftP50Ms.map { String(localized: "Venice median \(Self.seconds($0))") } ?? String(localized: "median, last 30 min"),
+                       caption: published?.ttftP50Ms.map { String(localized: "Venice median \(Self.seconds($0))") } ?? String(localized: "median, last 30 min"),
                        tint: tint)
             MetricTile("Avg. context", value: Self.averageContext(today, live), symbol: "text.alignleft",
                        caption: String(localized: "sent per request"), tint: tint)
@@ -160,14 +160,19 @@ struct APIModelDetailView: View {
 
     // MARK: Cost and cache
 
+    /// What `tokens` cost at one of the model's rates, in US dollars (as every cost is kept).
     private func price(_ rate: KeyPath<APIRates, Double>, _ tokens: Int) -> Double? {
         guard let pricing = spec?.pricing else { return nil }
-        return Double(tokens) * pricing.base[keyPath: rate] / 1_000_000
+        return usd(Double(tokens) * pricing.base[keyPath: rate] / 1_000_000, pricing)
     }
 
     private func price(_ rate: KeyPath<APIRates, Double?>, _ tokens: Int) -> Double? {
         guard let pricing = spec?.pricing else { return nil }
-        return Double(tokens) * (pricing.base[keyPath: rate] ?? pricing.input) / 1_000_000
+        return usd(Double(tokens) * (pricing.base[keyPath: rate] ?? pricing.input) / 1_000_000, pricing)
+    }
+
+    private func usd(_ amount: Double, _ pricing: APIPricing) -> Double {
+        model.state.rates.usd(amount, from: pricing.priceCurrency)
     }
 
     /// When the cache barely helps: what the same day would have cost at 70 % cache hits.
@@ -176,7 +181,7 @@ struct APIModelDetailView: View {
         let share = Double(today.cachedTokens) / Double(today.promptTokens)
         guard share < 0.3 else { return nil }
         let cached = pricing.cacheRead ?? pricing.input
-        let at70 = (Double(today.promptTokens) * (0.3 * pricing.input + 0.7 * cached) + Double(today.completionTokens) * pricing.output) / 1_000_000
+        let at70 = usd((Double(today.promptTokens) * (0.3 * pricing.input + 0.7 * cached) + Double(today.completionTokens) * pricing.output) / 1_000_000, pricing)
         guard at70 < today.usd * 0.9 else { return nil }
         return String(localized: "Only \(Self.percent(share)) of the input came from the cache. Modlight now sends a cache key per agent; at 70 % today would have cost about \(Format.money(at70)).")
     }
@@ -232,6 +237,8 @@ struct APIModelDetailView: View {
                         MeterRow("Tokens per minute", value: Double(total - left), limit: Double(total), tint: tint,
                                  format: { Format.tokenCount(Int($0)) })
                     }
+                } else if let perMinute = item.provider.documentedRequestsPerMinute {
+                    Text("\(item.provider.displayName) allows \(perMinute) requests a minute per model.").font(.callout).foregroundStyle(.secondary)
                 } else {
                     Text("Rate limits show after the first request.").font(.callout).foregroundStyle(.secondary)
                 }
@@ -240,9 +247,9 @@ struct APIModelDetailView: View {
                 MeterRow("Daily limit", value: spend.todayUsd, limit: spend.dailyLimitUsd,
                          segments: [.init(String(localized: "Pods"), value: split.pods, color: .green),
                                     .init(item.provider.displayName, value: split.api, color: tint)])
-                if let account = model.veniceAccount(in: source) {
+                if let account = model.account(item.provider, in: source) {
                     VStack(alignment: .leading, spacing: 2) {
-                        LabeledContent("Balance", value: VeniceText.balances(account))
+                        LabeledContent(item.provider.usesEnteredMonthlyLimit ? "This month" : "Balance", value: APIText.balances(account))
                         if let hours = live.runwayHours {
                             Text("Lasts about \(Self.runway(hours)) at the current rate")
                                 .font(.caption).foregroundStyle(hours < 2 ? .orange : .secondary)
@@ -263,12 +270,12 @@ struct APIModelDetailView: View {
         CardSection("Cost today by hour") {
             let hours = model.apiCostByHour(item.id, in: source)
             Chart(hours, id: \.hour) { entry in
-                BarMark(x: .value("Hour", entry.hour), y: .value("USD", entry.usd), width: .fixed(16))
+                BarMark(x: .value("Hour", entry.hour), y: .value("Cost", Format.display(entry.usd)), width: .fixed(16))
                     .foregroundStyle(tint)
             }
             .chartXScale(domain: -0.5...23.5)
             .chartXAxis { AxisMarks(values: [0, 6, 12, 18, 23]) { value in AxisValueLabel { if let h = value.as(Int.self) { Text("\(h):00") } } } }
-            .chartYAxis { AxisMarks { value in AxisGridLine(); AxisValueLabel { if let v = value.as(Double.self) { Text(Format.money(v)) } } } }
+            .chartYAxis { AxisMarks { value in AxisGridLine(); AxisValueLabel { if let v = value.as(Double.self) { Text(Format.money(v, in: Format.currency)) } } } }
             .frame(height: 140)
             .accessibilityLabel(Text("Cost per hour today"))
             .accessibilityValue(Text(Format.money(hours.map(\.usd).reduce(0, +))))
@@ -279,19 +286,19 @@ struct APIModelDetailView: View {
 
     private var details: some View {
         CardSection("Model details") {
-            DisclosureGroup("Prices, capabilities and Venice's figures") {
+            DisclosureGroup(item.provider.hasPublicFigures ? "Prices, capabilities and \(item.provider.displayName)'s figures" : "Prices and capabilities") {
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                     if let spec {
-                        row("Venice model", spec.providerModelId)
-                        row("Price", VeniceText.prices(spec.pricing))
-                        if let cached = spec.pricing.cacheRead { row("Cached input", String(localized: "\(Format.perMillion(cached)) per 1M tokens")) }
+                        row(String(localized: "\(item.provider.displayName) model"), spec.providerModelId)
+                        row("Price", APIText.prices(spec.pricing))
+                        if let cached = spec.pricing.cacheRead { row("Cached input", String(localized: "\(Format.perMillion(cached, in: spec.pricing.priceCurrency)) per 1M tokens")) }
                         if let above = spec.pricing.extendedAboveTokens, let extended = spec.pricing.extended {
                             row(String(localized: "Above \(Format.tokens(above)) tokens"),
-                                VeniceText.prices(APIPricing(input: extended.input, output: extended.output)))
+                                APIText.prices(APIPricing(input: extended.input, output: extended.output, currency: spec.pricing.currency)))
                         }
                         row("Context", String(localized: "\(Format.tokens(item.contextTokens)) tokens"))
                         if let maxOut = spec.maxCompletionTokens { row("Longest answer", String(localized: "\(Format.tokens(maxOut)) tokens")) }
-                        if !spec.capabilities.isEmpty { row("Can", spec.capabilities.map(VeniceText.capability).joined(separator: ", ")) }
+                        if !spec.capabilities.isEmpty { row("Can", spec.capabilities.map(APIText.capability).joined(separator: ", ")) }
                         row("Prices as of", Format.time(spec.pricedAt))
                     }
                     if let figures = model.performance(of: item) {

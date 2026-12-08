@@ -9,6 +9,7 @@ extension ModelProvider {
         switch self {
         case .runpod: .systemGreen
         case .venice: .systemBlue
+        case .hetzner: .systemPurple
         }
     }
 }
@@ -68,12 +69,13 @@ struct MenuBarLamp: Equatable {
     }()
     @MainActor private static var cache: [String: NSImage] = [:]
 
-    /// `-ModlightLampPreview pod|venice|both` at launch shows that state, to check the colours in
+    /// `-ModlightLampPreview pod|venice|hetzner|both` at launch shows that state, to check the colours in
     /// the menu bar without a running pod or a paid request.
     static var preview: MenuBarLamp? {
         switch UserDefaults.standard.string(forKey: "ModlightLampPreview") {
         case "pod": MenuBarLamp(podActive: true, apiProviders: [])
         case "venice": MenuBarLamp(podActive: false, apiProviders: [.venice])
+        case "hetzner": MenuBarLamp(podActive: false, apiProviders: [.hetzner])
         case "both": MenuBarLamp(podActive: true, apiProviders: [.venice])
         default: nil
         }

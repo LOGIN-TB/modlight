@@ -9,8 +9,10 @@ import { mayBeAvailable, type Pod, pricePerHour } from '../runpod/types.ts'
 import type { SettingsStore } from '../store/settings.ts'
 import { dayKey, hourKey, type StateStore } from '../store/state.ts'
 import { type APIRateLimit, type APIRequestSample, isoSeconds, WINDOW_MS } from '../providers/telemetry.ts'
-import { type APIUsage, costOf, providerBaseURL } from '../providers/api.ts'
-import { type APIAccount, VeniceClient } from '../providers/venice.ts'
+import { API_PROVIDERS, type APIUsage, costOf, providerBaseURL, PROVIDERS } from '../providers/api.ts'
+import { convert, type ExchangeRates, FALLBACK_RATES, fetchRates, toUsd } from '../providers/currency.ts'
+import { HetznerClient } from '../providers/hetzner.ts'
+import { type APIAccount, countedAccount, VeniceClient } from '../providers/venice.ts'
 
 // Runs the server's pods: starts them, keeps their watchdogs fed, and stops them when a rule says
 // so. Port of PodManager.swift; RunPod is the source of truth and every tick re-reads it.
@@ -124,9 +126,12 @@ export class PodManager {
 
   // MARK: Spend
 
+  /** Spend and limits in USD; limits set in euros are converted at the latest rate. */
   spend(): Spend {
     const s = this.settings.read()
-    return this.store.spend(dayKey(this.now(), s.timezone), s)
+    const rates = this.rates()
+    const usd = (v: number | null) => (v == null ? null : toUsd(v, s.currency, rates))
+    return this.store.spend(dayKey(this.now(), s.timezone), { dailyLimitUsd: usd(s.dailyLimitUsd), monthlyLimitUsd: usd(s.monthlyLimitUsd) })
   }
 
   private today(): string {
@@ -167,51 +172,113 @@ export class PodManager {
     return this.balanceFetch
   }
 
-  // MARK: Venice account
+  // MARK: Per-token providers
 
-  private veniceCache: (APIAccount & { checkedAt: string }) | null = null
-  private veniceFetch: Promise<void> | null = null
+  private readonly accountCache = new Map<ModelProvider, APIAccount & { checkedAt: string }>()
+  private readonly accountFetch = new Map<ModelProvider, Promise<void>>()
 
   /** The Venice account's balance as last read; an answer older than a minute is refreshed in the background. */
   veniceAccount(): (APIAccount & { checkedAt: string }) | null {
-    const checked = this.veniceCache ? Date.parse(this.veniceCache.checkedAt) : 0
-    if (this.now().getTime() - checked >= 60_000) void this.refreshVeniceAccount()
-    return this.veniceCache
+    return this.providerAccount('venice')
+  }
+
+  /** A provider's account: the balance it reported (Venice, read at most once a minute), or what
+   * the server counted this month against the limit set in Modlight (Hetzner). Null without a key. */
+  providerAccount(provider: ModelProvider): (APIAccount & { checkedAt: string }) | null {
+    const info = PROVIDERS[provider]
+    if (!info || info.baseURL === null || !this.settings.secret(info.secret)) return null
+    if (!info.reportsBalance) {
+      const limit = this.settings.read().providerMonthlyLimits[provider] ?? null
+      const spent = this.store.providerSpend(provider, this.today().slice(0, 7))
+      return { ...countedAccount(spent, limit, info.currency), checkedAt: iso(this.now()) }
+    }
+    const cached = this.accountCache.get(provider)
+    const checked = cached ? Date.parse(cached.checkedAt) : 0
+    if (this.now().getTime() - checked >= 60_000) void this.refreshAccount(provider)
+    return cached ?? null
+  }
+
+  /** Every per-token provider with a key, by name. */
+  accounts(): Record<string, APIAccount & { checkedAt: string }> {
+    const out: Record<string, APIAccount & { checkedAt: string }> = {}
+    for (const provider of API_PROVIDERS) {
+      const account = this.providerAccount(provider)
+      if (account) out[provider] = account
+    }
+    return out
+  }
+
+  /** A client for a per-token provider with the server's key, or with `key` when checking a new one. */
+  providerClient(provider: ModelProvider, key?: string | null): VeniceClient | HetznerClient {
+    const info = PROVIDERS[provider]
+    const apiKey = key ?? this.settings.secret(info.secret)
+    const base = this.apiBaseURL(provider) ?? undefined
+    return provider === 'hetzner' ? new HetznerClient(apiKey, base, this.fetchImpl) : new VeniceClient(apiKey, base, this.fetchImpl)
   }
 
   /** A client for Venice with the server's key, or with `key` when checking a new one. */
   veniceClient(key?: string | null): VeniceClient {
-    return new VeniceClient(key ?? this.settings.secret('veniceApiKey'), this.apiBaseURL('venice') ?? undefined, this.fetchImpl)
+    return this.providerClient('venice', key) as VeniceClient
   }
 
-  veniceChanged(): void {
-    this.veniceCache = null
-    void this.refreshVeniceAccount()
+  providerChanged(provider: ModelProvider): void {
+    this.accountCache.delete(provider)
+    if (PROVIDERS[provider]?.reportsBalance) void this.refreshAccount(provider)
   }
 
-  refreshVeniceAccount(): Promise<void> {
-    this.veniceFetch ??= (async () => {
-      const key = this.settings.secret('veniceApiKey')
-      if (!key) { this.veniceCache = null; return }
+  veniceChanged(): void { this.providerChanged('venice') }
+
+  refreshVeniceAccount(): Promise<void> { return this.refreshAccount('venice') }
+
+  refreshAccount(provider: ModelProvider): Promise<void> {
+    const running = this.accountFetch.get(provider)
+    if (running) return running
+    const task = (async () => {
+      const key = this.settings.secret(PROVIDERS[provider].secret)
+      if (!key) { this.accountCache.delete(provider); return }
       try {
-        const account = await this.veniceClient(key).account()
-        this.veniceCache = { ...account, checkedAt: iso(this.now()) }
+        const account = await this.providerClient(provider, key).account()
+        this.accountCache.set(provider, { ...account, checkedAt: iso(this.now()) })
       } catch (error) {
-        this.log(`venice account: ${error}`)
+        this.log(`${provider} account: ${error}`)
       }
-    })().finally(() => { this.veniceFetch = null })
-    return this.veniceFetch
+    })().finally(() => { this.accountFetch.delete(provider) })
+    this.accountFetch.set(provider, task)
+    return task
+  }
+
+  // MARK: Exchange rate
+
+  /** The latest euro/dollar rate, kept in the database; the built-in one until it was first read. */
+  rates(): ExchangeRates {
+    const stored = this.store.meta('exchangeRates')
+    if (stored) { try { return JSON.parse(stored) as ExchangeRates } catch { /* the built-in rate */ } }
+    return FALLBACK_RATES
+  }
+
+  /** Reads today's rate from the ECB (index.ts, every six hours). A failure keeps the last one. */
+  async refreshRates(url?: string): Promise<void> {
+    try {
+      this.store.setMeta('exchangeRates', JSON.stringify(await fetchRates(this.fetchImpl, url)))
+    } catch (error) {
+      this.log(`exchange rate: ${error}`)
+    }
   }
 
   /** Books what one request to an API model used, at its stored prices unless the answer carried its own cost. */
   recordAPIUsage(id: string, usage: APIUsage): number | null {
-    const pricing = this.store.model(id)?.api?.pricing
-    if (!pricing) return null
-    const { usd } = costOf(usage, pricing)
-    this.store.addApiUsage(this.today(), id, usage, usd, hourKey(this.now(), this.settings.read().timezone))
+    const model = this.store.model(id)
+    const pricing = model?.api?.pricing
+    if (!model || !pricing) return null
+    const rates = this.rates()
+    const cost = costOf(usage, pricing, rates)
+    const info = PROVIDERS[model.provider]
+    const billed = info ? { provider: model.provider, amount: convert(cost.amount, cost.currency, info.currency, rates) } : undefined
+    this.store.addApiUsage(this.today(), id, usage, cost.usd, hourKey(this.now(), this.settings.read().timezone), billed)
     // The balance follows use: read it again soon.
-    if (this.veniceCache && this.now().getTime() - Date.parse(this.veniceCache.checkedAt) > 5_000) void this.refreshVeniceAccount()
-    return usd
+    const cached = this.accountCache.get(model.provider)
+    if (cached && this.now().getTime() - Date.parse(cached.checkedAt) > 5_000) void this.refreshAccount(model.provider)
+    return cost.usd
   }
 
   private readonly apiSamples = new Map<string, APIRequestSample[]>()
@@ -672,7 +739,8 @@ export class PodManager {
     const provider = model.provider
     const base = this.apiBaseURL(provider)
     if (!base) throw new GatewayFailure({ kind: 'unknownModel' })
-    const key = provider === 'venice' ? this.settings.secret('veniceApiKey') : null
+    const info = PROVIDERS[provider]
+    const key = info && info.baseURL !== null ? this.settings.secret(info.secret) : null
     if (!key) throw new GatewayFailure({ kind: 'missingProviderKey', provider })
     return { modelId: model.id, baseURL: base, key,
       upstream: { kind: 'api', provider, providerModelId: model.api?.providerModelId ?? model.repoId } }

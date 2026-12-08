@@ -283,8 +283,16 @@ public struct ReplacedPod: Codable, Sendable, Equatable {
 }
 
 public struct ModlightSettings: Codable, Sendable, Equatable {
-    public var dailyLimitUsd: Double? = 10
-    public var monthlyLimitUsd: Double? = 100
+    /// Spending limits, in `currency`. Stored as `dailyLimitUsd`/`monthlyLimitUsd` (their names
+    /// from before 0.14, when they were always dollars).
+    public var dailyLimit: Double? = 10
+    public var monthlyLimit: Double? = 100
+    /// The currency Modlight shows money in and the limits are set in. A new installation takes
+    /// the region's currency; a settings file from before 0.14 keeps US dollars.
+    public var currency: Currency = .localDefault()
+    /// Per provider without a balance (`hetzner`): the monthly limit set there for the key, in the
+    /// provider's currency, so Modlight can show what is left.
+    public var providerMonthlyLimits: [String: Double] = [:]
     /// Minutes without a heartbeat after which a pod stops itself (Mac asleep, app gone).
     public var heartbeatMinutes: Int = 15
     /// How long the gateway holds a request while a stopped pod starts.
@@ -309,16 +317,33 @@ public struct ModlightSettings: Codable, Sendable, Equatable {
     public var hosting: HostingPolicy { HostingPolicy(region: hostingRegion, secureOnly: secureCloudOnly) }
 
     private enum CodingKeys: String, CodingKey {
-        case dailyLimitUsd, monthlyLimitUsd, heartbeatMinutes, wakeWaitSeconds, gatewayPort, deleteStoppedAfterDays,
+        case dailyLimit = "dailyLimitUsd", monthlyLimit = "monthlyLimitUsd", currency, providerMonthlyLimits,
+             heartbeatMinutes, wakeWaitSeconds, gatewayPort, deleteStoppedAfterDays,
              wakeOnRequest, hostingRegion, secureCloudOnly, allowLAN, fallbackPriceStepPercent
+    }
+
+    /// The monthly limit set at a provider for its key, in the provider's currency.
+    public func monthlyLimit(at provider: ModelProvider) -> Double? { providerMonthlyLimits[provider.rawValue] }
+
+    /// Shows money in another currency. The limits are kept in it, so they are converted at
+    /// `rates` and rounded to whole units, at least 1 (as the server does).
+    public mutating func switchCurrency(to new: Currency, rates: ExchangeRates) {
+        guard new != currency else { return }
+        let old = currency
+        func convert(_ v: Double?) -> Double? { v.map { max(1, rates.convert($0, from: old, to: new).rounded()) } }
+        dailyLimit = convert(dailyLimit)
+        monthlyLimit = convert(monthlyLimit)
+        currency = new
     }
 
     // Every field optional on read, so a settings file from an older version keeps its values.
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         let d = ModlightSettings()
-        dailyLimitUsd = c.contains(.dailyLimitUsd) ? try c.decodeIfPresent(Double.self, forKey: .dailyLimitUsd) : d.dailyLimitUsd
-        monthlyLimitUsd = c.contains(.monthlyLimitUsd) ? try c.decodeIfPresent(Double.self, forKey: .monthlyLimitUsd) : d.monthlyLimitUsd
+        dailyLimit = c.contains(.dailyLimit) ? try c.decodeIfPresent(Double.self, forKey: .dailyLimit) : d.dailyLimit
+        monthlyLimit = c.contains(.monthlyLimit) ? try c.decodeIfPresent(Double.self, forKey: .monthlyLimit) : d.monthlyLimit
+        currency = try c.decodeIfPresent(Currency.self, forKey: .currency) ?? .usd
+        providerMonthlyLimits = try c.decodeIfPresent([String: Double].self, forKey: .providerMonthlyLimits) ?? [:]
         heartbeatMinutes = try c.decodeIfPresent(Int.self, forKey: .heartbeatMinutes) ?? d.heartbeatMinutes
         wakeWaitSeconds = try c.decodeIfPresent(Int.self, forKey: .wakeWaitSeconds) ?? d.wakeWaitSeconds
         gatewayPort = try c.decodeIfPresent(Int.self, forKey: .gatewayPort) ?? d.gatewayPort
@@ -333,8 +358,10 @@ public struct ModlightSettings: Codable, Sendable, Equatable {
     // "No limit" is written as an explicit null: a missing key reads as the default limit.
     public func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
-        try c.encode(dailyLimitUsd, forKey: .dailyLimitUsd)
-        try c.encode(monthlyLimitUsd, forKey: .monthlyLimitUsd)
+        try c.encode(dailyLimit, forKey: .dailyLimit)
+        try c.encode(monthlyLimit, forKey: .monthlyLimit)
+        try c.encode(currency, forKey: .currency)
+        try c.encode(providerMonthlyLimits, forKey: .providerMonthlyLimits)
         try c.encode(heartbeatMinutes, forKey: .heartbeatMinutes)
         try c.encode(wakeWaitSeconds, forKey: .wakeWaitSeconds)
         try c.encode(gatewayPort, forKey: .gatewayPort)
@@ -365,11 +392,20 @@ public struct ModlightState: Codable, Sendable, Equatable {
     public var apiUsage: [String: [String: APIUsageTotals]] = [:]
     /// The same per local hour (`yyyy-MM-ddTHH`), the last 48 hours, for "today by hour".
     public var apiUsageByHour: [String: [String: APIUsageTotals]] = [:]
+    /// What each provider billed per local month (`yyyy-MM`), in its own currency: against the
+    /// limit set at a provider that reports no balance (Hetzner).
+    public var providerSpendByMonth: [String: [String: Double]] = [:]
+    /// The latest euro/dollar rate; nil until it was first read.
+    public var exchangeRates: ExchangeRates?
 
     public init() {}
 
+    /// The rate costs are converted at: the latest, or a built-in one until then.
+    public var rates: ExchangeRates { exchangeRates ?? .fallback }
+
     private enum CodingKeys: String, CodingKey {
-        case models, runs, settings, spendByDay, lastClientRequestAt, servers, deviceTag, apiUsage, apiUsageByHour
+        case models, runs, settings, spendByDay, lastClientRequestAt, servers, deviceTag, apiUsage, apiUsageByHour,
+             providerSpendByMonth, exchangeRates
     }
 
     // Every field optional on read, so a state file from an older version still loads.
@@ -384,12 +420,19 @@ public struct ModlightState: Codable, Sendable, Equatable {
         deviceTag = try c.decodeIfPresent(String.self, forKey: .deviceTag)
         apiUsage = try c.decodeIfPresent([String: [String: APIUsageTotals]].self, forKey: .apiUsage) ?? [:]
         apiUsageByHour = try c.decodeIfPresent([String: [String: APIUsageTotals]].self, forKey: .apiUsageByHour) ?? [:]
+        providerSpendByMonth = try c.decodeIfPresent([String: [String: Double]].self, forKey: .providerSpendByMonth) ?? [:]
+        exchangeRates = try c.decodeIfPresent(ExchangeRates.self, forKey: .exchangeRates)
     }
 
-    /// Books one API request: its tokens for the model, its cost into the day's spend.
-    public mutating func recordAPIUsage(_ usage: APIUsage, cost: APICost, model: UUID, at date: Date,
-                                        calendar: Calendar = .current) {
+    /// Books one API request: its tokens for the model, its cost into the day's spend (in dollars)
+    /// and into the provider's month (in the provider's currency).
+    public mutating func recordAPIUsage(_ usage: APIUsage, cost: APICost, model: UUID, provider: ModelProvider? = nil,
+                                        at date: Date, calendar: Calendar = .current) {
         let day = Self.dayKey(date, calendar: calendar)
+        if let provider {
+            let amount = cost.currency == provider.currency ? cost.amount : rates.convert(cost.amount, from: cost.currency, to: provider.currency)
+            providerSpendByMonth[String(day.prefix(7)), default: [:]][provider.rawValue, default: 0] += amount
+        }
         apiUsage[day, default: [:]][model.uuidString, default: APIUsageTotals()].add(usage, cost: cost)
         spendByDay[day, default: 0] += cost.usd
         let hour = Self.hourKey(date, calendar: calendar)
@@ -427,14 +470,29 @@ public struct ModlightState: Codable, Sendable, Equatable {
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 
+    /// Spend and limits in dollars; limits set in euros are converted at the latest rate.
     public func spend(on date: Date, calendar: Calendar = .current) -> Spend {
         let today = Self.dayKey(date, calendar: calendar)
         let month = String(today.prefix(7))
+        let currency = settings.currency
         return Spend(
             todayUsd: spendByDay[today] ?? 0,
             monthUsd: spendByDay.filter { $0.key.hasPrefix(month) }.values.reduce(0, +),
-            dailyLimitUsd: settings.dailyLimitUsd,
-            monthlyLimitUsd: settings.monthlyLimitUsd)
+            dailyLimitUsd: settings.dailyLimit.map { rates.usd($0, from: currency) },
+            monthlyLimitUsd: settings.monthlyLimit.map { rates.usd($0, from: currency) })
+    }
+
+    /// What a provider billed this calendar month, in its own currency.
+    public func providerSpend(_ provider: ModelProvider, month: String) -> Double {
+        providerSpendByMonth[month]?[provider.rawValue] ?? 0
+    }
+
+    /// The account of a provider that reports no balance: its monthly limit as set in Modlight,
+    /// less what Modlight counted this month.
+    public func countedAccount(_ provider: ModelProvider, on date: Date, calendar: Calendar = .current) -> APIAccount {
+        let month = String(Self.dayKey(date, calendar: calendar).prefix(7))
+        return APIAccount.counted(spent: providerSpend(provider, month: month),
+                                  limit: settings.monthlyLimit(at: provider), currency: provider.currency)
     }
 
     /// Current hourly cost of everything running.

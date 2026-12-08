@@ -29,7 +29,7 @@ struct ModlightApp: App {
             CommandGroup(replacing: .newItem) {
                 Button("New Model…") { model.addModel(to: .local) }
                     .keyboardShortcut("n")
-                    .disabled(!model.hasRunpodKey)
+                    .disabled(!model.hasAnyProvider)
                 Button("Add Server…") { model.showingAddServer = true }
             }
             CommandMenu("Model") {
@@ -109,6 +109,7 @@ enum Links {
     static let veniceAPIKeys = URL(string: "https://venice.ai/settings/api")!
     static let veniceSignUp = URL(string: "https://venice.ai/sign-up")!
     static let venicePricing = URL(string: "https://docs.venice.ai/overview/pricing")!
+    static let hetznerSignUp = URL(string: "https://accounts.hetzner.com/signUp")!
     static let huggingFaceTokens = URL(string: "https://huggingface.co/settings/tokens")!
     static let huggingFace = URL(string: "https://huggingface.co/models?pipeline_tag=text-generation&sort=trending")!
     static let repository = URL(string: "https://github.com/LOGIN-TB/modlight")!

@@ -19,7 +19,7 @@ let package = Package(
         .target(
             name: "ModlightEngine",
             dependencies: [.product(name: "Hummingbird", package: "hummingbird")],
-            resources: [.copy("Resources/gpus.json"), .copy("Resources/boot.sh"), .copy("Resources/watchdog.py")]
+            resources: [.copy("Resources/gpus.json"), .copy("Resources/hetzner-models.json"), .copy("Resources/boot.sh"), .copy("Resources/watchdog.py")]
         ),
         .testTarget(name: "ModlightEngineTests", dependencies: ["ModlightEngine"]),
     ]

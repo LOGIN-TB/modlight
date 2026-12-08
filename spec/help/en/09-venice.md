@@ -34,7 +34,7 @@ Venice deducts in this order: DIEM first, then earned credit, then plan credit, 
 
 ## Adding the key to Modlight
 
-Paste the key under Settings → Providers and access, or during setup when Modlight asks about Venice. Modlight checks it right away and shows your Venice balance and plan. The key is kept in this Mac's keychain and only sent to Venice.
+Paste the key under Settings → Providers → Venice, or during setup when Modlight asks about Venice. Modlight checks it right away and shows your Venice balance and plan. The key is kept in this Mac's keychain and only sent to Venice.
 
 ![The Venice key step](screenshots/en/setup-venice.png)
 
@@ -83,10 +83,10 @@ Venice spreads requests over several machines, though, and without a hint the ne
 
 Modlight checks your Venice balance regularly. The refresh button in the toolbar (⌘R) checks right away.
 
-The spending limits under Settings → Costs and safety (or under Costs) cover pods and Venice together. At a limit, Modlight sends no more requests to Venice until the next day or month. A daily limit on the key itself (see above) applies on top, directly at Venice.
+The spending limits under Settings → Costs & Limits (or under Costs) cover pods and all API models together. At a limit, Modlight sends no more requests to Venice until the next day or month. A daily limit on the key itself (see above) applies on top, directly at Venice.
 
 ### When Venice refuses
 
 - **No credit (error 402):** top up at Venice. If you only use DIEM, the credit comes back the next day.
 - **Key limit reached:** the daily USD or DIEM limit you set on the key is used up. Raise it at https://venice.ai/settings/api or wait until the next day.
-- **Key expired or invalid:** create a new key at Venice and enter it under Settings → Providers and access.
+- **Key expired or invalid:** create a new key at Venice and enter it under Settings → Providers → Venice.

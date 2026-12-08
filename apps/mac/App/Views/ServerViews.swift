@@ -377,11 +377,7 @@ struct ServerStatusLine: View {
 struct ServerSettingsView: View {
     @Environment(AppModel.self) private var model
     let serverID: UUID
-    @State private var runpodKey = ""
-    @State private var huggingFaceToken = ""
-    @State private var veniceKey = ""
     @State private var message: String?
-    @State private var busy = false
     @State private var name = ""
     @State private var devices: [PairedDevice] = []
     @State private var pairingCode: PairingCode?
@@ -403,7 +399,7 @@ struct ServerSettingsView: View {
                     }
                 }
                 if let settings {
-                    accessSection(settings)
+                    ServerProvidersSection(serverID: serverID)
                     rulesSection(settings)
                 }
                 Section("Paired apps") {
@@ -433,7 +429,7 @@ struct ServerSettingsView: View {
                     Button("Bring This Mac's Setup Along…") { model.transfer = TransferRequest(serverID: serverID) }
                         .disabled(server.status != .online)
                 } footer: {
-                    Text("Copies this Mac's RunPod and Venice keys, Hugging Face token, limits and rules to the server, and hands models over with their pods and disks.")
+                    Text("Copies this Mac's provider keys, Hugging Face token, currency, limits and rules to the server, and hands models over with their pods and disks.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Section {
@@ -457,78 +453,26 @@ struct ServerSettingsView: View {
         }
     }
 
-    private func accessSection(_ settings: ServerSettings) -> some View {
-        Section {
-            LabeledContent("RunPod API key", value: settings.hasRunpodKey ? String(localized: "Saved on the server") : String(localized: "Not set"))
-            HStack {
-                SecureField(settings.hasRunpodKey ? "Replace key" : "RunPod API key", text: $runpodKey)
-                Button("Check and Save") { Task { await saveRunpodKey() } }
-                    .disabled(runpodKey.trimmingCharacters(in: .whitespaces).isEmpty || busy)
-            }
-            LabeledContent("Hugging Face token", value: settings.hasHuggingFaceToken ? String(localized: "Saved on the server") : String(localized: "Not set (optional)"))
-            HStack {
-                SecureField("Hugging Face token", text: $huggingFaceToken)
-                Button("Save") { Task { await saveToken() } }
-                    .disabled(huggingFaceToken.trimmingCharacters(in: .whitespaces).isEmpty || busy)
-                if settings.hasHuggingFaceToken {
-                    Button("Remove") { Task { await saveToken(remove: true) } }
-                }
-            }
-            LabeledContent("Venice API key", value: settings.hasVeniceKey == true ? String(localized: "Saved on the server") : String(localized: "Not set (optional)"))
-            HStack {
-                SecureField(settings.hasVeniceKey == true ? "Replace key" : "Venice API key", text: $veniceKey)
-                Button("Check and Save") { Task { await saveVeniceKey() } }
-                    .disabled(veniceKey.trimmingCharacters(in: .whitespaces).isEmpty || busy)
-                if settings.hasVeniceKey == true {
-                    Button("Remove") { Task { await saveVeniceKey(remove: true) } }
-                }
-            }
-            if let account = server?.snapshot?.veniceAccount {
-                LabeledContent("Venice balance", value: VeniceText.balances(account))
-            }
-            if let message { Text(message).font(.callout).foregroundStyle(.secondary) }
-            Link("Create a RunPod API key", destination: Links.runpodAPIKeys)
-            Link("Create a Venice API key", destination: Links.veniceAPIKeys)
-        } header: {
-            Text("Access")
-        } footer: {
-            Text("The server starts and pays for its pods with its own RunPod key, and for Venice models with its own Venice key, both stored encrypted on the server. Modlight on this Mac never reads them back.")
-                .font(.caption).foregroundStyle(.secondary)
-        }
-    }
-
     private func rulesSection(_ settings: ServerSettings) -> some View {
         Section {
-            LimitField(title: "Limit per day", value: settings.dailyLimitUsd) { v in await change { $0.dailyLimit(v) } }
-            LimitField(title: "Limit per month", value: settings.monthlyLimitUsd) { v in await change { $0.monthlyLimit(v) } }
-            Picker("Safety stop without the server", selection: Binding(get: { settings.heartbeatMinutes },
-                                                                         set: { v in Task { await change { $0.heartbeatMinutes(v) } } })) {
-                ForEach([5, 10, 15, 30, 60], id: \.self) { Text("\($0) minutes").tag($0) }
+            Picker("Currency", selection: Binding(get: { settings.limitCurrency },
+                                                  set: { v in Task { await change { $0.currency(v) } } })) {
+                Text("Euro (€)").tag(Currency.eur)
+                Text("US dollar ($)").tag(Currency.usd)
             }
+            LimitField(title: "Limit per day", value: settings.dailyLimitUsd, currency: settings.limitCurrency) { v in await change { $0.dailyLimit(v) } }
+            LimitField(title: "Limit per month", value: settings.monthlyLimitUsd, currency: settings.limitCurrency) { v in await change { $0.monthlyLimit(v) } }
             Toggle("Start a stopped model when an agent asks", isOn: Binding(get: { settings.wakeOnRequest },
                                                                              set: { v in Task { await change { $0.wakeOnRequest(v) } } }))
-            Picker("Delete unused stopped pods after", selection: Binding(get: { settings.deleteStoppedAfterDays },
-                                                                          set: { v in Task { await change { $0.deleteStoppedAfterDays(v) } } })) {
-                ForEach([1, 3, 7, 14, 30], id: \.self) { Text("\($0) days").tag($0) }
-            }
-            if let percent = settings.fallbackPriceStepPercent {
-                FallbackPricePicker(percent: Binding(get: { percent },
-                                                     set: { v in Task { await change { $0.fallbackPriceStepPercent(v) } } }))
-            }
-            Picker("Default location for new models", selection: Binding(get: { settings.hostingRegion },
-                                                                         set: { v in Task { await change { $0.hosting(HostingPolicy(region: v, secureOnly: settings.secureCloudOnly || v != .anywhere)) } } })) {
-                Text("Anywhere").tag(HostingRegion.anywhere)
-                Text("EU only").tag(HostingRegion.eu)
-                Text("EU and EEA").tag(HostingRegion.euEEA)
-            }
             Picker("Days are counted in", selection: Binding(get: { settings.timezone },
                                                              set: { v in Task { await change { $0.timezone(v) } } })) {
                 ForEach(Array(Set([settings.timezone, TimeZone.current.identifier, "UTC"])).sorted(), id: \.self) { Text($0).tag($0) }
             }
+            if let message { Text(message).font(.callout).foregroundStyle(.secondary) }
         } header: {
             Text("Rules on the server")
         } footer: {
-            Text("A pod stops itself when the server has not been in touch for this long, for example when the server is down. When the chosen card is taken, the server takes another one only up to the set extra cost; above that it books nothing and waits for a cheaper card, and a start from this app asks.")
+            Text("The limits are in the server's currency; switching converts them at the day's ECB rate. Safety stops, region and replacement cards are under Providers → RunPod.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -537,61 +481,6 @@ struct ServerSettingsView: View {
         var change = ServerSettingsChange()
         edit(&change)
         message = await model.updateServer(serverID, change)
-    }
-
-    private func saveRunpodKey() async {
-        guard let server else { return }
-        busy = true
-        defer { busy = false }
-        let key = runpodKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        do {
-            switch try await server.client(model.keychain).verifyRunpodKey(key) {
-            case .valid:
-                var change = ServerSettingsChange()
-                change.runpodApiKey(key)
-                message = await model.updateServer(serverID, change) ?? String(localized: "Saved. The server can start pods now.")
-                runpodKey = ""
-            case .invalid: message = String(localized: "RunPod did not accept this key.")
-            case .missingPermission: message = String(localized: "This key may not manage pods. Create one with read and write access.")
-            case .unreachable(let why): message = why
-            }
-        } catch {
-            message = Describe.serverError(error)
-        }
-    }
-
-    private func saveVeniceKey(remove: Bool = false) async {
-        guard let server else { return }
-        busy = true
-        defer { busy = false }
-        if remove {
-            var change = ServerSettingsChange()
-            change.veniceApiKey("")
-            message = await model.updateServer(serverID, change) ?? String(localized: "Removed.")
-            return
-        }
-        let key = veniceKey.trimmingCharacters(in: .whitespacesAndNewlines)
-        do {
-            switch try await server.client(model.keychain).verifyVeniceKey(key) {
-            case .valid(let account):
-                var change = ServerSettingsChange()
-                change.veniceApiKey(key)
-                message = await model.updateServer(serverID, change)
-                    ?? String(localized: "Saved. Balance: \(VeniceText.balances(account)). Venice models can be added to the server now.")
-                veniceKey = ""
-            case .invalid: message = String(localized: "Venice did not accept this key.")
-            case .unreachable(let why): message = why
-            }
-        } catch {
-            message = Describe.serverError(error)
-        }
-    }
-
-    private func saveToken(remove: Bool = false) async {
-        var change = ServerSettingsChange()
-        change.huggingFaceToken(remove ? "" : huggingFaceToken.trimmingCharacters(in: .whitespacesAndNewlines))
-        message = await model.updateServer(serverID, change) ?? (remove ? String(localized: "Removed.") : String(localized: "Saved."))
-        huggingFaceToken = ""
     }
 
     private func loadDevices() async {

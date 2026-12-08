@@ -24,11 +24,11 @@ Bevor der Server aus dem Internet erreichbar ist, braucht er eine https-Adresse.
 
 In der Seitenleiste unter „Modlight“ → „Server hinzufügen …“ gibst du die Adresse und den Kopplungscode ein. Danach erscheint der Server als eigener Abschnitt in der Seitenleiste. Wer nur einen Server nutzt, wählt im Willkommensbildschirm „Ich nutze einen Modlight-Server …“; dieser Mac braucht dann keinen eigenen RunPod-Schlüssel.
 
-Direkt nach dem Koppeln bietet Modlight an, die Einrichtung dieses Macs mitzunehmen: RunPod-API-Schlüssel und Hugging-Face-Token, Ausgabenlimits und Regeln sowie Modelle mit ihren Pods. Ein Modell zieht mit Pod und behaltener Festplatte um, es wird also nichts neu geladen, und ein laufendes läuft weiter. Danach verlässt es diesen Mac. Dasselbe gibt es unter „Server-Einstellungen“ → „Von diesem Mac übernehmen …“ und für ein einzelnes Modell in seinem Kontextmenü unter „An Server übergeben“.
+Direkt nach dem Koppeln bietet Modlight an, die Einrichtung dieses Macs mitzunehmen: die Schlüssel für RunPod, Venice und Hetzner und den Hugging-Face-Token, Währung, Ausgabenlimits und Regeln sowie Modelle mit ihren Pods. Ein Modell zieht mit Pod und behaltener Festplatte um, es wird also nichts neu geladen, und ein laufendes läuft weiter. Danach verlässt es diesen Mac. Dasselbe gibt es unter „Server-Einstellungen“ → „Von diesem Mac übernehmen …“ und für ein einzelnes Modell in seinem Kontextmenü unter „An Server übergeben“.
 
 ![Von diesem Mac übernehmen](screenshots/de/server-transfer.png)
 
-Der Server bezahlt seine Pods mit dem RunPod-API-Schlüssel. Er liegt verschlüsselt auf dem Server, Modlight auf dem Mac liest ihn nie zurück. Unter „Server-Einstellungen“ kannst du ihn auch dort eintragen oder ändern und die Limits pro Tag und Monat, die Notbremse und den Standard-Standort einstellen.
+Der Server bezahlt seine Pods mit dem RunPod-API-Schlüssel und seine API-Modelle mit den Schlüsseln für Venice und Hetzner. Sie liegen verschlüsselt auf dem Server, Modlight auf dem Mac liest sie nie zurück. Unter „Server-Einstellungen“ stehen dieselben Anbieter wie in den Einstellungen des Macs; über „Einrichten …“ oder „Details …“ trägst du dort einen Schlüssel ein und stellst bei RunPod Notbremse, Standard-Standort und Aufpreis für Ersatzkarten ein. Darunter wählst du Währung und Limits pro Tag und Monat des Servers.
 
 ![Server-Einstellungen](screenshots/de/server-settings.png)
 

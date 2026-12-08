@@ -26,7 +26,7 @@ The speed is an estimate from the card's memory bandwidth, and usually below wha
 
 Free cards are scarce at RunPod and change within seconds. If your card is taken when you start, Modlight tries the next ones from the suggestion list, as long as they hold the configured context. The model then shows which card it got, and in orange when it costs more than yours.
 
-A replacement may cost at most 50 % more than your card; set this under Settings → "Another card may cost more by" (for a server, in its Server Settings). Above that Modlight books nothing:
+A replacement may cost at most 50 % more than your card; set this under Settings → Providers → RunPod → "Another card may cost more by" (for a server, in its Server Settings). Above that Modlight books nothing:
 
 - **Started by hand:** the start window says your card is taken and lists the free, pricier cards with their price and how much more they cost. Start on one of them, or let Modlight wait.
 - **Waiting:** Modlight tries every 30 seconds until the run's end for a card within the price and then starts by itself. The model's page shows "Waiting for a Card" and the cheapest free card, which you can still choose. "Stop Waiting" ends it.

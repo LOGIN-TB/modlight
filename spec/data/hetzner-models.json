@@ -1,0 +1,47 @@
+{
+  "description": "Hetzner Inference API models. GET /v1/models only names them (id, max_model_len), so names, capabilities and prices come from Hetzner's docs (docs.hetzner.com/de/ai/inference-api/models/models-and-licences) and price page (hetzner.com/de/ai/inference-api). Prices are EUR per million tokens without VAT, as Hetzner shows consumption: the page's gross prices (incl. 19 % VAT) divided by 1.19. The Swift engine bundles a byte-identical copy; the server reads this file.",
+  "pricedAt": "2026-12-08",
+  "currency": "EUR",
+  "models": [
+    {
+      "id": "zai-org/GLM-5.3",
+      "aliases": ["z-ai/glm-5.3"],
+      "name": "GLM 5.3",
+      "description": "Z.ai's large model for chat and code, with adjustable reasoning (low, high, max).",
+      "type": "chat",
+      "contextTokens": 1048576,
+      "capabilities": ["tools", "reasoning", "code"],
+      "pricing": { "input": 0.63, "cacheRead": 0.158, "output": 2.52 }
+    },
+    {
+      "id": "zai-org/GLM-5.3-Flash",
+      "aliases": ["z-ai/glm-5.3-flash"],
+      "name": "GLM 5.3 Flash",
+      "description": "The fast, low-cost GLM 5.3 for chat and code; the only Hetzner model that reads images.",
+      "type": "chat",
+      "contextTokens": 1048576,
+      "capabilities": ["tools", "vision", "reasoning", "code"],
+      "pricing": { "input": 0.1, "cacheRead": 0.025, "output": 0.4 }
+    },
+    {
+      "id": "Aleph-Alpha/Kolibri-1",
+      "aliases": [],
+      "name": "Kolibri 1",
+      "description": "Aleph Alpha's chat model, made for German and English.",
+      "type": "chat",
+      "contextTokens": 262144,
+      "capabilities": ["tools", "reasoning"],
+      "pricing": { "input": 0.07, "cacheRead": 0.018, "output": 0.28 }
+    },
+    {
+      "id": "BAAI/bge-m3",
+      "aliases": ["baai/bge-m3"],
+      "name": "BGE M3",
+      "description": "Embeddings for search and retrieval, more than 100 languages.",
+      "type": "embedding",
+      "contextTokens": 8192,
+      "capabilities": ["embedding"],
+      "pricing": { "input": 0.01, "output": 0 }
+    }
+  ]
+}

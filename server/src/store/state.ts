@@ -112,9 +112,15 @@ export class StateStore {
     }
   }
 
-  /** Books one API request: its tokens for the model, its cost into the day's spend. */
-  addApiUsage(day: string, modelId: string, usage: APIUsage, usd: number, hour?: string): void {
+  /** Books one API request: its tokens for the model, its cost into the day's spend (USD) and,
+   * with `billed`, into the provider's month in its own currency. */
+  addApiUsage(day: string, modelId: string, usage: APIUsage, usd: number, hour?: string,
+    billed?: { provider: string; amount: number }): void {
     this.db.transaction(() => {
+      if (billed && billed.amount > 0) {
+        this.db.prepare(`INSERT INTO provider_spend (month, provider, amount) VALUES (?, ?, ?)
+          ON CONFLICT(month, provider) DO UPDATE SET amount = amount + excluded.amount`).run(day.slice(0, 7), billed.provider, billed.amount)
+      }
       if (hour) {
         this.db.prepare(`INSERT INTO api_usage_hourly (hour, model_id, requests, prompt_tokens, completion_tokens, cached_tokens, usd)
           VALUES (?, ?, 1, ?, ?, ?, ?)
@@ -154,6 +160,11 @@ export class StateStore {
         completionTokens: r.completion_tokens, cachedTokens: r.cached_tokens, usd: r.usd }
     }
     return out
+  }
+
+  /** What a provider billed in a month (`yyyy-MM`), in its own currency. */
+  providerSpend(provider: string, month: string): number {
+    return (this.db.prepare('SELECT amount FROM provider_spend WHERE month = ? AND provider = ?').get(month, provider) as { amount: number } | undefined)?.amount ?? 0
   }
 
   meta(key: string): string | null {

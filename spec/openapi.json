@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Modlight server",
-    "version": "0.13.0",
+    "version": "0.14.0",
     "description": "Gateway for agents (/v1, client tokens) and control API for Modlight apps (/admin, device tokens from pairing). Plain HTTP; run it behind a reverse proxy with TLS.",
     "license": {
       "name": "MIT"
@@ -292,7 +292,8 @@
             "type": "string",
             "enum": [
               "runpod",
-              "venice"
+              "venice",
+              "hetzner"
             ]
           },
           "api": {
@@ -416,6 +417,20 @@
                             "required": [
                               "input",
                               "output"
+                            ]
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "currency": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "USD",
+                              "EUR"
                             ]
                           },
                           {
@@ -1309,6 +1324,25 @@
                   }
                 ]
               },
+              "currency": {
+                "default": "USD",
+                "type": "string",
+                "enum": [
+                  "USD",
+                  "EUR"
+                ]
+              },
+              "providerMonthlyLimits": {
+                "default": {},
+                "type": "object",
+                "propertyNames": {
+                  "type": "string"
+                },
+                "additionalProperties": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
               "heartbeatMinutes": {
                 "default": 15,
                 "type": "integer",
@@ -1367,6 +1401,9 @@
               },
               "hasVeniceKey": {
                 "type": "boolean"
+              },
+              "hasHetznerKey": {
+                "type": "boolean"
               }
             }
           }
@@ -1399,6 +1436,25 @@
                 "type": "null"
               }
             ]
+          },
+          "currency": {
+            "default": "USD",
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR"
+            ]
+          },
+          "providerMonthlyLimits": {
+            "default": {},
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
           },
           "heartbeatMinutes": {
             "default": 15,
@@ -1452,6 +1508,9 @@
             "type": "string"
           },
           "veniceApiKey": {
+            "type": "string"
+          },
+          "hetznerApiKey": {
             "type": "string"
           }
         }
@@ -1560,7 +1619,14 @@
                 "type": "null"
               }
             ],
-            "description": "The Venice account, at most about a minute old; null until first read or without a key."
+            "description": "The Venice account, at most about a minute old; null until first read or without a key. Kept for apps before 0.14; see accounts."
+          },
+          "accounts": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/components/schemas/APIAccount"
+            },
+            "description": "Per per-token provider with a key (venice, hetzner): the balance it reported, or (hetzner) what the server counted this month against the limit set in Modlight."
           },
           "apiUsageByHour": {
             "type": "object",
@@ -1718,6 +1784,30 @@
                 }
               }
             }
+          },
+          "monthlyLimit": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "description": "Hetzner: the monthly limit set in Modlight for the token."
+          },
+          "spentThisMonth": {
+            "type": "object",
+            "properties": {
+              "currency": {
+                "type": "string"
+              },
+              "amount": {
+                "type": "number"
+              }
+            },
+            "description": "Hetzner: what the server counted this calendar month."
           },
           "checkedAt": {
             "type": "string",
@@ -2898,6 +2988,124 @@
                       "$ref": "#/components/schemas/APIAccount"
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/settings/verify/{provider}": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "device": []
+          }
+        ],
+        "summary": "Check a per-token provider's key (`{apiKey}`, or the stored one), e.g. hetzner",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "venice",
+                "hetzner"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Result",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "result": {
+                      "enum": [
+                        "valid",
+                        "invalid",
+                        "unreachable"
+                      ]
+                    },
+                    "account": {
+                      "$ref": "#/components/schemas/APIAccount"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/catalog/{provider}": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "security": [
+          {
+            "device": []
+          }
+        ],
+        "summary": "A per-token provider's models with prices, privacy and capabilities (venice, hetzner)",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "enum": [
+                "venice",
+                "hetzner"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Catalog",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }

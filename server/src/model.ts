@@ -61,13 +61,14 @@ export const schedule = z.object({
 export type Schedule = z.infer<typeof schedule>
 
 /** Where a model runs. `runpod`: a pod Modlight starts. Others: an API provider billing per token. */
-export const modelProvider = z.enum(['runpod', 'venice'])
+export const modelProvider = z.enum(['runpod', 'venice', 'hetzner'])
 export type ModelProvider = z.infer<typeof modelProvider>
 
 export const apiPrivacy = z.enum(['private', 'anonymized'])
 export type APIPrivacy = z.infer<typeof apiPrivacy>
 
-/** USD per million tokens. Without a cache rate, cached tokens cost the input price. */
+/** Per million tokens, in the pricing's currency (USD unless it says EUR). Without a cache rate,
+ * cached tokens cost the input price. */
 export const apiRates = z.object({
   input: z.number().nonnegative(),
   output: z.number().nonnegative(),
@@ -80,6 +81,8 @@ export const apiPricing = apiRates.extend({
   /** Prompts with more tokens than this are billed at `extended`. */
   extendedAboveTokens: optional(z.number().int().positive()),
   extended: optional(apiRates),
+  /** Missing before 0.14: USD. */
+  currency: optional(z.enum(['USD', 'EUR'])),
 })
 export type APIPricing = z.infer<typeof apiPricing>
 
@@ -260,8 +263,14 @@ export type PodTelemetry = z.infer<typeof podTelemetry>
 
 /** Server settings an app may read and change. Secrets are separate and write-only. */
 export const serverSettings = z.object({
+  /** The spending limits, in `currency` (their names are from before 0.14, when they were USD). */
   dailyLimitUsd: z.number().positive().nullable().default(10),
   monthlyLimitUsd: z.number().positive().nullable().default(100),
+  /** The currency the limits are set in. */
+  currency: z.enum(['USD', 'EUR']).default('USD'),
+  /** Per provider without a balance (`hetzner`): the monthly limit set there for the key, in the
+   * provider's currency, so the app can show what is left. */
+  providerMonthlyLimits: z.record(z.string(), z.number().positive()).default({}),
   /** Minutes without a heartbeat after which a pod stops itself (server down). */
   heartbeatMinutes: z.number().int().min(5).max(60).default(15),
   /** How long the gateway holds a request while a stopped pod starts. */
@@ -284,6 +293,8 @@ export const settingsPatch = serverSettings.partial().extend({
   huggingFaceToken: z.string().optional(),
   /** Venice's API key for API models; an Inference key is enough. Empty removes it. */
   veniceApiKey: z.string().optional(),
+  /** Hetzner's inference token. Empty removes it. */
+  hetznerApiKey: z.string().optional(),
 })
 export type SettingsPatch = z.infer<typeof settingsPatch>
 

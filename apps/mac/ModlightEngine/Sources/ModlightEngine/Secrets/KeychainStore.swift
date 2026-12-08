@@ -1,7 +1,7 @@
 import Foundation
 import Security
 
-/// Where Modlight keeps secrets: the RunPod and Venice keys, the Hugging Face token, the local gateway key.
+/// Where Modlight keeps secrets: the RunPod, Venice and Hetzner keys, the Hugging Face token, the local gateway key.
 ///
 /// Only the macOS Keychain, never a file or `UserDefaults`, and never logged. A value is written,
 /// read back when needed, and replaced or deleted; there is deliberately no way to list values.
@@ -14,6 +14,8 @@ public struct KeychainStore: Sendable {
         public static let huggingFaceToken = Item("huggingface-token")
         /// The key for Venice.ai's API (an Inference key is enough).
         public static let veniceAPIKey = Item("venice-api-key")
+        /// The inference token for Hetzner's Inference API.
+        public static let hetznerAPIKey = Item("hetzner-inference-token")
         /// The key local agents use for Modlight's gateway.
         public static let gatewayKey = Item("gateway-key")
         /// The key between Modlight and one model's pod (vLLM and the watchdog).

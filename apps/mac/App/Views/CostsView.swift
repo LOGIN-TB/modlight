@@ -2,7 +2,7 @@ import Charts
 import ModlightEngine
 import SwiftUI
 
-/// What the pods and Venice models of this Mac or of one server cost, against the limits that stop them.
+/// What the pods and API models of this Mac or of one server cost, against the limits that stop them.
 struct CostsView: View {
     @Environment(AppModel.self) private var model
     @State private var editingLimits = false
@@ -22,8 +22,8 @@ struct CostsView: View {
         switch source {
         case .local:
             await model.updateSettings { settings in
-                if let daily { settings.dailyLimitUsd = daily }
-                if let monthly { settings.monthlyLimitUsd = monthly }
+                if let daily { settings.dailyLimit = daily }
+                if let monthly { settings.monthlyLimit = monthly }
             }
         case .server(let id):
             var change = ServerSettingsChange()
@@ -48,23 +48,32 @@ struct CostsView: View {
     /// What API models cost per hour at the moment, from the last 15 minutes.
     private var apiPerHour: Double { apiModels.map { model.apiSummary($0.id).usdPerHour }.reduce(0, +) }
 
+    /// The per-token providers this source uses: with a key or with a model.
+    private var providers: [ModelProvider] {
+        ModelProvider.apiProviders.filter { p in model.hasKey(p, in: source) || apiModels.contains { $0.provider == p } }
+    }
+
     var body: some View {
         let split = model.spendSplitByDay(in: source)
-        let today = split[AppModel.todayKey] ?? (0, 0)
-        let month = split.filter { $0.key.hasPrefix(AppModel.monthKey) }.values
-            .reduce((pods: 0.0, api: 0.0)) { ($0.pods + $1.pods, $0.api + $1.api) }
+        let byProvider = model.apiSpendByDay(in: source)
+        let today = split[AppModel.todayKey]?.pods ?? 0
+        let todayAPI = byProvider[AppModel.todayKey] ?? [:]
+        let month = split.filter { $0.key.hasPrefix(AppModel.monthKey) }.values.map(\.pods).reduce(0, +)
+        let monthAPI = byProvider.filter { $0.key.hasPrefix(AppModel.monthKey) }.values
+            .reduce(into: [ModelProvider: Double]()) { sum, day in for (p, usd) in day { sum[p, default: 0] += usd } }
+        let limits = model.limitSettings(in: source)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 tiles
                 CardSection("Spending limits") {
                     VStack(alignment: .leading, spacing: 14) {
-                        MeterRow("Today", value: spend.todayUsd, limit: spend.dailyLimitUsd, segments: segments(today))
-                        MeterRow("This month", value: spend.monthUsd, limit: spend.monthlyLimitUsd, segments: segments(month))
+                        MeterRow("Today", value: spend.todayUsd, limit: spend.dailyLimitUsd, segments: Self.segments(pods: today, api: todayAPI))
+                        MeterRow("This month", value: spend.monthUsd, limit: spend.monthlyLimitUsd, segments: Self.segments(pods: month, api: monthAPI))
                         Button("Change Limits…") { editingLimits = true }
                             .popover(isPresented: $editingLimits, arrowEdge: .bottom) {
                                 Form {
-                                    LimitField(title: "Per day", value: spend.dailyLimitUsd) { v in await setLimits(daily: .some(v)) }
-                                    LimitField(title: "Per month", value: spend.monthlyLimitUsd) { v in await setLimits(monthly: .some(v)) }
+                                    LimitField(title: "Per day", value: limits.daily, currency: limits.currency) { v in await setLimits(daily: .some(v)) }
+                                    LimitField(title: "Per month", value: limits.monthly, currency: limits.currency) { v in await setLimits(monthly: .some(v)) }
                                     Text("Leave a field empty for no limit.").font(.caption).foregroundStyle(.secondary)
                                 }
                                 .formStyle(.grouped)
@@ -73,18 +82,18 @@ struct CostsView: View {
                     }
                 } accessory: {
                     InfoButton(source == .local
-                               ? "At a limit, Modlight stops this Mac's pods, does not start or wake them again, and refuses requests to Venice models until the next day or month."
-                               : "At a limit, the server stops its pods, does not start or wake them again, and refuses requests to Venice models until the next day or month. Days are counted in the server's time zone.")
+                               ? "At a limit, Modlight stops this Mac's pods, does not start or wake them again, and refuses requests to API models until the next day or month."
+                               : "At a limit, the server stops its pods, does not start or wake them again, and refuses requests to API models until the next day or month. Days are counted in the server's time zone.")
                 }
                 CardSection("Last 30 days") {
-                    thirtyDays(split)
+                    thirtyDays(split, byProvider)
                 } accessory: {
                     InfoButton(source == .local
-                               ? "These figures are Modlight's own count: pods as price per hour × running time, Venice models from the cost or tokens in each answer. Your RunPod and Venice accounts show the exact charges, including use outside Modlight."
-                               : "These figures are the server's own count: pods as price per hour × running time, Venice models from the cost or tokens in each answer. Your RunPod and Venice accounts show the exact charges, including use outside Modlight.")
+                               ? "These figures are Modlight's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside Modlight."
+                               : "These figures are the server's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside Modlight.")
                 }
                 if !apiModels.isEmpty {
-                    CardSection("Venice models this month") { apiRanking }
+                    CardSection("API models this month") { apiRanking }
                 }
                 if !podModels.isEmpty {
                     CardSection("Pods") {
@@ -107,7 +116,9 @@ struct CostsView: View {
                 }
                 HStack(spacing: 16) {
                     Link("Open RunPod billing", destination: Links.runpodBilling)
-                    Link("Open Venice API settings", destination: Links.veniceAPIKeys)
+                    ForEach(providers, id: \.self) { provider in
+                        Link("Open \(provider.displayName)", destination: provider.keysPage)
+                    }
                 }
                 .font(.callout)
             }
@@ -115,18 +126,19 @@ struct CostsView: View {
             .frame(maxWidth: 980, alignment: .leading)
         }
         .navigationTitle(source == .local ? String(localized: "Costs") : String(localized: "Costs · \(model.name(of: source))"))
-        .task { if source == .local { await model.refreshBalance(); await model.refreshVeniceAccount() } }
+        .task { if source == .local { await model.refreshBalance(); await model.refreshAccounts() } }
     }
 
-    private func segments(_ split: (pods: Double, api: Double)) -> [MeterRow.Segment] {
-        guard split.api > 0 else { return [] }
-        return [.init(String(localized: "Pods"), value: split.pods, color: .green),
-                .init("Venice", value: split.api, color: Color(nsColor: ModelProvider.venice.activityColor))]
+    /// A spend bar split into pods and each per-token provider; empty while only pods spent.
+    static func segments(pods: Double, api: [ModelProvider: Double]) -> [MeterRow.Segment] {
+        let used = ModelProvider.apiProviders.filter { (api[$0] ?? 0) > 0 }
+        guard !used.isEmpty else { return [] }
+        return [.init(String(localized: "Pods"), value: pods, color: .green)]
+            + used.map { .init($0.displayName, value: api[$0] ?? 0, color: Color(nsColor: $0.activityColor)) }
     }
 
     private var tiles: some View {
         let podsPerHour = model.costPerHour(in: source)
-        let venice = model.veniceAccount(in: source)
         return MetricGrid(minimumTileWidth: 150) {
             MetricTile("Today", value: Format.money(spend.todayUsd), symbol: "calendar",
                        caption: spend.dailyLimitUsd.map { String(localized: "of \(Format.money($0))") } ?? String(localized: "no limit"),
@@ -135,20 +147,17 @@ struct CostsView: View {
                        caption: spend.monthlyLimitUsd.map { String(localized: "of \(Format.money($0))") } ?? String(localized: "no limit"),
                        status: Self.limitStatus(spend.monthUsd, spend.monthlyLimitUsd))
             MetricTile("Cost per hour now", value: Format.perHour(podsPerHour + apiPerHour), symbol: "speedometer",
-                       caption: String(localized: "pods \(Format.money(podsPerHour)) · Venice \(Format.money(apiPerHour))"))
+                       caption: String(localized: "pods \(Format.money(podsPerHour)) · API \(Format.money(apiPerHour))"))
             if let balance {
                 MetricTile("RunPod credit", value: Format.money(balance.usd), symbol: "cpu",
                            caption: balance.hoursLeft.map { String(localized: "lasts about \(APIModelDetailView.runway($0))") }
                                     ?? String(localized: "nothing running"),
                            status: (balance.hoursLeft ?? .infinity) < 24 ? .warning : .normal, tint: .green)
             }
-            if let venice {
-                let usd = venice.usd ?? 0
-                MetricTile("Venice credit", value: VeniceText.balances(venice), symbol: "sparkles",
-                           caption: apiPerHour > 0 ? String(localized: "lasts about \(APIModelDetailView.runway(usd / apiPerHour))")
-                                                   : String(localized: "nothing in use"),
-                           status: apiPerHour > 0 && usd / apiPerHour < 2 ? .warning : .normal,
-                           tint: Color(nsColor: ModelProvider.venice.activityColor))
+            ForEach(providers, id: \.self) { provider in
+                if let account = model.account(provider, in: source) {
+                    ProviderBalanceTile(provider: provider, account: account, perHour: perHour(provider))
+                }
             }
         }
     }
@@ -165,25 +174,33 @@ struct CostsView: View {
         let usd: Double
     }
 
-    private func thirtyDays(_ split: [String: (pods: Double, api: Double)]) -> some View {
+    /// What one provider's models cost per hour at the moment.
+    private func perHour(_ provider: ModelProvider) -> Double {
+        apiModels.filter { $0.provider == provider }.map { model.apiSummary($0.id).usdPerHour }.reduce(0, +)
+    }
+
+    private func thirtyDays(_ split: [String: (pods: Double, api: Double)], _ byProvider: [String: [ModelProvider: Double]]) -> some View {
         let calendar = Calendar.current
         let start = calendar.startOfDay(for: .now)
+        let shown = providers
         let parts: [DayPart] = (0..<30).reversed().flatMap { offset -> [DayPart] in
             guard let date = calendar.date(byAdding: .day, value: -offset, to: start) else { return [] }
-            let day = split[ModlightState.dayKey(date)] ?? (0, 0)
-            return [DayPart(date: date, kind: String(localized: "Pods"), usd: day.pods),
-                    DayPart(date: date, kind: "Venice", usd: day.api)]
+            let key = ModlightState.dayKey(date)
+            let pods = DayPart(date: date, kind: String(localized: "Pods"), usd: split[key]?.pods ?? 0)
+            return [pods] + shown.map { DayPart(date: date, kind: $0.displayName, usd: byProvider[key]?[$0] ?? 0) }
         }
         let total = parts.map(\.usd).reduce(0, +)
+        let kinds = [String(localized: "Pods")] + shown.map(\.displayName)
+        let colors = [Color.green] + shown.map { Color(nsColor: $0.activityColor) }
         return Chart(parts) { part in
-            BarMark(x: .value("Day", part.date, unit: .day), y: .value("USD", part.usd))
+            BarMark(x: .value("Day", part.date, unit: .day), y: .value("Cost", Format.display(part.usd)))
                 .foregroundStyle(by: .value("Kind", part.kind))
         }
-        .chartForegroundStyleScale([String(localized: "Pods"): Color.green, "Venice": Color(nsColor: ModelProvider.venice.activityColor)])
+        .chartForegroundStyleScale(domain: kinds, range: colors)
         .chartLegend(position: .top, alignment: .leading)
-        .chartYAxis { AxisMarks { AxisValueLabel(format: .currency(code: "USD")); AxisGridLine() } }
+        .chartYAxis { AxisMarks { AxisValueLabel(format: .currency(code: Format.currency.code)); AxisGridLine() } }
         .frame(height: 170)
-        .accessibilityLabel(Text("Spending per day, last 30 days, pods and Venice"))
+        .accessibilityLabel(Text("Spending per day, last 30 days, by provider"))
         .accessibilityValue(Text("Total \(Format.money(total))"))
     }
 
@@ -194,7 +211,7 @@ struct CostsView: View {
             ForEach(rows, id: \.0.id) { item, totals in
                 VStack(alignment: .leading, spacing: 4) {
                     HStack {
-                        Image(systemName: "sparkles").foregroundStyle(Color(nsColor: item.provider.activityColor)).accessibilityHidden(true)
+                        Image(systemName: item.provider.symbol).foregroundStyle(Color(nsColor: item.provider.activityColor)).accessibilityHidden(true)
                         Text(item.name)
                         Spacer()
                         Text(Format.smallMoney(totals.usd)).monospacedDigit()
@@ -257,6 +274,51 @@ private struct ModelCostRow: View {
         return item.keepDisk
             ? String(localized: "Stopped · nothing on disk right now")
             : String(localized: "Stopped · disk not kept")
+    }
+}
+
+/// What is left at a per-token provider: its balance, or for one counted against an entered monthly
+/// limit (Hetzner), that limit less this month's use; with how long it lasts at the current rate.
+struct ProviderBalanceTile: View {
+    @Environment(AppModel.self) private var model
+    let provider: ModelProvider
+    let account: APIAccount
+    /// What the provider's models cost per hour now, in US dollars.
+    let perHour: Double
+
+    var body: some View {
+        let left = account.spendableUsd(model.state.rates)
+        let hours = left.flatMap { perHour > 0 ? $0 / perHour : nil }
+        MetricTile(APIText.balanceTitle(provider), value: value, symbol: provider.symbol,
+                   caption: caption(hours),
+                   status: status(hours),
+                   tint: Color(nsColor: provider.activityColor))
+    }
+
+    private var value: String {
+        guard provider.usesEnteredMonthlyLimit, let spent = account.spentThisMonth else { return APIText.balances(account) }
+        let currency = Currency(rawValue: spent.currency) ?? .usd
+        return Format.money(spent.amount, in: currency)
+    }
+
+    private func caption(_ hours: Double?) -> String {
+        if provider.usesEnteredMonthlyLimit {
+            guard let limit = account.monthlyLimit else { return String(localized: "no limit entered") }
+            let currency = Currency(rawValue: limit.currency) ?? .usd
+            let left = Format.money(account.amount(limit.currency) ?? 0, in: currency)
+            if let hours { return String(localized: "\(left) left · about \(APIModelDetailView.runway(hours))") }
+            return String(localized: "\(left) of \(Format.money(limit.amount, in: currency)) left")
+        }
+        if let hours { return String(localized: "lasts about \(APIModelDetailView.runway(hours))") }
+        return String(localized: "nothing in use")
+    }
+
+    private func status(_ hours: Double?) -> MetricStatus {
+        if provider.usesEnteredMonthlyLimit, let limit = account.monthlyLimit, let spent = account.spentThisMonth, limit.amount > 0 {
+            if spent.amount >= limit.amount { return .critical }
+            if spent.amount >= limit.amount * 0.8 { return .warning }
+        }
+        return (hours ?? .infinity) < 2 ? .warning : .normal
     }
 }
 

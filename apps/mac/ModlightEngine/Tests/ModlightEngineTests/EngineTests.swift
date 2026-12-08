@@ -320,10 +320,10 @@ struct ContextAndCardsTests {
     @Test func settingsFromVersion01KeepTheirValues() throws {
         let old = #"{"dailyLimitUsd":null,"monthlyLimitUsd":50,"heartbeatMinutes":15,"wakeWaitSeconds":600,"gatewayPort":7635,"deleteStoppedAfterDays":3,"wakeOnRequest":true}"#
         let settings = try JSONDecoder().decode(ModlightSettings.self, from: Data(old.utf8))
-        #expect(settings.dailyLimitUsd == nil && settings.monthlyLimitUsd == 50)
+        #expect(settings.dailyLimit == nil && settings.monthlyLimit == 50)
         #expect(settings.hostingRegion == .anywhere && !settings.allowLAN)
         // "No limit" survives a round trip.
         let again = try JSONDecoder().decode(ModlightSettings.self, from: JSONEncoder().encode(settings))
-        #expect(again.dailyLimitUsd == nil)
+        #expect(again.dailyLimit == nil)
     }
 }

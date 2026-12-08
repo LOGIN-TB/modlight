@@ -26,7 +26,7 @@ Das Tempo ist eine Schätzung aus der Speicherbandbreite der Karte. Sie liegt me
 
 Freie Karten sind bei RunPod knapp und wechseln innerhalb von Sekunden. Ist deine Karte beim Start vergeben, probiert Modlight die nächsten aus der Vorschlagsliste, sofern sie den eingestellten Kontext fassen. Danach steht im Modell, welche Karte es geworden ist, in Orange, wenn sie mehr kostet als deine.
 
-Ein Ersatz darf höchstens 50 % mehr kosten als deine Karte; einstellbar unter Einstellungen → „Andere Karte darf mehr kosten“ (für einen Server in seinen Server-Einstellungen). Darüber bucht Modlight nichts:
+Ein Ersatz darf höchstens 50 % mehr kosten als deine Karte; einstellbar unter Einstellungen → Anbieter → RunPod → „Andere Karte darf mehr kosten“ (für einen Server in seinen Server-Einstellungen). Darüber bucht Modlight nichts:
 
 - **Von Hand gestartet:** Das Start-Fenster sagt, dass deine Karte belegt ist, und listet die freien, teureren Karten mit Preis und Aufschlag. Starte auf einer davon oder lass Modlight warten.
 - **Warten:** Modlight versucht es bis zum Ende des Laufs alle 30 Sekunden mit Karten im Preisrahmen und startet dann von selbst. Die Seite des Modells zeigt „Wartet auf eine Karte“ und die günstigste freie Karte, die du weiterhin wählen kannst. „Warten beenden“ bricht ab.

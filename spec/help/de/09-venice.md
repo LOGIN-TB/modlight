@@ -34,13 +34,13 @@ Venice zieht in dieser Reihenfolge ab: zuerst DIEM, dann verdientes Guthaben, da
 
 ## Den Key in Modlight eintragen
 
-Füge den Key unter Einstellungen → Anbieter und Zugänge ein, oder gleich bei der Einrichtung, wenn Modlight dort nach Venice fragt. Modlight prüft ihn sofort und zeigt dein Guthaben und deinen Tarif bei Venice. Der Key liegt im Schlüsselbund dieses Macs und geht nur an Venice.
+Füge den Key unter Einstellungen → Anbieter → Venice ein, oder gleich bei der Einrichtung, wenn Modlight dort nach Venice fragt. Modlight prüft ihn sofort und zeigt dein Guthaben und deinen Tarif bei Venice. Der Key liegt im Schlüsselbund dieses Macs und geht nur an Venice.
 
 ![Der Schritt zum Venice-Key](screenshots/de/setup-venice.png)
 
 ## Ein Venice-Modell hinzufügen
 
-- Klicke auf „Modell hinzufügen …“ und wähle oben im Fenster „Fertiges Modell bei Venice · pro Token“.
+- Klicke auf „Modell hinzufügen …“ und wähle oben im Fenster „Venice · pro Token“.
 - Suche im Katalog nach einem Namen. Filter grenzen die Liste ein: nach Datenschutz (siehe unten) und nach Fähigkeiten wie Werkzeugaufrufen, Bildern, Reasoning und Code. Für Coding-Agenten brauchst du Werkzeugaufrufe.
 - Zu jedem Modell stehen der Preis pro 1 Million Token für Eingabe und Ausgabe und die Länge des Kontexts.
 - Vergib einen Namen. Unter diesem Namen fragt dein Agent das Modell an.
@@ -83,10 +83,10 @@ Venice verteilt Anfragen aber auf mehrere Rechner, und ohne Hinweis landet die n
 
 Das Guthaben bei Venice fragt Modlight regelmäßig ab. Der Knopf zum Aktualisieren in der Symbolleiste (⌘R) fragt sofort.
 
-Die Ausgabenlimits unter Einstellungen → Kosten und Sicherheit (oder unter „Kosten“) gelten für Pods und Venice zusammen. Ist ein Limit erreicht, schickt Modlight bis zum nächsten Tag oder Monat keine Anfragen mehr an Venice. Das Tageslimit am Key selbst (siehe oben) wirkt zusätzlich, direkt bei Venice.
+Die Ausgabenlimits unter Einstellungen → Kosten & Limits (oder unter „Kosten“) gelten für Pods und alle API-Modelle zusammen. Ist ein Limit erreicht, schickt Modlight bis zum nächsten Tag oder Monat keine Anfragen mehr an Venice. Das Tageslimit am Key selbst (siehe oben) wirkt zusätzlich, direkt bei Venice.
 
 ### Wenn Venice ablehnt
 
 - **Kein Guthaben (Fehler 402):** Lade bei Venice auf. Nutzt du nur DIEM, kommt das Guthaben am nächsten Tag zurück.
 - **Limit des Keys erreicht:** Das Tageslimit in USD oder DIEM, das du beim Key eingestellt hast, ist ausgeschöpft. Hebe es auf https://venice.ai/settings/api an oder warte bis zum nächsten Tag.
-- **Key abgelaufen oder ungültig:** Lege bei Venice einen neuen Key an und trage ihn unter Einstellungen → Anbieter und Zugänge ein.
+- **Key abgelaufen oder ungültig:** Lege bei Venice einen neuen Key an und trage ihn unter Einstellungen → Anbieter → Venice ein.

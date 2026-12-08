@@ -78,25 +78,27 @@ struct OverviewView: View {
         }
     }
 
-    /// The few numbers that matter at a glance: what runs, what it costs now, today, and Venice.
+    /// The few numbers that matter at a glance: what runs, what it costs now, today, and what is
+    /// left at each per-token provider.
     private var nowTiles: some View {
-        let apiPerHour = model.state.models.filter { !$0.isPod }.map { model.apiSummary($0.id).usdPerHour }.reduce(0, +)
+        let apiModels = model.state.models.filter { !$0.isPod }
+        let apiPerHour = apiModels.map { model.apiSummary($0.id).usdPerHour }.reduce(0, +)
         let pods = model.allActiveRuns.count
-        let venice = model.veniceAccount
+        let providers = ModelProvider.apiProviders.filter { model.hasKey($0) }
         return MetricGrid(minimumTileWidth: 140) {
             MetricTile("Running pods", value: "\(pods)", symbol: "cpu",
                        caption: pods == 0 ? String(localized: "nothing billed for GPUs") : String(localized: "\(Format.perHour(model.totalCostPerHour))"),
                        tint: .green)
             MetricTile("Cost per hour now", value: Format.perHour(model.totalCostPerHour + apiPerHour), symbol: "speedometer",
-                       caption: String(localized: "pods and Venice"))
+                       caption: String(localized: "pods and API models"))
             MetricTile("Today", value: Format.money(spend.todayUsd), symbol: "calendar",
                        caption: spend.dailyLimitUsd.map { String(localized: "of \(Format.money($0))") } ?? String(localized: "no limit"),
                        status: CostsView.limitStatus(spend.todayUsd, spend.dailyLimitUsd))
-            if let venice {
-                MetricTile("Venice credit", value: venice.usd.map(Format.money) ?? VeniceText.balances(venice), symbol: "sparkles",
-                           caption: apiPerHour > 0 ? String(localized: "lasts about \(APIModelDetailView.runway((venice.usd ?? 0) / apiPerHour))")
-                                                   : String(localized: "nothing in use"),
-                           tint: Color(nsColor: ModelProvider.venice.activityColor))
+            ForEach(providers, id: \.self) { provider in
+                if let account = model.account(provider) {
+                    ProviderBalanceTile(provider: provider, account: account,
+                                        perHour: apiModels.filter { $0.provider == provider }.map { model.apiSummary($0.id).usdPerHour }.reduce(0, +))
+                }
             }
         }
         .padding(.vertical, 4)
@@ -124,15 +126,15 @@ struct OverviewView: View {
         let apiModelAdded = model.state.models.contains { !$0.isPod } || snapshots.contains { $0.models.contains { !$0.isPod } }
         let agentSeen = model.state.lastClientRequestAt != nil || snapshots.contains { $0.lastClientRequestAt != nil }
         return [
-            Step(id: "runpod", title: "Connect RunPod or Venice", detail: "RunPod for your own pods, Venice for ready models billed per token.",
-                 done: model.hasAnyProvider || snapshots.contains { $0.settings.hasRunpodKey || $0.settings.hasVeniceKey == true }, optional: false,
+            Step(id: "runpod", title: "Connect a provider", detail: "RunPod for your own pods, Venice or Hetzner for ready models billed per token.",
+                 done: model.hasAnyProvider || snapshots.contains { s in s.settings.hasRunpodKey || ModelProvider.apiProviders.contains { s.settings.hasKey($0) } }, optional: false,
                  action: "Set Up…") { model.showingSetup = true },
             Step(id: "hf", title: "Add a Hugging Face token", detail: "Recommended for pods: downloads are limited more strictly without one, and gated models need it.",
                  done: model.hasHuggingFaceToken || !model.hasRunpodKey || snapshots.contains { $0.settings.hasHuggingFaceToken }, optional: true,
                  action: "Open Settings") { model.selection = .settings },
-            Step(id: "model", title: "Add a model", detail: "From Hugging Face for a pod, or a ready one from Venice; Modlight shows the price.",
+            Step(id: "model", title: "Add a model", detail: "From Hugging Face for a pod, or a ready one from Venice or Hetzner; Modlight shows the price.",
                  done: firstModel != nil, optional: false, action: "Add Model…") { model.addModel(to: .local) },
-            Step(id: "start", title: "Start it once in Modlight", detail: "The first start takes 10–25 minutes, longer than an agent waits. Venice models need no start.",
+            Step(id: "start", title: "Start it once in Modlight", detail: "The first start takes 10–25 minutes, longer than an agent waits. Ready models at Venice or Hetzner need no start.",
                  done: localStarted || serverStarted || apiModelAdded, optional: false, action: "Show Model") {
                      if let firstModel { model.selection = .model(firstModel) }
                  },
@@ -185,16 +187,14 @@ struct OverviewView: View {
 
     private var spendingSection: some View {
         let split = model.spendSplitByDay(in: .local)
-        let today = split[AppModel.todayKey] ?? (0, 0)
-        let month = split.filter { $0.key.hasPrefix(AppModel.monthKey) }.values
-            .reduce((pods: 0.0, api: 0.0)) { ($0.pods + $1.pods, $0.api + $1.api) }
-        func segments(_ s: (pods: Double, api: Double)) -> [MeterRow.Segment] {
-            s.api > 0 ? [.init(String(localized: "Pods"), value: s.pods, color: .green),
-                         .init("Venice", value: s.api, color: Color(nsColor: ModelProvider.venice.activityColor))] : []
-        }
+        let byProvider = model.apiSpendByDay(in: .local)
+        let today = CostsView.segments(pods: split[AppModel.todayKey]?.pods ?? 0, api: byProvider[AppModel.todayKey] ?? [:])
+        let monthAPI = byProvider.filter { $0.key.hasPrefix(AppModel.monthKey) }.values
+            .reduce(into: [ModelProvider: Double]()) { sum, day in for (p, usd) in day { sum[p, default: 0] += usd } }
+        let month = CostsView.segments(pods: split.filter { $0.key.hasPrefix(AppModel.monthKey) }.values.map(\.pods).reduce(0, +), api: monthAPI)
         return Section {
-            MeterRow("Today", value: spend.todayUsd, limit: spend.dailyLimitUsd, segments: segments(today))
-            MeterRow("This month", value: spend.monthUsd, limit: spend.monthlyLimitUsd, segments: segments(month))
+            MeterRow("Today", value: spend.todayUsd, limit: spend.dailyLimitUsd, segments: today)
+            MeterRow("This month", value: spend.monthUsd, limit: spend.monthlyLimitUsd, segments: month)
         } header: {
             HStack {
                 Text(model.servers.isEmpty ? "Spending" : "Spending on this Mac")
@@ -289,7 +289,7 @@ private struct ServerOverviewSection: View {
                 }
             }
             if server.models.isEmpty && server.status == .online {
-                if server.snapshot?.settings.hasRunpodKey == false && server.snapshot?.settings.hasVeniceKey != true {
+                if server.snapshot?.settings.hasRunpodKey == false && server.acceptsAnyAPI != true {
                     Button("Add the Server's RunPod Key…") { model.selection = .serverSettings(server.id) }
                 } else {
                     Button { model.addModel(to: .server(server.id)) } label: { Label("Add Model…", systemImage: "plus") }

@@ -2,7 +2,7 @@
 
 ## Where your pods run
 
-Under Settings → Hosting you choose where Modlight may create pods:
+Under Settings → Providers → RunPod you choose where Modlight may create pods:
 
 - **Anywhere:** any RunPod data center. The widest choice of cards.
 - **EU only:** data centers in the EU, currently in Romania, Sweden, the Netherlands, Czechia and France.
@@ -17,7 +17,7 @@ For the GDPR, RunPod offers a data processing agreement with standard contractua
 
 ## Access from the local network
 
-Under Settings → Network you choose who may connect:
+Under Settings → Network & Access you choose who may connect:
 
 - **Only this Mac:** the default. Only programs on this Mac reach Modlight.
 - **This Mac and the local network:** other computers on the same network can use your models too. "Connection" then shows the address with your Mac's name (`<name>.local`) and its IP.
