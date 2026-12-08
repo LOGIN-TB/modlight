@@ -1,6 +1,6 @@
 # Hetzner
 
-Hetzner offers ready language models through its Inference API, much like Venice. The models run in Hetzner's data centres in the EU, and prompts and answers are not stored. You pay per token, in euros. For the agent nothing changes: same address, same key, and the model is called what you name it in Modlight.
+Hetzner offers ready language models through its Inference API, much like Venice. The models run in Hetzner's data centres in the EU, and prompts and answers are not stored. You pay per token, in euros. For the agent nothing changes: same address, same key, and the model is called what you name it in ModLight.
 
 ## The models
 
@@ -11,26 +11,26 @@ Hetzner currently offers four models:
 - **Kolibri 1** by Aleph Alpha: a small model with tool calls.
 - **BGE M3:** an embedding model, for example to search your own documents.
 
-When you add a model, its prices are shown beside it, per 1 million tokens in and out, as Hetzner sets them. Input Hetzner reads from its cache costs about a quarter. Hetzner caches every request by itself; unlike with Venice, Modlight has nothing to send for it.
+When you add a model, its prices are shown beside it, per 1 million tokens in and out, as Hetzner sets them. Input Hetzner reads from its cache costs about a quarter. Hetzner caches every request by itself; unlike with Venice, ModLight has nothing to send for it.
 
 ## Creating a token
 
 - Sign in to the Hetzner Console, or create an account there, and choose a project.
 - Open Inference in the project and create an inference token.
-- You can set a monthly limit in euros for the token. Hetzner then refuses anything beyond it, whatever Modlight does.
+- You can set a monthly limit in euros for the token. Hetzner then refuses anything beyond it, whatever ModLight does.
 - Copy the token. Hetzner shows it only this once.
 
-## Entering the token in Modlight
+## Entering the token in ModLight
 
-Enter the token under Settings → Providers → Hetzner, or during setup with "Set Up Hetzner". Modlight checks it right away by asking Hetzner for its models. The token is kept in this Mac's keychain and only ever sent to Hetzner.
+Enter the token under Settings → Providers → Hetzner, or during setup with "Set Up Hetzner". ModLight checks it right away by asking Hetzner for its models. The token is kept in this Mac's keychain and only ever sent to Hetzner.
 
 ![The Hetzner token step](screenshots/en/setup-hetzner.png)
 
 ## Monthly limit and use
 
-Hetzner reports no balance. So that Modlight can still show what is left, enter the same monthly limit under Settings → Providers → Hetzner that you set for the token in the Hetzner Console. Modlight counts each request at Hetzner's prices and shows what was used this month and what is left, there, under Costs and in the overview. From 80 % it turns orange, at the limit red.
+Hetzner reports no balance. So that ModLight can still show what is left, enter the same monthly limit under Settings → Providers → Hetzner that you set for the token in the Hetzner Console. ModLight counts each request at Hetzner's prices and shows what was used this month and what is left, there, under Costs and in the overview. From 80 % it turns orange, at the limit red.
 
-If you also use the same token outside Modlight, that use is missing from Modlight's count. The Hetzner Console is authoritative.
+If you also use the same token outside ModLight, that use is missing from ModLight's count. The Hetzner Console is authoritative.
 
 ![Hetzner in Settings](screenshots/en/settings-hetzner.png)
 
@@ -46,10 +46,10 @@ The model needs no start. It costs nothing until an agent uses it.
 
 ## Costs in euros
 
-Hetzner bills in euros, RunPod and Venice in US dollars. Modlight books each request into the shared spending limits at the European Central Bank's daily rate and keeps the exact sum in euros beside it for the token's monthly limit. Choose the currency Modlight shows amounts in under Settings → General.
+Hetzner bills in euros, RunPod and Venice in US dollars. ModLight books each request into the shared spending limits at the European Central Bank's daily rate and keeps the exact sum in euros beside it for the token's monthly limit. Choose the currency ModLight shows amounts in under Settings → General.
 
 ## When Hetzner refuses
 
 - **Invalid token or unknown model (error 401):** Hetzner also answers 401 when the model name is wrong. Model names are case-sensitive. Check the token under Settings → Providers → Hetzner, or create a new one in the Console.
 - **Monthly limit reached:** the token's limit in the Hetzner Console is used up. Raise it there, or wait for the next month.
-- **Too many requests:** Hetzner allows 100 requests a minute per model. Modlight passes the refusal on to the agent as error 429; most agents then wait a moment and try again.
+- **Too many requests:** Hetzner allows 100 requests a minute per model. ModLight passes the refusal on to the agent as error 429; most agents then wait a moment and try again.

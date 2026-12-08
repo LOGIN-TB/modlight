@@ -1,17 +1,17 @@
 # ModLight Cloud
 
-Mit ModLight Cloud ist ein Modlight-Server von überall unter einer eigenen Adresse erreichbar, etwa `https://blue-falcon.modlight.cloud`. Der Server braucht dafür keine öffentliche IP-Adresse, keinen offenen Port, keine Domain und keinen Reverse Proxy. Er baut die Verbindung zu modlight.cloud selbst auf. Das funktioniert auf einem NAS zu Hause, im Homelab oder auf einem VPS. ModLight Cloud ist ein optionales Jahresabo; Modlight selbst bleibt kostenlos und Open Source.
+Mit ModLight Cloud ist ein ModLight-Server von überall unter einer eigenen Adresse erreichbar, etwa `https://blue-falcon.modlight.cloud`. Der Server braucht dafür keine öffentliche IP-Adresse, keinen offenen Port, keine Domain und keinen Reverse Proxy. Er baut die Verbindung zu modlight.cloud selbst auf. Das funktioniert auf einem NAS zu Hause, im Homelab oder auf einem VPS. ModLight Cloud ist ein optionales Jahresabo; ModLight selbst bleibt kostenlos und Open Source.
 
 ## So funktioniert es
 
 Der Server baut einen WireGuard-Tunnel zu modlight.cloud auf. Anfragen an seine Adresse kommen dort per https an und gehen durch den Tunnel zum Server. Der Tunnel nimmt nur Verbindungen zum Server selbst an. Andere Geräte in deinem Netz erreicht er nicht, und der Server braucht dafür keine zusätzlichen Rechte in Docker.
 
-Agenten nutzen weiter die Zugangsschlüssel, die du in Modlight anlegst. Geprüft wird der Schlüssel auf deinem Server, nicht bei modlight.cloud.
+Agenten nutzen weiter die Zugangsschlüssel, die du in ModLight anlegst. Geprüft wird der Schlüssel auf deinem Server, nicht bei modlight.cloud.
 
 ## Aktivieren
 
 1. Buche ModLight Cloud auf [modlight.ai](https://modlight.ai) und kopiere den Aktivierungscode aus deinem Konto bei modlight.cloud. Er sieht so aus: `MLC-XXXXX-XXXXX-XXXXX-X`.
-2. Öffne in Modlight die Einstellungen des Servers, trag den Code unter „ModLight Cloud“ ein und klick auf „Aktivieren“.
+2. Öffne in ModLight die Einstellungen des Servers, trag den Code unter „ModLight Cloud“ ein und klick auf „Aktivieren“.
 3. Nach etwa einer halben Minute steht dort die Adresse, und bei „Tunnel“ steht „Verbunden“.
 
 Ohne App geht es mit einem Befehl im Container des Servers:
