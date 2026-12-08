@@ -27,7 +27,7 @@ struct ServerAddressTests {
         d.dateDecodingStrategy = .iso8601
         let state = try d.decode(ModlightState.self, from: Data(old.utf8))
         #expect(state.servers.isEmpty)
-        #expect(state.settings.dailyLimitUsd == nil)
+        #expect(state.settings.dailyLimit == nil)
         #expect(state.spendByDay["2026-11-20"] == 1.5)
     }
 }

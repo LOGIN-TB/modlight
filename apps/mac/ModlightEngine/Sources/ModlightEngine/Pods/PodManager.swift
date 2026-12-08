@@ -793,11 +793,7 @@ public actor PodManager {
 
     /// The key for an API provider, from the keychain.
     public func providerKey(_ provider: ModelProvider) -> String? {
-        let item: KeychainStore.Item? = switch provider {
-        case .venice: .veniceAPIKey
-        case .runpod: nil
-        }
-        guard let item, let key = try? keychain.read(item), !key.isEmpty else { return nil }
+        guard provider.isAPI, let key = try? keychain.read(provider.keychainItem), !key.isEmpty else { return nil }
         return key
     }
 
@@ -806,9 +802,10 @@ public actor PodManager {
     @discardableResult
     public func recordAPIUsage(_ id: UUID, usage: APIUsage) async -> APICost? {
         let t = now()
-        guard let pricing = await store.current().models.first(where: { $0.id == id })?.api?.pricing else { return nil }
-        let cost = APICost.of(usage, pricing: pricing)
-        _ = try? await store.update { $0.recordAPIUsage(usage, cost: cost, model: id, at: t) }
+        let state = await store.current()
+        guard let model = state.models.first(where: { $0.id == id }), let pricing = model.api?.pricing else { return nil }
+        let cost = APICost.of(usage, pricing: pricing, rates: state.rates)
+        _ = try? await store.update { $0.recordAPIUsage(usage, cost: cost, model: id, provider: model.provider, at: t) }
         return cost
     }
 

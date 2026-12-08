@@ -2,6 +2,7 @@
 // Providers/APIProvider.swift; held to spec/cases/api-provider.json.
 
 import type { APIPricing, APIRates, ModelProvider } from '../model.ts'
+import { type Currency, type ExchangeRates, FALLBACK_RATES, toUsd } from './currency.ts'
 import { cacheKey } from './telemetry.ts'
 
 type Json = Record<string, unknown>
@@ -9,11 +10,39 @@ const isObject = (value: unknown): value is Json => typeof value === 'object' &&
 const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 
 export const VENICE_BASE_URL = 'https://api.venice.ai/api/v1'
+export const HETZNER_BASE_URL = 'https://inference.hetzner.com/v1'
 
-export const providerName = (provider: ModelProvider): string => (provider === 'venice' ? 'Venice' : 'RunPod')
+const API_PATHS = ['/v1/chat/completions', '/v1/responses', '/v1/embeddings', '/v1/messages', '/v1/messages/count_tokens']
+
+/** What the server needs to know about each provider; ModelProvider's properties in Swift. */
+export const PROVIDERS: Record<ModelProvider, {
+  name: string
+  baseURL: string | null
+  currency: Currency
+  website: string
+  /** The server's secret holding its key. */
+  secret: 'runpodApiKey' | 'veniceApiKey' | 'hetznerApiKey'
+  /** API paths it serves; null: a pod's engine serves everything the gateway forwards. */
+  paths: Set<string> | null
+  addsVeniceParameters: boolean
+  wantsPromptCacheKey: boolean
+  /** It reports a balance; without one the server counts against the limit set in Modlight. */
+  reportsBalance: boolean
+}> = {
+  runpod: { name: 'RunPod', baseURL: null, currency: 'USD', website: 'runpod.io', secret: 'runpodApiKey', paths: null,
+    addsVeniceParameters: false, wantsPromptCacheKey: false, reportsBalance: true },
+  venice: { name: 'Venice', baseURL: VENICE_BASE_URL, currency: 'USD', website: 'venice.ai', secret: 'veniceApiKey', paths: new Set(API_PATHS),
+    addsVeniceParameters: true, wantsPromptCacheKey: true, reportsBalance: true },
+  hetzner: { name: 'Hetzner', baseURL: HETZNER_BASE_URL, currency: 'EUR', website: 'console.hetzner.com', secret: 'hetznerApiKey', paths: new Set(API_PATHS),
+    addsVeniceParameters: false, wantsPromptCacheKey: false, reportsBalance: false },
+}
+
+export const API_PROVIDERS = (Object.keys(PROVIDERS) as ModelProvider[]).filter((p) => PROVIDERS[p].baseURL !== null)
+
+export const providerName = (provider: ModelProvider): string => PROVIDERS[provider]?.name ?? provider
 
 export function providerBaseURL(provider: ModelProvider): string | null {
-  return provider === 'venice' ? VENICE_BASE_URL : null
+  return PROVIDERS[provider]?.baseURL ?? null
 }
 
 /** Tokens one request used. `promptTokens` includes cached ones (OpenAI's `prompt_tokens`). */
@@ -51,15 +80,21 @@ export function ratesFor(pricing: APIPricing, promptTokens: number): APIRates {
   return pricing
 }
 
+export interface APICost { usd: number; source: 'provider' | 'computed'; amount: number; currency: Currency }
+
 /** The provider's own figure wins; otherwise tokens × prices, with cached and cache-written
- * prompt tokens taken out of the plain input and billed at their own rates. */
-export function costOf(usage: APIUsage, pricing: APIPricing): { usd: number; source: 'provider' | 'computed' } {
-  if (usage.providerCostUsd != null && usage.providerCostUsd >= 0) return { usd: usage.providerCostUsd, source: 'provider' }
+ * prompt tokens taken out of the plain input and billed at their own rates. Euro prices are
+ * converted to dollars at `rates`; `amount` stays in the price's currency. */
+export function costOf(usage: APIUsage, pricing: APIPricing, rates: ExchangeRates = FALLBACK_RATES): APICost {
+  if (usage.providerCostUsd != null && usage.providerCostUsd >= 0) {
+    return { usd: usage.providerCostUsd, source: 'provider', amount: usage.providerCostUsd, currency: 'USD' }
+  }
   const r = ratesFor(pricing, usage.promptTokens)
   const plain = Math.max(0, usage.promptTokens - usage.cachedTokens - usage.cacheWriteTokens)
-  const usd = (plain * r.input + usage.cachedTokens * (r.cacheRead ?? r.input)
+  const amount = (plain * r.input + usage.cachedTokens * (r.cacheRead ?? r.input)
     + usage.cacheWriteTokens * (r.cacheWrite ?? r.input) + usage.completionTokens * r.output) / 1_000_000
-  return { usd, source: 'computed' }
+  const currency: Currency = pricing.currency ?? 'USD'
+  return { usd: toUsd(amount, currency, rates), source: 'computed', amount, currency }
 }
 
 /** `model` becomes the provider's id; a streamed chat completion always asks for usage; Venice's
@@ -74,20 +109,18 @@ export function rewriteForProvider(body: Json, path: string, provider: ModelProv
       options.include_usage = true
       out.stream_options = options
     }
-    if (provider === 'venice' && out.venice_parameters === undefined) out.venice_parameters = { include_venice_system_prompt: false }
+    if (PROVIDERS[provider]?.addsVeniceParameters && out.venice_parameters === undefined) out.venice_parameters = { include_venice_system_prompt: false }
   }
   // Without a routing hint Venice spreads requests over backends and its cache rarely hits.
-  if (provider === 'venice' && (path === '/v1/chat/completions' || path === '/v1/responses') && out.prompt_cache_key === undefined) {
+  if (PROVIDERS[provider]?.wantsPromptCacheKey && (path === '/v1/chat/completions' || path === '/v1/responses') && out.prompt_cache_key === undefined) {
     const key = cacheKey(out, providerModelId)
     if (key) out.prompt_cache_key = key
   }
   return { body: out, clientWantsUsage: wantsUsage }
 }
 
-const VENICE_PATHS = new Set(['/v1/chat/completions', '/v1/responses', '/v1/embeddings', '/v1/messages', '/v1/messages/count_tokens'])
-
 export function supportsPath(path: string, provider: ModelProvider): boolean {
-  return provider === 'runpod' || VENICE_PATHS.has(path)
+  return PROVIDERS[provider]?.paths?.has(path) ?? true
 }
 
 export interface ProviderFailure { status: number; code: string; message: string }
@@ -107,8 +140,17 @@ export function providerFailure(provider: ModelProvider, status: number, text: s
   if (haystack.includes('API_KEY_USD_SPEND_LIMIT_EXCEEDED') || haystack.includes('API_KEY_DIEM_SPEND_LIMIT_EXCEEDED')) {
     return { status: 402, code: 'provider_key_limit', message: `The ${name} API key reached its own spending limit for today. Raise it at venice.ai → Settings → API, or wait for the next day.` }
   }
+  const website = PROVIDERS[provider]?.website ?? provider
+  // Hetzner: each inference token has a monthly limit; past it, 429 "token limit exceeded". Retrying does not help.
+  if (status === 429 && haystack.includes('TOKEN LIMIT EXCEEDED')) {
+    return { status: 402, code: 'provider_key_limit', message: `The ${name} token reached its monthly limit. Raise it at ${website} → Inference, or wait for the next month.` }
+  }
   if (status === 402 || haystack.includes('INSUFFICIENT_BALANCE')) {
-    return { status: 402, code: 'provider_balance', message: `Your ${name} balance is used up. Top it up at venice.ai, then try again.` }
+    return { status: 402, code: 'provider_balance', message: `Your ${name} balance is used up. Top it up at ${website}, then try again.` }
+  }
+  // Hetzner answers 401 for an unknown model name too, by design.
+  if ((status === 401 || status === 403) && provider === 'hetzner') {
+    return { status: 502, code: 'provider_auth', message: `${name} refused the request (${status}): the server's token is not valid, or the model name is unknown (names are case-sensitive). Check the token in the Modlight app under this server.` }
   }
   if (status === 401 || status === 403) {
     return { status: 502, code: 'provider_auth', message: `${name} refused the server's API key (${status}). Check it in the Modlight app under this server.` }

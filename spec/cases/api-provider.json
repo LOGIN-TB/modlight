@@ -521,7 +521,7 @@
     {
       "expected": {
         "source": "computed",
-        "usd": 0.0
+        "usd": 0
       },
       "function": "apiCost",
       "id": "cost-zero",
@@ -1218,6 +1218,394 @@
         "providerModelId": "zai-org-glm-5-3"
       },
       "title": "Responses API: keyed on the instructions."
+    },
+    {
+      "expected": true,
+      "function": "apiPathSupported",
+      "id": "hetzner-path-v1-chat-completions",
+      "input": {
+        "path": "/v1/chat/completions",
+        "provider": "hetzner"
+      },
+      "title": "Hetzner serves chat completions, responses, embeddings and Messages (bridged like Venice's); no legacy completions."
+    },
+    {
+      "expected": true,
+      "function": "apiPathSupported",
+      "id": "hetzner-path-v1-embeddings",
+      "input": {
+        "path": "/v1/embeddings",
+        "provider": "hetzner"
+      },
+      "title": "Hetzner serves chat completions, responses, embeddings and Messages (bridged like Venice's); no legacy completions."
+    },
+    {
+      "expected": true,
+      "function": "apiPathSupported",
+      "id": "hetzner-path-v1-messages",
+      "input": {
+        "path": "/v1/messages",
+        "provider": "hetzner"
+      },
+      "title": "Hetzner serves chat completions, responses, embeddings and Messages (bridged like Venice's); no legacy completions."
+    },
+    {
+      "expected": false,
+      "function": "apiPathSupported",
+      "id": "hetzner-path-v1-completions",
+      "input": {
+        "path": "/v1/completions",
+        "provider": "hetzner"
+      },
+      "title": "Hetzner serves chat completions, responses, embeddings and Messages (bridged like Venice's); no legacy completions."
+    },
+    {
+      "expected": {
+        "body": {
+          "messages": [
+            {
+              "content": "You are an agent.",
+              "role": "system"
+            },
+            {
+              "content": "hi",
+              "role": "user"
+            }
+          ],
+          "model": "zai-org/GLM-5.3",
+          "stream": true,
+          "stream_options": {
+            "include_usage": true
+          }
+        },
+        "clientWantsUsage": false
+      },
+      "function": "apiForward",
+      "id": "hetzner-forward-stream",
+      "input": {
+        "body": {
+          "messages": [
+            {
+              "content": "You are an agent.",
+              "role": "system"
+            },
+            {
+              "content": "hi",
+              "role": "user"
+            }
+          ],
+          "model": "glm",
+          "stream": true
+        },
+        "path": "/v1/chat/completions",
+        "provider": "hetzner",
+        "providerModelId": "zai-org/GLM-5.3"
+      },
+      "title": "Hetzner gets its own model id and the usage request, but no venice_parameters and no prompt_cache_key: it caches every prompt itself."
+    },
+    {
+      "expected": {
+        "code": "provider_key_limit",
+        "status": 402
+      },
+      "function": "providerFailure",
+      "id": "hetzner-failure-token-limit",
+      "input": {
+        "anthropic": false,
+        "body": "ResourceExhausted - token limit exceeded",
+        "provider": "hetzner",
+        "status": 429
+      },
+      "title": "Hetzner answers 429 \"token limit exceeded\" when the token's monthly limit is used up: a spending limit, not a rate limit, so agents must not retry."
+    },
+    {
+      "expected": {
+        "code": "provider_rate_limit",
+        "status": 429
+      },
+      "function": "providerFailure",
+      "id": "hetzner-failure-rate",
+      "input": {
+        "anthropic": false,
+        "body": "ResourceExhausted - rate limit exceeded",
+        "provider": "hetzner",
+        "status": 429
+      },
+      "title": "Hetzner's rate limit (100 requests a minute per model and token) stays a 429."
+    },
+    {
+      "expected": {
+        "code": "provider_auth",
+        "status": 502
+      },
+      "function": "providerFailure",
+      "id": "hetzner-failure-auth-plain",
+      "input": {
+        "anthropic": false,
+        "body": "unauthorized",
+        "provider": "hetzner",
+        "status": 401
+      },
+      "title": "Hetzner sends auth errors as plain text and also answers 401 for an unknown model name: a bad gateway for the agent."
+    },
+    {
+      "expected": {
+        "code": "provider_error",
+        "status": 504
+      },
+      "function": "providerFailure",
+      "id": "hetzner-failure-timeout",
+      "input": {
+        "anthropic": false,
+        "body": "Gateway Timeout",
+        "provider": "hetzner",
+        "status": 504
+      },
+      "title": "A request over Hetzner's 300 seconds keeps its 504."
+    },
+    {
+      "expected": {
+        "amount": 0.7876,
+        "currency": "EUR",
+        "source": "computed",
+        "usd": 0.86636
+      },
+      "function": "apiCost",
+      "id": "cost-eur",
+      "input": {
+        "pricing": {
+          "cacheRead": 0.158,
+          "currency": "EUR",
+          "input": 0.63,
+          "output": 2.52
+        },
+        "rates": {
+          "date": "2026-12-07",
+          "usdPerEur": 1.1
+        },
+        "usage": {
+          "cacheWriteTokens": 0,
+          "cachedTokens": 200000,
+          "completionTokens": 100000,
+          "promptTokens": 1000000
+        }
+      },
+      "title": "Euro prices are counted in euros and booked in dollars at the day's rate: 800 000 plain + 200 000 cached in, 100 000 out at GLM 5.3's prices, 1.10 USD per EUR."
+    },
+    {
+      "expected": [
+        {
+          "capabilities": [
+            "tools",
+            "reasoning",
+            "code"
+          ],
+          "contextTokens": 1048576,
+          "description": "Z.ai's large model for chat and code, with adjustable reasoning (low, high, max).",
+          "displayName": "GLM 5.3",
+          "pricing": {
+            "cacheRead": 0.158,
+            "currency": "EUR",
+            "input": 0.63,
+            "output": 2.52
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "zai-org/GLM-5.3",
+          "suggestedName": "glm-5.3",
+          "traits": [
+            "eu"
+          ]
+        },
+        {
+          "capabilities": [
+            "tools",
+            "vision",
+            "reasoning",
+            "code"
+          ],
+          "contextTokens": 1048576,
+          "description": "The fast, low-cost GLM 5.3 for chat and code; the only Hetzner model that reads images.",
+          "displayName": "GLM 5.3 Flash",
+          "pricing": {
+            "cacheRead": 0.025,
+            "currency": "EUR",
+            "input": 0.1,
+            "output": 0.4
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "zai-org/GLM-5.3-Flash",
+          "suggestedName": "glm-5.3-flash",
+          "traits": [
+            "eu"
+          ]
+        },
+        {
+          "capabilities": [
+            "tools",
+            "reasoning"
+          ],
+          "contextTokens": 262144,
+          "description": "Aleph Alpha's chat model, made for German and English.",
+          "displayName": "Kolibri 1",
+          "pricing": {
+            "cacheRead": 0.018,
+            "currency": "EUR",
+            "input": 0.07,
+            "output": 0.28
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "Aleph-Alpha/Kolibri-1",
+          "suggestedName": "kolibri-1",
+          "traits": [
+            "eu"
+          ]
+        },
+        {
+          "capabilities": [
+            "embedding"
+          ],
+          "contextTokens": 8192,
+          "description": "Embeddings for search and retrieval, more than 100 languages.",
+          "displayName": "BGE M3",
+          "pricing": {
+            "currency": "EUR",
+            "input": 0.01,
+            "output": 0
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "BAAI/bge-m3",
+          "suggestedName": "bge-m3",
+          "traits": [
+            "eu",
+            "embedding"
+          ]
+        }
+      ],
+      "function": "hetznerOffers",
+      "id": "hetzner-offers-bundled",
+      "input": {
+        "catalog": "data/hetzner-models.json",
+        "served": null
+      },
+      "title": "Without a token, Hetzner's catalog is the bundled list: GLM 5.3, GLM 5.3 Flash, Kolibri 1, BGE M3, private, hosted in the EU, priced in euros."
+    },
+    {
+      "expected": [
+        {
+          "capabilities": [
+            "tools",
+            "reasoning",
+            "code"
+          ],
+          "contextTokens": 524288,
+          "description": "Z.ai's large model for chat and code, with adjustable reasoning (low, high, max).",
+          "displayName": "GLM 5.3",
+          "pricing": {
+            "cacheRead": 0.158,
+            "currency": "EUR",
+            "input": 0.63,
+            "output": 2.52
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "zai-org/GLM-5.3",
+          "suggestedName": "glm-5.3",
+          "traits": [
+            "eu"
+          ]
+        },
+        {
+          "capabilities": [
+            "embedding"
+          ],
+          "contextTokens": 8192,
+          "description": "Embeddings for search and retrieval, more than 100 languages.",
+          "displayName": "BGE M3",
+          "pricing": {
+            "currency": "EUR",
+            "input": 0.01,
+            "output": 0
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "BAAI/bge-m3",
+          "suggestedName": "bge-m3",
+          "traits": [
+            "eu",
+            "embedding"
+          ]
+        }
+      ],
+      "function": "hetznerOffers",
+      "id": "hetzner-offers-served",
+      "input": {
+        "catalog": "data/hetzner-models.json",
+        "served": {
+          "data": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "max_model_len": 524288
+            },
+            {
+              "id": "baai/bge-m3"
+            },
+            {
+              "id": "aleph-alpha/kolibri-1"
+            }
+          ],
+          "object": "list"
+        }
+      },
+      "title": "With a token, only models GET /v1/models lists for it, by name or alias (case-sensitive), with its context length where it gives one."
+    },
+    {
+      "expected": {
+        "balances": [
+          {
+            "amount": 37.5,
+            "currency": "EUR"
+          }
+        ],
+        "monthlyLimit": {
+          "amount": 50,
+          "currency": "EUR"
+        },
+        "rateLimits": [],
+        "spentThisMonth": {
+          "amount": 12.5,
+          "currency": "EUR"
+        }
+      },
+      "function": "countedAccount",
+      "id": "counted-account",
+      "input": {
+        "currency": "EUR",
+        "limit": 50,
+        "spent": 12.5
+      },
+      "title": "Hetzner reports no balance: what is left is the monthly limit entered in Modlight less what Modlight counted this month."
+    },
+    {
+      "expected": {
+        "balances": [],
+        "rateLimits": [],
+        "spentThisMonth": {
+          "amount": 3,
+          "currency": "EUR"
+        }
+      },
+      "function": "countedAccount",
+      "id": "counted-account-no-limit",
+      "input": {
+        "currency": "EUR",
+        "limit": null,
+        "spent": 3
+      },
+      "title": "Without a limit entered, only what was spent is known."
     }
   ],
   "description": "API providers (Venice): catalog to offers, cost of a request from its usage, the request rewrite, which paths a provider serves, provider errors, the account. Since 0.11."

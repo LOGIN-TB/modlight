@@ -6,7 +6,7 @@ import type { PodManager } from '../pods/manager.ts'
 import type { StateStore } from '../store/state.ts'
 import { errorBody, failure, GatewayFailure, systemMessagesAsReminders } from './shape.ts'
 import * as bridge from './anthropicBridge.ts'
-import { type APIUsage, providerFailure, rewriteForProvider, supportsPath, usageFrom } from '../providers/api.ts'
+import { type APIUsage, providerFailure, providerName, rewriteForProvider, supportsPath, usageFrom } from '../providers/api.ts'
 import { hasContent, rateLimitFromHeaders } from '../providers/telemetry.ts'
 
 // The endpoint agents talk to: OpenAI-compatible, plus the Responses API (Codex) and the
@@ -221,7 +221,7 @@ export async function registerGateway(app: FastifyInstance, deps: Deps): Promise
         } as RequestInit)
       } catch (error) {
         end()
-        const what = api ? `${api.provider === 'venice' ? 'Venice' : api.provider} for ${name}` : `The pod for ${name}`
+        const what = api ? `${providerName(api.provider)} for ${name}` : `The pod for ${name}`
         return send(reply, 502, `${what} did not answer: ${(error as Error).message}`, 'upstream_unreachable', anthropic)
       }
       if (api || !isProxyNotReady(upstream)) break

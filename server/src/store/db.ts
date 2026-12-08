@@ -32,6 +32,9 @@ const MIGRATIONS: string[] = [
   `CREATE TABLE api_usage_hourly (hour TEXT NOT NULL, model_id TEXT NOT NULL, requests INTEGER NOT NULL DEFAULT 0,
      prompt_tokens INTEGER NOT NULL DEFAULT 0, completion_tokens INTEGER NOT NULL DEFAULT 0,
      cached_tokens INTEGER NOT NULL DEFAULT 0, usd REAL NOT NULL DEFAULT 0, PRIMARY KEY (hour, model_id));`,
+  // 0.14: what each provider billed per month in its own currency (Hetzner's limit is in euros).
+  `CREATE TABLE provider_spend (month TEXT NOT NULL, provider TEXT NOT NULL, amount REAL NOT NULL DEFAULT 0,
+     PRIMARY KEY (month, provider));`,
 ]
 
 export function openDatabase(path: string): Db {

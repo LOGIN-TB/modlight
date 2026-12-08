@@ -42,6 +42,15 @@ const loop = async (): Promise<void> => {
 }
 void loop()
 
+// The euro/dollar rate for Hetzner's prices and limits set in euros: the ECB publishes it once a
+// working day; reading it every six hours is plenty.
+const ratesLoop = async (): Promise<void> => {
+  if (stopping) return
+  await server.manager.refreshRates()
+  setTimeout(ratesLoop, 6 * 3600_000).unref()
+}
+void ratesLoop()
+
 // Apart from the tick, which can wait minutes on a start: every 10 s, let go of pods RunPod no
 // longer has, so a pod deleted elsewhere does not linger in the app.
 const reconcileLoop = async (): Promise<void> => {

@@ -190,7 +190,7 @@ struct GatewayFlowTests {
         #expect(await manager.state().spendByDay.values.reduce(0, +) >= 0)
 
         // At the spending limit a request cannot wake it again.
-        _ = try await manager.store.update { $0.settings.dailyLimitUsd = 0 }
+        _ = try await manager.store.update { $0.settings.dailyLimit = 0 }
         let (limitData, limitResponse) = try await URLSession.shared.data(for: chat)
         #expect((limitResponse as? HTTPURLResponse)?.statusCode == 429)
         #expect(String(decoding: limitData, as: UTF8.self).contains("spend_limit"))

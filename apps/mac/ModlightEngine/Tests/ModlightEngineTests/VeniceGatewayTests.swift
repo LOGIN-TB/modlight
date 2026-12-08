@@ -202,7 +202,7 @@ struct VeniceGatewayTests {
         #expect((await log.last()?["prompt_cache_key"] as? String)?.hasPrefix("modlight-") == true)
 
         // At the spending limit API models are refused like pods.
-        _ = try await manager.store.update { $0.settings.dailyLimitUsd = 0.01 }
+        _ = try await manager.store.update { $0.settings.dailyLimit = 0.01 }
         let before = await log.count
         let (limited, limitedBody) = try await post("/v1/chat/completions", #"{"model":"uncensored","messages":[{"role":"user","content":"Hi"}]}"#)
         #expect(limited == 429 && limitedBody.contains("spend_limit"))

@@ -9,7 +9,7 @@ const isObject = (value: unknown): value is Json => typeof value === 'object' &&
 const num = (value: unknown): number | null => (typeof value === 'number' && Number.isFinite(value) ? value : null)
 
 export interface APIModelOffer {
-  provider: 'venice'
+  provider: 'venice' | 'hetzner'
   providerModelId: string
   displayName: string
   description?: string
@@ -29,6 +29,20 @@ export interface APIAccount {
   keyExpiration?: string
   nextEpochBegins?: string
   rateLimits: { model: string; type: string; amount: number }[]
+  /** A provider without a balance (Hetzner): the monthly limit set for the key there, and what
+   * the server counted against it this month. `balances` holds the rest. */
+  monthlyLimit?: { currency: string; amount: number }
+  spentThisMonth?: { currency: string; amount: number }
+}
+
+/** A provider that reports no balance: what is left of the monthly limit entered in Modlight. */
+export function countedAccount(spent: number, limit: number | null, currency: string): APIAccount {
+  const account: APIAccount = { balances: [], rateLimits: [], spentThisMonth: { currency, amount: spent } }
+  if (limit != null) {
+    account.balances = [{ currency, amount: Math.max(0, limit - spent) }]
+    account.monthlyLimit = { currency, amount: limit }
+  }
+  return account
 }
 
 /** `Qwen/Qwen3-8B` → `qwen3-8b`, as ModlightModel.suggestedName in Swift. */

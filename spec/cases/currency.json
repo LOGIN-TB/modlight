@@ -1,0 +1,80 @@
+{
+  "cases": [
+    {
+      "expected": {
+        "date": "2026-12-07",
+        "usdPerEur": 1.0812
+      },
+      "function": "ecbRates",
+      "id": "ecb-daily",
+      "input": {
+        "xml": "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gesmes:Envelope xmlns:gesmes=\"http://www.gesmes.org/xml/2002-08-01\" xmlns=\"http://www.ecb.int/vocabulary/2002-08-01/eurofxref\">\n\t<gesmes:subject>Reference rates</gesmes:subject>\n\t<Cube>\n\t\t<Cube time='2026-12-07'>\n\t\t\t<Cube currency='USD' rate='1.0812'/>\n\t\t\t<Cube currency='JPY' rate='162.31'/>\n\t\t</Cube>\n\t</Cube>\n</gesmes:Envelope>"
+      },
+      "title": "The ECB's daily file: the reference day and the dollar rate."
+    },
+    {
+      "expected": null,
+      "function": "ecbRates",
+      "id": "ecb-no-usd",
+      "input": {
+        "xml": "<Cube><Cube time='2026-12-07'><Cube currency='JPY' rate='162.31'/></Cube></Cube>"
+      },
+      "title": "Without a dollar rate the file is not used: the last known rate stays."
+    },
+    {
+      "expected": null,
+      "function": "ecbRates",
+      "id": "ecb-garbage",
+      "input": {
+        "xml": "<html>Service unavailable</html>"
+      },
+      "title": "An error page is not a rate."
+    },
+    {
+      "expected": 11,
+      "function": "convertCurrency",
+      "id": "eur-to-usd",
+      "input": {
+        "amount": 10,
+        "from": "EUR",
+        "rates": {
+          "date": "2026-12-07",
+          "usdPerEur": 1.1
+        },
+        "to": "USD"
+      },
+      "title": "Euros to dollars: times the rate."
+    },
+    {
+      "expected": 10,
+      "function": "convertCurrency",
+      "id": "usd-to-eur",
+      "input": {
+        "amount": 11,
+        "from": "USD",
+        "rates": {
+          "date": "2026-12-07",
+          "usdPerEur": 1.1
+        },
+        "to": "EUR"
+      },
+      "title": "Dollars to euros: divided by the rate."
+    },
+    {
+      "expected": 7.5,
+      "function": "convertCurrency",
+      "id": "same-currency",
+      "input": {
+        "amount": 7.5,
+        "from": "EUR",
+        "rates": {
+          "date": "2026-12-07",
+          "usdPerEur": 1.1
+        },
+        "to": "EUR"
+      },
+      "title": "The same currency stays as it is."
+    }
+  ],
+  "description": "Euro and US dollar (0.14). Modlight books every cost in USD and shows it in the currency the user chose; Hetzner bills in euros and limits may be set in euros. The rate is the ECB's daily reference rate."
+}

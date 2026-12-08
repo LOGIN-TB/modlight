@@ -6,14 +6,34 @@ import Foundation
 public enum ModelProvider: String, Codable, Sendable, CaseIterable {
     case runpod
     case venice
+    case hetzner
 
-    public var isAPI: Bool { self != .runpod }
+    /// What kind of service a provider is, for grouping in the interface.
+    public enum Category: String, Sendable, CaseIterable {
+        /// Ready models billed per token.
+        case inferenceAPI
+        /// Rented GPUs that run a container (a pod) with the model.
+        case gpuContainer
+    }
+
+    public var isAPI: Bool { category == .inferenceAPI }
+
+    public var category: Category {
+        switch self {
+        case .runpod: .gpuContainer
+        case .venice, .hetzner: .inferenceAPI
+        }
+    }
+
+    /// Every provider that serves ready models per token, in the order the interface lists them.
+    public static var apiProviders: [ModelProvider] { allCases.filter(\.isAPI) }
 
     /// The provider's name as people know it.
     public var displayName: String {
         switch self {
         case .runpod: "RunPod"
         case .venice: "Venice"
+        case .hetzner: "Hetzner"
         }
     }
 
@@ -22,8 +42,71 @@ public enum ModelProvider: String, Codable, Sendable, CaseIterable {
         switch self {
         case .runpod: nil
         case .venice: VeniceClient.baseURL
+        case .hetzner: HetznerClient.baseURL
         }
     }
+
+    /// Where its key is kept in the keychain.
+    public var keychainItem: KeychainStore.Item {
+        switch self {
+        case .runpod: .runpodAPIKey
+        case .venice: .veniceAPIKey
+        case .hetzner: .hetznerAPIKey
+        }
+    }
+
+    /// The currency it bills in.
+    public var currency: Currency {
+        switch self {
+        case .runpod, .venice: .usd
+        case .hetzner: .eur
+        }
+    }
+
+    /// The site people know it by, for "top it up at …".
+    public var website: String {
+        switch self {
+        case .runpod: "runpod.io"
+        case .venice: "venice.ai"
+        case .hetzner: "console.hetzner.com"
+        }
+    }
+
+    /// Where people create or manage a key.
+    public var keysPage: URL {
+        switch self {
+        case .runpod: URL(string: "https://www.runpod.io/console/user/settings")!
+        case .venice: VeniceClient.keysPage
+        case .hetzner: HetznerClient.consolePage
+        }
+    }
+
+    /// API paths it serves; nil for pods, whose engine serves everything the gateway forwards.
+    public var servedPaths: Set<String>? {
+        switch self {
+        case .runpod: nil
+        case .venice, .hetzner: ["/v1/chat/completions", "/v1/responses", "/v1/embeddings",
+                                 "/v1/messages", "/v1/messages/count_tokens"]
+        }
+    }
+
+    /// Venice adds its own system prompt unless `venice_parameters` turns it off.
+    public var addsVeniceParameters: Bool { self == .venice }
+
+    /// Venice spreads requests over backends unless a `prompt_cache_key` keeps them together.
+    /// Hetzner caches every prompt by itself.
+    public var wantsPromptCacheKey: Bool { self == .venice }
+
+    /// Its catalog can be read without a key.
+    public var hasPublicCatalog: Bool { self == .venice }
+
+    /// It reports a balance for the key. Without one, Modlight counts what was spent against the
+    /// limit the user set at the provider (Hetzner's monthly limit per token).
+    public var reportsBalance: Bool { self == .venice }
+
+    /// Requests a minute per model and key, when the provider documents a fixed figure and sends no
+    /// rate-limit headers.
+    public var documentedRequestsPerMinute: Int? { self == .hetzner ? 100 : nil }
 }
 
 /// How a provider treats prompts. Venice: `private` runs on hardware that keeps nothing,
@@ -33,7 +116,7 @@ public enum APIPrivacy: String, Codable, Sendable, CaseIterable {
     case anonymized
 }
 
-/// USD per million tokens.
+/// Price per million tokens, in the pricing's currency.
 public struct APIRates: Codable, Sendable, Equatable {
     public var input: Double
     public var output: Double
@@ -59,16 +142,21 @@ public struct APIPricing: Codable, Sendable, Equatable {
     /// Prompts with more tokens than this are billed at `extended`.
     public var extendedAboveTokens: Int?
     public var extended: APIRates?
+    /// What the prices are in. Missing (models saved before 0.14): US dollars.
+    public var currency: Currency?
 
     public init(input: Double, output: Double, cacheRead: Double? = nil, cacheWrite: Double? = nil,
-                extendedAboveTokens: Int? = nil, extended: APIRates? = nil) {
+                extendedAboveTokens: Int? = nil, extended: APIRates? = nil, currency: Currency? = nil) {
         self.input = input
         self.output = output
         self.cacheRead = cacheRead
         self.cacheWrite = cacheWrite
         self.extendedAboveTokens = extendedAboveTokens
         self.extended = extended
+        self.currency = currency
     }
+
+    public var priceCurrency: Currency { currency ?? .usd }
 
     public var base: APIRates { APIRates(input: input, output: output, cacheRead: cacheRead, cacheWrite: cacheWrite) }
 
@@ -186,19 +274,43 @@ public struct APIAccount: Codable, Sendable, Equatable {
     public var keyExpiration: Date?
     public var nextEpochBegins: Date?
     public var rateLimits: [RateLimit]
+    /// A provider without a balance (Hetzner): the monthly limit the user set for the key there,
+    /// and what Modlight counted against it this calendar month. `balances` holds the rest.
+    public var monthlyLimit: Balance?
+    public var spentThisMonth: Balance?
 
     public init(balances: [Balance], tier: String? = nil, keyExpiration: Date? = nil,
-                nextEpochBegins: Date? = nil, rateLimits: [RateLimit] = []) {
+                nextEpochBegins: Date? = nil, rateLimits: [RateLimit] = [],
+                monthlyLimit: Balance? = nil, spentThisMonth: Balance? = nil) {
         self.balances = balances
         self.tier = tier
         self.keyExpiration = keyExpiration
         self.nextEpochBegins = nextEpochBegins
         self.rateLimits = rateLimits
+        self.monthlyLimit = monthlyLimit
+        self.spentThisMonth = spentThisMonth
     }
 
     public func amount(_ currency: String) -> Double? { balances.first { $0.currency == currency }?.amount }
 
     public var usd: Double? { amount("USD") }
+
+    /// What is left to spend, in US dollars: a dollar balance as it is, a euro one converted.
+    public func spendableUsd(_ rates: ExchangeRates) -> Double? {
+        if let usd { return usd }
+        if let eur = amount("EUR") { return rates.usd(eur, from: .eur) }
+        return nil
+    }
+
+    /// A provider that reports no balance: what is left of the monthly limit the user entered,
+    /// after what Modlight counted this month. Without a limit: only what was spent.
+    public static func counted(spent: Double, limit: Double?, currency: Currency) -> APIAccount {
+        let code = currency.code
+        return APIAccount(
+            balances: limit.map { [Balance(currency: code, amount: max(0, $0 - spent))] } ?? [],
+            monthlyLimit: limit.map { Balance(currency: code, amount: $0) },
+            spentThisMonth: Balance(currency: code, amount: spent))
+    }
 }
 
 /// Result of checking a provider key.
@@ -269,20 +381,33 @@ public struct APIUsage: Codable, Sendable, Equatable {
 public struct APICost: Sendable, Equatable {
     /// `provider`: the answer said what it costs. `computed`: tokens × the stored prices.
     public enum Source: String, Sendable { case provider, computed }
+    /// In US dollars, as Modlight books every cost.
     public var usd: Double
     public var source: Source
+    /// In the currency the provider bills in (`amount == usd` for dollar prices).
+    public var amount: Double
+    public var currency: Currency
+
+    public init(usd: Double, source: Source, amount: Double? = nil, currency: Currency = .usd) {
+        self.usd = usd
+        self.source = source
+        self.amount = amount ?? usd
+        self.currency = currency
+    }
 
     /// The provider's own figure wins; otherwise tokens × prices. Cached and cache-written
-    /// prompt tokens are taken out of the plain input and billed at their own rates.
-    public static func of(_ usage: APIUsage, pricing: APIPricing) -> APICost {
+    /// prompt tokens are taken out of the plain input and billed at their own rates. Prices in
+    /// euros are converted to dollars at `rates`.
+    public static func of(_ usage: APIUsage, pricing: APIPricing, rates: ExchangeRates = .fallback) -> APICost {
         if let usd = usage.providerCostUsd, usd >= 0 { return APICost(usd: usd, source: .provider) }
-        let rates = pricing.rates(promptTokens: usage.promptTokens)
+        let r = pricing.rates(promptTokens: usage.promptTokens)
         let plain = max(0, usage.promptTokens - usage.cachedTokens - usage.cacheWriteTokens)
-        let usd = (Double(plain) * rates.input
-            + Double(usage.cachedTokens) * (rates.cacheRead ?? rates.input)
-            + Double(usage.cacheWriteTokens) * (rates.cacheWrite ?? rates.input)
-            + Double(usage.completionTokens) * rates.output) / 1_000_000
-        return APICost(usd: usd, source: .computed)
+        let amount = (Double(plain) * r.input
+            + Double(usage.cachedTokens) * (r.cacheRead ?? r.input)
+            + Double(usage.cacheWriteTokens) * (r.cacheWrite ?? r.input)
+            + Double(usage.completionTokens) * r.output) / 1_000_000
+        let currency = pricing.priceCurrency
+        return APICost(usd: rates.usd(amount, from: currency), source: .computed, amount: amount, currency: currency)
     }
 }
 
@@ -340,14 +465,14 @@ public enum APIForward {
                 options["include_usage"] = true
                 body["stream_options"] = options
             }
-            if provider == .venice, body["venice_parameters"] == nil {
+            if provider.addsVeniceParameters, body["venice_parameters"] == nil {
                 body["venice_parameters"] = ["include_venice_system_prompt": false]
             }
         }
         // Without a routing hint Venice spreads requests over backends and its prompt cache
         // rarely hits (9 % measured on 2026-11-26 with Claude Code); one key per system prompt
         // keeps an agent's requests together.
-        if provider == .venice, path == "/v1/chat/completions" || path == "/v1/responses",
+        if provider.wantsPromptCacheKey, path == "/v1/chat/completions" || path == "/v1/responses",
            body["prompt_cache_key"] == nil, let key = APITelemetry.cacheKey(body, providerModelId: providerModelId) {
             body["prompt_cache_key"] = key
         }
@@ -356,11 +481,7 @@ public enum APIForward {
 
     /// Paths an API provider serves. The rest answer 404 for these models.
     public static func supports(_ path: String, provider: ModelProvider) -> Bool {
-        switch provider {
-        case .runpod: true
-        case .venice: ["/v1/chat/completions", "/v1/responses", "/v1/embeddings",
-                       "/v1/messages", "/v1/messages/count_tokens"].contains(path)
-        }
+        provider.servedPaths?.contains(path) ?? true
     }
 
     /// An error answer from the provider, as Modlight's own error: a used-up balance or key limit,
@@ -381,13 +502,24 @@ public enum APIForward {
             return ProviderFailure(status: 402, code: "provider_key_limit",
                                    message: "The \(name) API key reached its own spending limit for today. Raise it at venice.ai → Settings → API, or wait for the next day.")
         }
+        // Hetzner: each inference token has a monthly limit; a request past it answers 429
+        // "ResourceExhausted - token limit exceeded". Retrying does not help.
+        if status == 429, haystack.contains("TOKEN LIMIT EXCEEDED") {
+            return ProviderFailure(status: 402, code: "provider_key_limit",
+                                   message: "The \(name) token reached its monthly limit. Raise it at \(provider.website) → Inference, or wait for the next month.")
+        }
         if status == 402 || haystack.contains("INSUFFICIENT_BALANCE") {
             return ProviderFailure(status: 402, code: "provider_balance",
-                                   message: "Your \(name) balance is used up. Top it up at venice.ai, then try again.")
+                                   message: "Your \(name) balance is used up. Top it up at \(provider.website), then try again.")
+        }
+        // Hetzner answers 401 for an unknown model name too, by design.
+        if (status == 401 || status == 403), provider == .hetzner {
+            return ProviderFailure(status: 502, code: "provider_auth",
+                                   message: "\(name) refused the request (\(status)): the token is not valid, or the model name is unknown (names are case-sensitive). Check the token in Modlight → Settings → Providers → \(name).")
         }
         if status == 401 || status == 403 {
             return ProviderFailure(status: 502, code: "provider_auth",
-                                   message: "\(name) refused Modlight's API key (\(status)). Check it in Modlight → Settings → Providers.")
+                                   message: "\(name) refused Modlight's API key (\(status)). Check it in Modlight → Settings → Providers → \(name).")
         }
         if status == 429 {
             return ProviderFailure(status: 429, code: "provider_rate_limit",

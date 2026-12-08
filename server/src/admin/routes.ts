@@ -3,7 +3,8 @@ import { z } from 'zod'
 import type { Pairing } from '../auth/pairing.ts'
 import type { Identity, TokenStore } from '../auth/tokens.ts'
 import { GatewayFailure, failure } from '../gateway/shape.ts'
-import { iso, modlightModel, settingsPatch } from '../model.ts'
+import { iso, modelProvider, modlightModel, settingsPatch } from '../model.ts'
+import { PROVIDERS } from '../providers/api.ts'
 import { AdoptRefused, type PodManager } from '../pods/manager.ts'
 import { RunpodClient } from '../runpod/client.ts'
 import { audit, type Db } from '../store/db.ts'
@@ -43,6 +44,7 @@ const tokenBody = z.object({ name: z.string().min(1).max(100), models: z.array(z
 const tokenPatch = z.object({ name: z.string().min(1).max(100).optional(), models: z.array(z.guid()).nullish() })
 const verifyBody = z.object({ runpodApiKey: z.string().optional() })
 const verifyVeniceBody = z.object({ veniceApiKey: z.string().optional() })
+const verifyProviderBody = z.object({ apiKey: z.string().optional() })
 const adoptBody = z.object({ model: modlightModel, podKey: z.string().min(16).max(200), podId: z.string().min(1).max(64).nullish() })
 
 function problem(reply: FastifyReply, status: number, message: string, code: string): FastifyReply {
@@ -95,6 +97,7 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
       hasRunpodKey: settings.secret('runpodApiKey') !== null,
       hasHuggingFaceToken: settings.secret('huggingFaceToken') !== null,
       hasVeniceKey: settings.secret('veniceApiKey') !== null,
+      hasHetznerKey: settings.secret('hetznerApiKey') !== null,
     })
 
     // "Refresh" in the app: ask RunPod now instead of waiting for the next round.
@@ -119,15 +122,17 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
       apiUsageByHour: store.apiUsageByHour(),
       apiTelemetry: manager.apiTelemetry(),
       veniceAccount: manager.veniceAccount(),
+      accounts: manager.accounts(),
     }))
 
     admin.get('/admin/settings', async () => publicSettings())
 
     admin.patch('/admin/settings', async (request) => {
       const patch = settingsPatch.parse(request.body ?? {})
-      settings.update(patch)
+      settings.update(patch, manager.rates())
       if (patch.runpodApiKey !== undefined) manager.accountChanged()
-      if (patch.veniceApiKey !== undefined) manager.veniceChanged()
+      if (patch.veniceApiKey !== undefined) manager.providerChanged('venice')
+      if (patch.hetznerApiKey !== undefined) manager.providerChanged('hetzner')
       audit(deps.db, actor(request), 'settings', Object.keys(patch).join(', '))
       return publicSettings()
     })
@@ -148,7 +153,24 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
       return check.valid ? { result: 'valid', account: check.account } : { result: check.reason, message: check.message ?? null }
     })
 
+    // Any other per-token provider (0.14): `{apiKey}` or the stored one.
+    admin.post<{ Params: { provider: string } }>('/admin/settings/verify/:provider', async (request, reply) => {
+      const provider = modelProvider.safeParse(request.params.provider)
+      if (!provider.success || PROVIDERS[provider.data].baseURL === null) return problem(reply, 404, 'No such provider.', 'not_found')
+      const body = verifyProviderBody.parse(request.body ?? {})
+      const key = body.apiKey?.trim() || settings.secret(PROVIDERS[provider.data].secret)
+      if (!key) return { result: 'invalid' }
+      const check = await manager.providerClient(provider.data, key).checkKey()
+      return check.valid ? { result: 'valid', account: check.account } : { result: check.reason, message: check.message ?? null }
+    })
+
     admin.get('/admin/catalog/venice', async () => ({ models: await manager.veniceClient().catalog() }))
+
+    admin.get<{ Params: { provider: string } }>('/admin/catalog/:provider', async (request, reply) => {
+      const provider = modelProvider.safeParse(request.params.provider)
+      if (!provider.success || PROVIDERS[provider.data].baseURL === null) return problem(reply, 404, 'No such provider.', 'not_found')
+      return { models: await manager.providerClient(provider.data).catalog() }
+    })
 
     admin.get('/admin/catalog/gpus', async () => ({ gpus: await manager.client().gpuCatalog() }))
 

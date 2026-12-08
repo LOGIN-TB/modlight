@@ -108,8 +108,26 @@ public struct ServerSettings: Codable, Sendable, Equatable {
     public var hasHuggingFaceToken: Bool
     /// The server has a Venice key for API models. Nil from a server before 0.11.
     public var hasVeniceKey: Bool?
+    /// The server has a Hetzner inference token. Nil from a server before 0.14.
+    public var hasHetznerKey: Bool?
+    /// The currency the server's limits are set in. Nil from a server before 0.14: US dollars.
+    public var currency: Currency?
+    /// The monthly limit set at a provider without a balance (Hetzner), per provider. Nil before 0.14.
+    public var providerMonthlyLimits: [String: Double]?
 
     public var hosting: HostingPolicy { HostingPolicy(region: hostingRegion, secureOnly: secureCloudOnly) }
+
+    /// The currency `dailyLimitUsd` and `monthlyLimitUsd` are in (their names are from before 0.14).
+    public var limitCurrency: Currency { currency ?? .usd }
+
+    /// The server has a key for this provider.
+    public func hasKey(_ provider: ModelProvider) -> Bool {
+        switch provider {
+        case .runpod: hasRunpodKey
+        case .venice: hasVeniceKey == true
+        case .hetzner: hasHetznerKey == true
+        }
+    }
 }
 
 /// One poll of `/admin/state`: everything the app shows for a server.
@@ -129,8 +147,11 @@ public struct ServerSnapshot: Sendable, Equatable {
     public var balance: RunpodBalance?
     /// Tokens and cost of the server's API models per day and model id. Empty before 0.11.
     public var apiUsage: [String: [String: APIUsageTotals]] = [:]
-    /// The server's Venice account, as it last read it. Nil without a key or before 0.11.
-    public var veniceAccount: APIAccount?
+    /// The server's account per per-token provider (`venice`, `hetzner`): a balance it read, or
+    /// what it counted against the limit set at the provider. From a server before 0.14 only Venice's.
+    public var accounts: [String: APIAccount] = [:]
+    public var veniceAccount: APIAccount? { accounts[ModelProvider.venice.rawValue] }
+    public func account(_ provider: ModelProvider) -> APIAccount? { accounts[provider.rawValue] }
     /// Tokens and cost of the server's API models per hour, the last 48. Empty before 0.12.
     public var apiUsageByHour: [String: [String: APIUsageTotals]] = [:]
     /// Each API model's requests of the last 30 minutes and latest rate limit. Empty before 0.12.
@@ -158,7 +179,7 @@ public struct ServerSnapshot: Sendable, Equatable {
 
 extension ServerSnapshot: Decodable {
     private enum Keys: String, CodingKey {
-        case version, serverTime, models, runs, settings, spendByDay, spend, costPerHour, lastClientRequestAt, telemetry, balance, apiUsage, veniceAccount, apiUsageByHour, apiTelemetry
+        case version, serverTime, models, runs, settings, spendByDay, spend, costPerHour, lastClientRequestAt, telemetry, balance, apiUsage, veniceAccount, accounts, apiUsageByHour, apiTelemetry
     }
 
     private struct LiveEntry: Decodable {
@@ -184,7 +205,10 @@ extension ServerSnapshot: Decodable {
         telemetry = Dictionary(uniqueKeysWithValues: samples.compactMap { key, t in UUID(uuidString: key).map { ($0, t) } })
         balance = try? c.decodeIfPresent(RunpodBalance.self, forKey: .balance)
         apiUsage = (try? c.decodeIfPresent([String: [String: APIUsageTotals]].self, forKey: .apiUsage)) ?? [:]
-        veniceAccount = try? c.decodeIfPresent(APIAccount.self, forKey: .veniceAccount)
+        accounts = (try? c.decodeIfPresent([String: APIAccount].self, forKey: .accounts)) ?? [:]
+        if accounts["venice"] == nil, let venice = try? c.decodeIfPresent(APIAccount.self, forKey: .veniceAccount) {
+            accounts["venice"] = venice
+        }
         apiUsageByHour = (try? c.decodeIfPresent([String: [String: APIUsageTotals]].self, forKey: .apiUsageByHour)) ?? [:]
         let live = (try? c.decodeIfPresent([String: LiveEntry].self, forKey: .apiTelemetry)) ?? [:]
         for (key, entry) in live {
@@ -229,8 +253,10 @@ public struct ServerSettingsChange: Sendable {
 
     public enum JSONValue: Sendable, Equatable {
         case number(Double), int(Int), bool(Bool), string(String), null
+        case object([String: JSONValue])
         var any: Any {
             switch self {
+            case .object(let v): v.mapValues(\.any)
             case .number(let v): v
             case .int(let v): v
             case .bool(let v): v
@@ -257,6 +283,21 @@ public struct ServerSettingsChange: Sendable {
     public mutating func huggingFaceToken(_ value: String) { values["huggingFaceToken"] = .string(value) }
     /// The server's Venice key; empty removes it.
     public mutating func veniceApiKey(_ value: String) { values["veniceApiKey"] = .string(value) }
+    /// A per-token provider's key on the server; empty removes it.
+    public mutating func apiKey(_ value: String, for provider: ModelProvider) {
+        switch provider {
+        case .runpod: runpodApiKey(value)
+        case .venice: veniceApiKey(value)
+        case .hetzner: values["hetznerApiKey"] = .string(value)
+        }
+    }
+    /// The currency the limits are in; the server converts its limits when it changes.
+    public mutating func currency(_ value: Currency) { values["currency"] = .string(value.rawValue) }
+    /// The monthly limits set at providers without a balance (Hetzner), all of them: a provider
+    /// left out has none.
+    public mutating func providerMonthlyLimits(_ limits: [String: Double]) {
+        values["providerMonthlyLimits"] = .object(limits.mapValues { .number($0) })
+    }
 }
 
 public struct ServerClient: Sendable {
@@ -307,13 +348,21 @@ public struct ServerClient: Sendable {
 
     /// Checks a Venice key through the server (from a server before 0.11: unreachable).
     public func verifyVeniceKey(_ key: String?) async throws(ServerError) -> APIKeyCheck {
+        try await verifyKey(.venice, key)
+    }
+
+    /// Checks a per-token provider's key through the server. Venice keeps its route from 0.11, so
+    /// older servers still answer; other providers need a server from 0.14.
+    public func verifyKey(_ provider: ModelProvider, _ key: String?) async throws(ServerError) -> APIKeyCheck {
         struct Answer: Decodable { var result: String; var account: APIAccount? }
-        let body: [String: Any] = key.map { ["veniceApiKey": $0] } ?? [:]
-        let answer = try decode(Answer.self, from: try await call("POST", "/admin/settings/verify-venice", body: body, timeout: 30))
+        let field = provider == .venice ? "veniceApiKey" : "apiKey"
+        let body: [String: Any] = key.map { [field: $0] } ?? [:]
+        let path = provider == .venice ? "/admin/settings/verify-venice" : "/admin/settings/verify/\(provider.rawValue)"
+        let answer = try decode(Answer.self, from: try await call("POST", path, body: body, timeout: 30))
         switch answer.result {
         case "valid": return .valid(answer.account ?? APIAccount(balances: []))
         case "invalid": return .invalid
-        default: return .unreachable(String(localized: "The server could not reach Venice."))
+        default: return .unreachable(String(localized: "The server could not reach \(provider.displayName)."))
         }
     }
 
