@@ -1,60 +1,76 @@
-# Modlight
+# ModLight
 
-**Open models for your coding agent: one address, one key, wherever the model runs, with costs under control. On your Mac, and on a server for when your Mac is off.**
-Point OpenCode, Claude Code, Codex or any OpenAI-compatible client at Modlight once; it sends each
-model's requests to where that model runs. Today that is your own GPU pod at RunPod (pick a model on
-Hugging Face, Modlight suggests the card, shows what it will cost and stops the pod when the time is
-up, nobody is asking, or your Mac sleeps) and ready models at [Venice.ai](https://venice.ai), billed
-per token with nothing to start. More providers of open models are planned.
+**Uncensored, private and EU-hosted models for every coding agent.** ModLight connects Claude Code,
+Codex, OpenCode, Hermes Agent, Cline, Aider, pi, n8n and any OpenAI- or Anthropic-compatible client to
+the open model you choose, with one address, one key and a spending limit that holds. On your Mac,
+and on a server for when your Mac is off. Website: [modlight.ai](https://modlight.ai).
 
-*Modlight was called Podlight until 0.12.*
+What people use it for:
 
-> **Status: 0.13.0.** Local mode on the Mac, usable from other computers on your network, and server
+- **Uncensored and abliterated models.** Pick any model on Hugging Face, an abliterated Qwen or GLM
+  for example; ModLight suggests the GPU, starts it as a pod at RunPod, shows what it will cost and
+  stops it when the time is up, nobody is asking, or your Mac sleeps. Venice's uncensored models work
+  without a pod.
+- **Private models.** Your own model on a GPU only you use, or [Venice.ai](https://venice.ai)'s
+  private models and the Hetzner Inference API, which keep no prompts. ModLight itself stores no
+  prompts or answers.
+- **Models hosted in the EU.** Limit pods to EU data centres (ModLight checks where each pod landed
+  and deletes it otherwise), or use Hetzner's inference API in the EU, billed in euros.
+- **Every agent, one address.** OpenAI Chat Completions, the Responses API for Codex and the
+  Anthropic Messages API for Claude Code, translated where a provider needs it.
+
+ModLight runs on macOS 26; a **Windows app is in the works** (watch the releases to hear when it is
+out). The server runs in Docker on Linux (amd64 and arm64), and agents on any system can use it.
+
+*Until 0.14 the name was written Modlight; until 0.12 it was called Podlight.*
+
+> **Status: 0.14.0.** Local mode on the Mac, usable from other computers on your network, and server
 > mode: a container that keeps models reachable while your Mac is off, controlled from the app. vLLM
-> and llama.cpp (GGUF) on RunPod, and Venice's ready models per token; Claude Code and Codex as well
-> as OpenAI-compatible agents. Built and tested on real RunPod hardware; Venice against its recorded
-> catalog and a stand-in for its API. See [What has been tested](#what-has-been-tested) and [Known limits](#known-limits).
+> and llama.cpp (GGUF) on RunPod, Venice's and Hetzner's ready models per token; Claude Code and Codex
+> as well as OpenAI-compatible agents. Built and tested on real RunPod hardware; Venice against its
+> recorded catalog and a stand-in for its API. See [What has been tested](#what-has-been-tested) and
+> [Known limits](#known-limits).
 
-*Modlight is an independent project. It is not affiliated with or endorsed by RunPod or Venice.*
+*ModLight is an independent project. It is not affiliated with or endorsed by RunPod, Venice or Hetzner.*
 
 ## Install
 
 Download `Modlight-<version>.dmg` from [Releases](https://github.com/LOGIN-TB/modlight/releases),
-open it and drag Modlight to Applications. It needs macOS 26 or later. Modlight updates itself
-(Modlight → Check for Updates).
+open it and drag ModLight to Applications. It needs macOS 26 or later. ModLight updates itself
+(ModLight → Check for Updates).
 
-On first launch Modlight asks for your RunPod API key, your Venice API key, or both, and shows where
+On first launch ModLight asks for your RunPod API key, your Venice API key, or both, and shows where
 to create them. Then:
 
 1. **Add a model**: search Hugging Face or paste a link. Safetensors, AWQ, GPTQ, FP8 and NVFP4 run
    on vLLM; GGUF runs on llama.cpp, with the quantisation of your choice. Choose where it may run
-   and the context (up to the model's own limit); Modlight suggests the cards that hold it, also
+   and the context (up to the model's own limit); ModLight suggests the cards that hold it, also
    several in one pod, with price per hour, estimated speed and data center.
 2. **Start** it and choose how long it runs. A new pod takes a few minutes up to 25 (the GPU host
    downloads the engine, 9 GB for vLLM or 4 GB for llama.cpp, then the model); resuming a stopped
    one with a kept disk takes about a minute.
    Or choose **Ready model at Venice**: search Venice's catalog (private models by default), see the
    price per million tokens, give it a name. It is ready at once and costs nothing until it is used.
-3. **Connect your agent**: Modlight → Connection shows the address, the key and the model name to
+3. **Connect your agent**: ModLight → Connection shows the address, the key and the model name to
    copy into any OpenAI-compatible agent. Ready-made configuration for OpenCode, pi, Claude Code and
    Codex is there for experts.
 
-The overview, Modlight's first screen, shows what runs and costs and what to do next.
+The overview, ModLight's first screen, shows what runs and costs and what to do next.
 
-The built-in help (Help → Modlight Help) explains each step in German and English.
+The built-in help (Help → ModLight Help) explains each step in German and English.
 
 ## Venice: ready models per token
 
 [Venice.ai](https://venice.ai) serves open and third-party models through an OpenAI-compatible API.
-An "Inference Only" key from venice.ai → Settings → API is enough. In Modlight:
+An "Inference Only" key from venice.ai → Settings → API is enough. In ModLight:
 
 - **Same way in.** A Venice model has a served name like any other; agents use the same address and
-  key. Modlight sends the request on with Venice's model id and your Venice key, and turns Venice's own
-  system prompt off (agents bring their own). Claude Code works too: Modlight translates the
+  key. ModLight sends the request on with Venice's model id and your Venice key, and turns Venice's own
+  system prompt off (agents bring their own). Claude Code works too: ModLight translates the
   Anthropic Messages API to chat completions and back, streaming and tool calls included.
 - **Live figures.** A Venice model's page shows requests in flight, tokens per minute (new, cached,
   output), time to first token and output speed against Venice's public median, its rate limits
-  from Venice's response headers, cost per hour now and the balance's runway. Modlight sends a
+  from Venice's response headers, cost per hour now and the balance's runway. ModLight sends a
   `prompt_cache_key` per agent and system prompt, so more of the resent conversation is billed at
   the cache rate.
 - **Costs as they happen.** Each answer's usage (Venice's own `cost` where it gives one, else tokens ×
@@ -70,10 +86,10 @@ The built-in help (page "Venice") walks through account, credit, key and first m
 
 ## How it keeps costs down
 
-- **Every start has an end.** You choose "runs until"; Modlight shows the most it can cost.
+- **Every start has an end.** You choose "runs until"; ModLight shows the most it can cost.
 - **Idle stop.** No requests for 30 minutes (adjustable, never off): the pod stops.
 - **Safety stop inside the pod.** A watchdog in every pod stops it after 15 minutes without a
-  heartbeat from Modlight: Mac asleep, app quit or crashed, network gone. It uses the key RunPod
+  heartbeat from ModLight: Mac asleep, app quit or crashed, network gone. It uses the key RunPod
   injects into each pod, which can see and stop only that pod
   ([measured](docs/measurements-2026-11-20-dead-man-switch.md)). Your API key never leaves your Mac.
 - **Spending limits** per day and month, checked before a request may wake a pod.
@@ -86,7 +102,7 @@ The built-in help (page "Venice") walks through account, credit, key and first m
 
 | | **This Mac** | **Server** (since 0.4) |
 |---|---|---|
-| Where the endpoint runs | inside Modlight, on `127.0.0.1:7635`, optionally for the local network | in a Docker or Coolify container, behind HTTPS |
+| Where the endpoint runs | inside ModLight, on `127.0.0.1:7635`, optionally for the local network | in a Docker or Coolify container, behind HTTPS |
 | Who pays RunPod | the Mac's RunPod key | the server's own RunPod key |
 | Agents use | the Mac's key | access keys created in the app, optionally limited to models |
 | When the Mac is off | pods stop themselves after 15 minutes | models stay reachable; pods stop by the server's rules |
@@ -101,7 +117,7 @@ from anywhere at `https://<name>.modlight.cloud` through a tunnel the server ope
 ([server/README.md](server/README.md#modlight-cloud)).
 
 **Hosting per model:** anywhere, EU only, or EU and EEA, optionally Secure Cloud only. RunPod treats
-regions as a preference, so Modlight checks where each pod landed and deletes it if it is outside.
+regions as a preference, so ModLight checks where each pod landed and deletes it if it is outside.
 
 **APIs:** OpenAI chat completions, the OpenAI Responses API (Codex) and the Anthropic Messages API
 (Claude Code), on both engines.
@@ -143,7 +159,7 @@ regions as a preference, so Modlight checks where each pod landed and deletes it
 - MLX builds are recognised and declined: they run on Apple chips only.
 - Venice has been tested against its recorded catalog and a stand-in for its API, not yet with a
   paid key in a full agent session. Whether a streamed answer carries Venice's `cost` is not
-  documented; without it Modlight counts tokens × the stored prices, which can differ slightly from
+  documented; without it ModLight counts tokens × the stored prices, which can differ slightly from
   Venice's bill (discounts, DIEM). Legacy `/v1/completions` is not offered for Venice models.
 - Several cards in one pod (vLLM tensor parallel, llama.cpp layer split) are covered by tests and have
   been used in practice since 0.3, but are not part of the documented measurements: RunPod had no
@@ -152,7 +168,7 @@ regions as a preference, so Modlight checks where each pod landed and deletes it
   Anthropic-compatible route, without web search. A full agent session against a large model is not
   part of the measurements yet.
 - On the local network the connection is plain HTTP (key required); use it only in trusted networks.
-- The Windows app is not part of 0.7.
+- There is no Windows app yet; one is in the works. Until then, Windows machines can use a server.
 - A model belongs to one Mac at a time. A second Mac with the same RunPod key sees and can take over
   all of them, running or stopped; both Macs need 0.7. For several computers using the same models
   at once, use a server.
@@ -171,7 +187,7 @@ regions as a preference, so Modlight checks where each pod landed and deletes it
 ```bash
 brew install xcodegen
 cd apps/mac/ModlightEngine && swift test
-cd .. && xcodegen generate && open Modlight.xcodeproj
+cd .. && xcodegen generate && open ModLight.xcodeproj
 ```
 
 The server: `cd server && npm ci && npm test`; the image: `docker build -f server/Dockerfile .` from
@@ -199,15 +215,15 @@ and writes the Sparkle appcast.
 Modell auf Hugging Face auswählen (auch GGUF), Standort, Karte und Kosten vorschlagen lassen, für eine
 feste Zeit starten und OpenCode, Claude Code, Codex oder einen anderen OpenAI-kompatiblen Client damit
 verbinden. Ist die Zeit um oder fragt niemand mehr an, stoppt der Pod. Das gilt auch, wenn der Mac
-schläft oder Modlight beendet ist. Oder du nimmst ein fertiges Modell aus dem Katalog von Venice.ai:
-abgerechnet pro Token, ohne Start, erreichbar über dieselbe Adresse und denselben Key. Modlight zeigt
+schläft oder ModLight beendet ist. Oder du nimmst ein fertiges Modell aus dem Katalog von Venice.ai:
+abgerechnet pro Token, ohne Start, erreichbar über dieselbe Adresse und denselben Key. ModLight zeigt
 Token-Kosten und Guthaben, und die Ausgabenlimits gelten für beides.
 
-Installation: DMG von [Releases](https://github.com/LOGIN-TB/modlight/releases) laden, Modlight in
-den Programme-Ordner ziehen (macOS 26 oder neuer). Beim ersten Start fragt Modlight nach deinem
+Installation: DMG von [Releases](https://github.com/LOGIN-TB/modlight/releases) laden, ModLight in
+den Programme-Ordner ziehen (macOS 26 oder neuer). Beim ersten Start fragt ModLight nach deinem
 RunPod- oder Venice-API-Key (oder beiden) und zeigt, wo du sie anlegst. Die eingebaute Hilfe erklärt alle Schritte auf Deutsch.
 
-Modlight ist ein unabhängiges Projekt und steht in keiner Verbindung zu RunPod oder Venice.
+ModLight ist ein unabhängiges Projekt und steht in keiner Verbindung zu RunPod oder Venice.
 
 ## License
 

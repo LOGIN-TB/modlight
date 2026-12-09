@@ -1,17 +1,17 @@
 # ModLight Cloud
 
-ModLight Cloud makes a Modlight server reachable from anywhere at an address of its own, such as `https://blue-falcon.modlight.cloud`. The server does not need a public IP address, an open port, a domain or a reverse proxy. It opens the connection to modlight.cloud itself, so it works on a NAS at home, in a homelab or on a VPS. ModLight Cloud is an optional yearly subscription; Modlight itself stays free and open source.
+ModLight Cloud makes a ModLight server reachable from anywhere at an address of its own, such as `https://blue-falcon.modlight.cloud`. The server does not need a public IP address, an open port, a domain or a reverse proxy. It opens the connection to modlight.cloud itself, so it works on a NAS at home, in a homelab or on a VPS. ModLight Cloud is an optional yearly subscription; ModLight itself stays free and open source.
 
 ## How it works
 
 The server builds a WireGuard tunnel to modlight.cloud. Requests to its address arrive there over https and go through the tunnel to the server. The tunnel only accepts connections to the server itself. It does not reach other devices in your network, and the server needs no extra rights in Docker for it.
 
-Agents keep using the access keys you create in Modlight. The key is checked on your server, not at modlight.cloud.
+Agents keep using the access keys you create in ModLight. The key is checked on your server, not at modlight.cloud.
 
 ## Activate
 
 1. Book ModLight Cloud at [modlight.ai](https://modlight.ai) and copy the activation code from your account at modlight.cloud. It looks like `MLC-XXXXX-XXXXX-XXXXX-X`.
-2. In Modlight, open the server's settings, enter the code under "ModLight Cloud" and click "Activate".
+2. In ModLight, open the server's settings, enter the code under "ModLight Cloud" and click "Activate".
 3. After about half a minute the address appears there, and "Tunnel" shows "Connected".
 
 Without the app, run the command in the server's container:

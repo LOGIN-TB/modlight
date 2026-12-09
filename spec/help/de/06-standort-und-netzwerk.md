@@ -2,16 +2,16 @@
 
 ## Wo deine Pods laufen
 
-Unter Einstellungen → Anbieter → RunPod legst du fest, wo Modlight Pods anlegen darf:
+Unter Einstellungen → Anbieter → RunPod legst du fest, wo ModLight Pods anlegen darf:
 
 - **Überall:** jedes Rechenzentrum von RunPod. Die größte Auswahl an Karten.
 - **Nur EU:** Rechenzentren in der EU, derzeit in Rumänien, Schweden, den Niederlanden, Tschechien und Frankreich.
 - **EU und EWR:** zusätzlich Island und Norwegen.
 - **Nur Secure Cloud:** zertifizierte Rechenzentren statt Community-Rechnern. RunPod nennt dafür SOC 2, ISO 27001 und PCI DSS. Meist etwas teurer.
 
-Mit „Nur EU“ oder „EU und EWR“ nutzt Modlight nur Secure Cloud: Community-Rechner melden keinen Standort, er ließe sich also nicht prüfen.
+Mit „Nur EU“ oder „EU und EWR“ nutzt ModLight nur Secure Cloud: Community-Rechner melden keinen Standort, er ließe sich also nicht prüfen.
 
-RunPod behandelt die gewünschten Rechenzentren nur als Vorgabe. Modlight prüft deshalb nach jedem Start, wo der Pod tatsächlich gelandet ist. Liegt er außerhalb, löscht Modlight ihn sofort, bevor er eine Anfrage beantwortet, und sagt dir Bescheid.
+RunPod behandelt die gewünschten Rechenzentren nur als Vorgabe. ModLight prüft deshalb nach jedem Start, wo der Pod tatsächlich gelandet ist. Liegt er außerhalb, löscht ModLight ihn sofort, bevor er eine Anfrage beantwortet, und sagt dir Bescheid.
 
 Für die DSGVO bietet RunPod einen Auftragsverarbeitungsvertrag mit Standardvertragsklauseln an (runpod.io/legal/data-processing-agreement). Einen festen Datenstandort sichert RunPod darin nicht zu. Ob das für deinen Einsatz genügt, musst du selbst bewerten.
 
@@ -19,7 +19,7 @@ Für die DSGVO bietet RunPod einen Auftragsverarbeitungsvertrag mit Standardvert
 
 Unter Einstellungen → Netzwerk & Zugang wählst du, wer sich verbinden darf:
 
-- **Nur dieser Mac:** Standard. Nur Programme auf diesem Mac erreichen Modlight.
+- **Nur dieser Mac:** Standard. Nur Programme auf diesem Mac erreichen ModLight.
 - **Dieser Mac und das lokale Netzwerk:** Auch andere Rechner im selben Netz können deine Modelle nutzen. Unter „Verbindung“ stehen dann die Adresse mit dem Namen deines Macs (`<Name>.local`) und seiner IP.
 
-Auch aus dem Netzwerk braucht jede Anfrage deinen Modlight-Schlüssel. Falsche Schlüssel bremst Modlight aus. Die Verbindung im lokalen Netz ist aber nicht verschlüsselt. Gib sie deshalb nur in Netzen frei, denen du vertraust, nicht im öffentlichen WLAN. Beim ersten Mal fragt macOS eventuell, ob Modlight eingehende Verbindungen annehmen darf.
+Auch aus dem Netzwerk braucht jede Anfrage deinen ModLight-Schlüssel. Falsche Schlüssel bremst ModLight aus. Die Verbindung im lokalen Netz ist aber nicht verschlüsselt. Gib sie deshalb nur in Netzen frei, denen du vertraust, nicht im öffentlichen WLAN. Beim ersten Mal fragt macOS eventuell, ob ModLight eingehende Verbindungen annehmen darf.

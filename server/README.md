@@ -1,13 +1,13 @@
-# Modlight server
+# ModLight server
 
-The server mode of [Modlight](../README.md): the same gateway and pod lifecycle as the Mac app, as
-one container. Agents keep a model endpoint while your Mac is off; the Modlight app on the Mac
+The server mode of [ModLight](../README.md): the same gateway and pod lifecycle as the Mac app, as
+one container. Agents keep a model endpoint while your Mac is off; the ModLight app on the Mac
 controls the server (models, starts, limits, access keys) but does not have to be running.
 
 - **Gateway** on `/v1` for agents: OpenAI chat completions, completions and embeddings, the
   OpenAI Responses API (Codex) and the Anthropic Messages API (Claude Code). The `model` field picks
   the model; a stopped model is woken when an agent asks for it, after the spending limits allow it.
-- **Control API** on `/admin` for Modlight apps, described in [`spec/openapi.json`](../spec/openapi.json).
+- **Control API** on `/admin` for ModLight apps, described in [`spec/openapi.json`](../spec/openapi.json).
 - **Same rules as the Mac** for when pods stop: "runs until", idle stop, runtime ceiling, daily and
   monthly limits, deletion of unused stopped pods. Both implementations pass the same cases in
   [`spec/cases`](../spec/README.md).
@@ -25,7 +25,7 @@ On a machine with Docker, one command installs the server and shows how to conne
 curl -fsSL https://raw.githubusercontent.com/LOGIN-TB/modlight/main/server/install.sh | sh
 ```
 
-[`install.sh`](install.sh) uses the current folder when its compose file already runs the Modlight
+[`install.sh`](install.sh) uses the current folder when its compose file already runs the ModLight
 server, otherwise `./modlight` with this repository's [`docker-compose.yml`](docker-compose.yml). It
 pulls the current image, starts the server, waits until it answers and prints the box with address
 and pairing code. It writes the machine's private network address to `.env` as `HOST_IP`, so the box
@@ -66,7 +66,7 @@ docker exec <container> modlight-code   # a new code, printed in the same box
 docker exec <container> modlight-info   # the box again; while nothing is paired, with a valid code
 ```
 
-In the Modlight app choose **Add Server…** and enter the address and the code. Modlight then offers
+In the ModLight app choose **Add Server…** and enter the address and the code. ModLight then offers
 to bring the Mac's setup along: the RunPod API key and Hugging Face token, the limits and rules,
 and models with their pods (renamed to server pods, disk and all, so nothing is downloaded again).
 The RunPod key is stored encrypted on the server (AES-256-GCM, master key in the data volume) and
@@ -80,7 +80,7 @@ new code: `modlight-code` in the container's terminal.
 ## HTTPS
 
 The container speaks plain HTTP. Before it is reachable from the internet, put a reverse proxy with
-a certificate in front of it (Coolify, Traefik, Caddy). The Modlight app connects only to `https://`
+a certificate in front of it (Coolify, Traefik, Caddy). The ModLight app connects only to `https://`
 addresses, except `localhost` and private network addresses (10.x, 172.16–31.x, 192.168.x, `.local`),
 where it warns that the connection is unencrypted. The server itself creates no certificate.
 
@@ -109,7 +109,7 @@ running as before.
 
 | Key | Who holds it | Where it works |
 |---|---|---|
-| Device token (`mld-…`) | a paired Modlight app, in its keychain | `/admin` only |
+| Device token (`mld-…`) | a paired ModLight app, in its keychain | `/admin` only |
 | Access key (`ml-…`) | an agent or a machine, created in the app | `/v1` only, optionally limited to some models |
 | RunPod API key | the server, encrypted | RunPod |
 | Pod key | the server, encrypted, one per model | between the server and that model's pod |
