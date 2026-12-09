@@ -43,7 +43,7 @@ struct InfoButton: View {
 #Preview("Info button", traits: .fixedLayout(width: 360, height: 120)) {
     HStack {
         Text(verbatim: "Spending limits").font(.headline)
-        InfoButton(String("At a limit, Modlight stops this Mac's pods, does not start or wake them again, and refuses requests to Venice models until the next day or month."))
+        InfoButton(String("At a limit, ModLight stops this Mac's pods, does not start or wake them again, and refuses requests to Venice models until the next day or month."))
     }
     .padding()
 }
@@ -51,7 +51,7 @@ struct InfoButton: View {
 #Preview("Info button · dark", traits: .fixedLayout(width: 360, height: 120)) {
     HStack {
         Text(verbatim: "Last 30 days").font(.headline)
-        InfoButton(String("These figures are Modlight's own count."))
+        InfoButton(String("These figures are ModLight's own count."))
     }
     .padding()
     .preferredColorScheme(.dark)

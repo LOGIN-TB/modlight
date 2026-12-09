@@ -19,7 +19,7 @@ extension ModelProvider {
         case .hetzner: [
             String(localized: "1. Sign in to the Hetzner Console (or create a Hetzner account) and choose a project."),
             String(localized: "2. Open Inference in the project and create an inference token."),
-            String(localized: "3. A monthly limit for the token is optional. If you set one, enter it in Modlight as well, so it shows what is left."),
+            String(localized: "3. A monthly limit for the token is optional. If you set one, enter it in ModLight as well, so it shows what is left."),
             String(localized: "4. Copy the token and paste it here. Hetzner shows it only once."),
         ]
         case .runpod: []

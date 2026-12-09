@@ -371,39 +371,39 @@ public struct LocalGateway: Sendable {
     static func failure(for error: ModlightError, model: String) -> Failure {
         switch error {
         case .unknownModel:
-            return Failure(status: 404, message: "Modlight has no model named \"\(model)\". GET /v1/models lists them.", code: "model_not_found")
+            return Failure(status: 404, message: "ModLight has no model named \"\(model)\". GET /v1/models lists them.", code: "model_not_found")
         case .missingRunpodKey:
-            return Failure(status: 503, message: "Modlight has no RunPod API key yet. Open Modlight and finish setup.", code: "setup_incomplete")
+            return Failure(status: 503, message: "ModLight has no RunPod API key yet. Open ModLight and finish setup.", code: "setup_incomplete")
         case .limitReached(let which):
             let limit = which == "monthly-limit" ? "monthly" : "daily"
-            return Failure(status: 429, message: "Modlight's \(limit) spending limit is reached, so \(model) stays stopped. Raise the limit in Modlight → Costs.", code: "spend_limit")
+            return Failure(status: 429, message: "ModLight's \(limit) spending limit is reached, so \(model) stays stopped. Raise the limit in ModLight → Costs.", code: "spend_limit")
         case .noCapacity(let tried):
             return Failure(status: 503, message: "RunPod has no free card for \(model) right now (tried: \(tried.joined(separator: ", "))). Try again in a few minutes.", code: "no_capacity")
         case .noSuitableCard:
             return Failure(status: 503, message: "No RunPod card can hold \(model) with its configured context.", code: "no_suitable_card")
         case .notReadyInTime:
-            return Failure(status: 503, message: "\(model) is still starting. A new pod can take up to 25 minutes (the GPU host downloads the engine and the model); a resumed one about a minute. Try again shortly, or start it in Modlight beforehand.", code: "starting")
+            return Failure(status: 503, message: "\(model) is still starting. A new pod can take up to 25 minutes (the GPU host downloads the engine and the model); a resumed one about a minute. Try again shortly, or start it in ModLight beforehand.", code: "starting")
         case .wakeDisabled:
-            return Failure(status: 503, message: "\(model) is stopped. Start it in Modlight.", code: "stopped")
+            return Failure(status: 503, message: "\(model) is stopped. Start it in ModLight.", code: "stopped")
         case .runpod(let status, let message):
             return Failure(status: 502, message: "RunPod refused (\(status)): \(message.prefix(200))", code: "runpod_error")
         case .keychain(let message):
-            return Failure(status: 500, message: "Modlight could not read its keychain: \(message)", code: "keychain")
+            return Failure(status: 500, message: "ModLight could not read its keychain: \(message)", code: "keychain")
         case .managedElsewhere(let mac):
-            return Failure(status: 409, message: "\(model) is managed by another Mac (\(mac)) now. Use it there, or take it back in Modlight on this Mac.", code: "managed_elsewhere")
+            return Failure(status: 409, message: "\(model) is managed by another Mac (\(mac)) now. Use it there, or take it back in ModLight on this Mac.", code: "managed_elsewhere")
         case .hostBusy:
-            return Failure(status: 503, message: "The card on the machine of \(model)'s pod is taken right now, so it could not resume. Its disk with the model is kept, and Modlight keeps trying to resume it for half an hour. Try again in a few minutes, or start it on a new card in Modlight.", code: "host_busy")
+            return Failure(status: 503, message: "The card on the machine of \(model)'s pod is taken right now, so it could not resume. Its disk with the model is kept, and ModLight keeps trying to resume it for half an hour. Try again in a few minutes, or start it on a new card in ModLight.", code: "host_busy")
         case .cardTooExpensive(let wanted, let ceiling, _):
             let card = wanted.map { "\($0.name) at \(Self.dollars($0.pricePerHour))/h" } ?? "The chosen card"
-            return Failure(status: 503, message: "\(card) for \(model) is taken, and the free cards cost more than Modlight's price step allows. Nothing was booked; Modlight keeps trying for a card up to \(Self.dollars(ceiling))/h. Start it on a pricier card in Modlight, or try again later.", code: "card_too_expensive")
+            return Failure(status: 503, message: "\(card) for \(model) is taken, and the free cards cost more than ModLight's price step allows. Nothing was booked; ModLight keeps trying for a card up to \(Self.dollars(ceiling))/h. Start it on a pricier card in ModLight, or try again later.", code: "card_too_expensive")
         case .missingProviderKey(let provider):
-            return Failure(status: 503, message: "Modlight has no \(provider.displayName) API key yet. Add it in Modlight → Settings → Providers.", code: "setup_incomplete")
+            return Failure(status: 503, message: "ModLight has no \(provider.displayName) API key yet. Add it in ModLight → Settings → Providers.", code: "setup_incomplete")
         case .provider(let failure):
             return Failure(status: failure.status, message: failure.message, code: failure.code)
         case .unsupportedPath(let path, let provider):
             return Failure(status: 404, message: "\(model) runs at \(provider.displayName), which does not serve \(path). Use /v1/chat/completions, /v1/responses or /v1/messages.", code: "unsupported_endpoint")
         case .nameTaken, .modelLookup, .busy:
-            return Failure(status: 500, message: "Modlight could not serve \(model).", code: "internal")
+            return Failure(status: 500, message: "ModLight could not serve \(model).", code: "internal")
         }
     }
 
@@ -457,7 +457,7 @@ struct AuthMiddleware<Context: RequestContext>: RouterMiddleware {
     func handle(_ request: Request, context: Context, next: (Request, Context) async throws -> Response) async throws -> Response {
         if request.uri.path == "/" { return try await next(request, context) }
         guard let expected = key(), !expected.isEmpty else {
-            return LocalGateway.error(503, "Modlight has no gateway key yet. Open Modlight and finish setup.", code: "setup_incomplete")
+            return LocalGateway.error(503, "ModLight has no gateway key yet. Open ModLight and finish setup.", code: "setup_incomplete")
         }
         // `Authorization: Bearer` (OpenAI, Codex, Claude Code's ANTHROPIC_AUTH_TOKEN) or
         // `X-Api-Key` (Claude Code's ANTHROPIC_API_KEY).
@@ -467,7 +467,7 @@ struct AuthMiddleware<Context: RequestContext>: RouterMiddleware {
         guard Self.constantTimeEqual(given, expected) else {
             // A pause on every wrong key makes guessing slow, which matters once the network can reach us.
             try? await Task.sleep(for: .seconds(1))
-            return LocalGateway.error(401, "Wrong or missing API key. Copy it from Modlight → Connection.", code: "invalid_api_key",
+            return LocalGateway.error(401, "Wrong or missing API key. Copy it from ModLight → Connection.", code: "invalid_api_key",
                                       anthropic: request.uri.path.hasPrefix("/v1/messages"))
         }
         return try await next(request, context)

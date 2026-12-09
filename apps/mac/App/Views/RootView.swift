@@ -74,18 +74,18 @@ private struct Sidebar: View {
                     Label(server.entry.name, systemImage: "server.rack")
                 }
             }
-            Section("Modlight") {
+            Section("ModLight") {
                 Label("Settings", systemImage: "gearshape").tag(SidebarItem.settings)
                 Button { model.showingAddServer = true } label: { Label("Add Server…", systemImage: "plus.circle") }
                     .buttonStyle(.borderless)
-                    .help("Run models on a Modlight server, so agents can use them while this Mac is off")
+                    .help("Run models on a ModLight server, so agents can use them while this Mac is off")
             }
         }
         .listStyle(.sidebar)
         .safeAreaBar(edge: .bottom) {
             VStack(alignment: .leading, spacing: 4) {
                 GatewayStatusBadge()
-                Text("Modlight \(Format.appVersion)").font(.caption2).foregroundStyle(.tertiary)
+                Text("ModLight \(Format.appVersion)").font(.caption2).foregroundStyle(.tertiary)
                     .textSelection(.enabled)
             }
             .padding(.horizontal, 12).padding(.vertical, 8)
@@ -172,7 +172,7 @@ struct NoModelView: View {
     var body: some View {
         if !model.hasAnyProvider {
             ContentUnavailableView {
-                Label("Connect Modlight to a Provider", systemImage: "key")
+                Label("Connect ModLight to a Provider", systemImage: "key")
             } description: {
                 Text("RunPod for models on your own rented GPU, Venice or Hetzner for ready models billed per token. Setting up takes about a minute.")
             } actions: {
@@ -182,7 +182,7 @@ struct NoModelView: View {
             ContentUnavailableView {
                 Label("No Models Yet", systemImage: "cpu")
             } description: {
-                Text("Choose a model from Hugging Face for your own pod, or a ready model at Venice or Hetzner. Modlight shows what it costs.")
+                Text("Choose a model from Hugging Face for your own pod, or a ready model at Venice or Hetzner. ModLight shows what it costs.")
             } actions: {
                 Button("Add Model…") { model.showingAddModel = true }.buttonStyle(.glassProminent)
             }

@@ -12,7 +12,7 @@ struct ModlightApp: App {
                                                        updaterDelegate: nil, userDriverDelegate: nil)
 
     var body: some Scene {
-        Window("Modlight", id: "main") {
+        Window("ModLight", id: "main") {
             RootView()
                 .environment(model)
                 .onAppear {
@@ -55,22 +55,22 @@ struct ModlightApp: App {
                 Button("Copy OpenCode Configuration") { Pasteboard.copy(model.openCodeConfig(baseURL: model.localBaseURL)) }
             }
             CommandGroup(replacing: .help) {
-                Button("Modlight Help") { openWindow(id: "help") }
+                Button("ModLight Help") { openWindow(id: "help") }
                     .keyboardShortcut("?")
                 Button("Run Setup Again…") { model.showingSetup = true }
                 Divider()
                 Link("RunPod Console", destination: Links.runpodConsole)
-                Link("Modlight on GitHub", destination: Links.repository)
+                Link("ModLight on GitHub", destination: Links.repository)
             }
         }
 
-        Window("Move Modlight", id: "move") {
+        Window("Move ModLight", id: "move") {
             MoveToApplicationsView()
         }
         .windowResizability(.contentSize)
         .defaultLaunchBehavior(.suppressed)
 
-        Window("Modlight Help", id: "help") {
+        Window("ModLight Help", id: "help") {
             HelpView()
         }
         .defaultSize(width: 760, height: 620)

@@ -342,7 +342,7 @@ export class PodManager {
     }
     if (pod) {
       if (!pod.name.startsWith('modlight-') || pod.name.startsWith('modlight-srv-')) {
-        throw new AdoptRefused('That pod was not created by Modlight on a Mac.', 'not_a_mac_pod')
+        throw new AdoptRefused('That pod was not created by ModLight on a Mac.', 'not_a_mac_pod')
       }
       if (!['RUNNING', 'EXITED'].includes(pod.status)) {
         throw new AdoptRefused('The pod is starting or stopping. Try again when it runs or has stopped.', 'pod_busy')

@@ -1,4 +1,4 @@
-# Xcode project for the Modlight Mac app. Generated with `xcodegen generate` (tools/mac-build.sh
+# Xcode project for the ModLight Mac app. Generated with `xcodegen generate` (tools/mac-build.sh
 # does it); the .xcodeproj itself is not committed.
 name: Modlight
 options:
@@ -42,8 +42,8 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleName: Modlight
-        CFBundleDisplayName: Modlight
+        CFBundleName: ModLight
+        CFBundleDisplayName: ModLight
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: en

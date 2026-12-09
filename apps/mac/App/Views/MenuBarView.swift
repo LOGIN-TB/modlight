@@ -57,7 +57,7 @@ struct MenuBarView: View {
             LabeledContent("Today", value: Format.money(spend.todayUsd)).font(.callout).foregroundStyle(.secondary)
             Divider()
             HStack {
-                Button("Open Modlight") {
+                Button("Open ModLight") {
                     openWindow(id: "main")
                     NSApp.activate()
                 }

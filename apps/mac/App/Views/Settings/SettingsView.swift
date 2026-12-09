@@ -44,7 +44,7 @@ struct GeneralSettings: View {
         let settings = model.state.settings
         Form {
             Section {
-                Toggle("Open Modlight at login", isOn: Binding(get: { model.launchesAtLogin }, set: { model.launchesAtLogin = $0 }))
+                Toggle("Open ModLight at login", isOn: Binding(get: { model.launchesAtLogin }, set: { model.launchesAtLogin = $0 }))
             }
             Section {
                 Picker("Show money in", selection: Binding(get: { settings.currency },
@@ -56,7 +56,7 @@ struct GeneralSettings: View {
             } header: {
                 Text("Currency")
             } footer: {
-                Text("RunPod and Venice bill in US dollars, Hetzner in euros. Modlight converts at the European Central Bank's daily reference rate, so its figures can differ slightly from the invoices. Switching converts the spending limits too.")
+                Text("RunPod and Venice bill in US dollars, Hetzner in euros. ModLight converts at the European Central Bank's daily reference rate, so its figures can differ slightly from the invoices. Switching converts the spending limits too.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
@@ -88,7 +88,7 @@ struct CostSettings: View {
             } header: {
                 Text("Spending limits")
             } footer: {
-                Text("The limits cover pods and API models of every provider together. At a limit, Modlight stops this Mac's pods and refuses requests to API models until the next day or month. Leave a field empty for no limit.")
+                Text("The limits cover pods and API models of every provider together. At a limit, ModLight stops this Mac's pods and refuses requests to API models until the next day or month. Leave a field empty for no limit.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
@@ -96,7 +96,7 @@ struct CostSettings: View {
                     get: { settings.wakeOnRequest },
                     set: { v in Task { await model.updateSettings { $0.wakeOnRequest = v } } }))
             } footer: {
-                Text("Off: an agent gets an error until you start the model in Modlight. Pods only; API models need no start.")
+                Text("Off: an agent gets an error until you start the model in ModLight. Pods only; API models need no start.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
@@ -142,13 +142,13 @@ struct NetworkSettings: View {
                 Text("Network")
             } footer: {
                 Text(settings.allowLAN
-                     ? "Other computers connect with the address under Connection and the same key. The connection is not encrypted: use this only in networks you trust, not in public Wi-Fi. macOS may ask once whether Modlight may accept incoming connections."
+                     ? "Other computers connect with the address under Connection and the same key. The connection is not encrypted: use this only in networks you trust, not in public Wi-Fi. macOS may ask once whether ModLight may accept incoming connections."
                      : "Only programs on this Mac can connect. Switch on the local network to use your models from a second computer.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
-                LabeledContent("Modlight key", value: model.gatewayKey.map { String($0.prefix(7)) + "…" } ?? String(localized: "Not set"))
-                Button("Create New Modlight Key…") { confirmingNewKey = true }
+                LabeledContent("ModLight key", value: model.gatewayKey.map { String($0.prefix(7)) + "…" } ?? String(localized: "Not set"))
+                Button("Create New ModLight Key…") { confirmingNewKey = true }
             } header: {
                 Text("Access for agents")
             } footer: {
@@ -158,7 +158,7 @@ struct NetworkSettings: View {
         }
         .formStyle(.grouped)
         .onAppear { port = String(settings.gatewayPort) }
-        .confirmationDialog("Create a new Modlight key?", isPresented: $confirmingNewKey) {
+        .confirmationDialog("Create a new ModLight key?", isPresented: $confirmingNewKey) {
             Button("Create New Key", role: .destructive) { model.newGatewayKey() }
         } message: {
             Text("The current key stops working at once. Paste the new one into every agent's configuration.")

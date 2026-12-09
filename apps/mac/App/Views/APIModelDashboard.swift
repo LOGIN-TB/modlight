@@ -30,7 +30,7 @@ struct APIModelDetailView: View {
                                 outputUsd: price(\.output, today.completionTokens),
                                 hint: cacheHint(today), tint: tint)
                 } accessory: {
-                    InfoButton("An agent sends the whole conversation with every request, so input tokens dominate. Tokens the provider already has in its cache cost a fraction. Modlight sends a cache key per agent and system prompt so that requests land where the prefix is cached.")
+                    InfoButton("An agent sends the whole conversation with every request, so input tokens dominate. Tokens the provider already has in its cache cost a fraction. ModLight sends a cache key per agent and system prompt so that requests land where the prefix is cached.")
                 }
                 ViewThatFits(in: .horizontal) {
                     HStack(alignment: .top, spacing: 16) {
@@ -183,7 +183,7 @@ struct APIModelDetailView: View {
         let cached = pricing.cacheRead ?? pricing.input
         let at70 = usd((Double(today.promptTokens) * (0.3 * pricing.input + 0.7 * cached) + Double(today.completionTokens) * pricing.output) / 1_000_000, pricing)
         guard at70 < today.usd * 0.9 else { return nil }
-        return String(localized: "Only \(Self.percent(share)) of the input came from the cache. Modlight now sends a cache key per agent; at 70 % today would have cost about \(Format.money(at70)).")
+        return String(localized: "Only \(Self.percent(share)) of the input came from the cache. ModLight now sends a cache key per agent; at 70 % today would have cost about \(Format.money(at70)).")
     }
 
     // MARK: Live
@@ -332,7 +332,7 @@ struct APIModelDetailView: View {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(item.name).font(.body.monospaced()).textSelection(.enabled)
-                    Text("Same address and key as every other model. Claude Code works too; Modlight translates its requests.")
+                    Text("Same address and key as every other model. Claude Code works too; ModLight translates its requests.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()

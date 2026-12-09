@@ -82,15 +82,15 @@ struct CostsView: View {
                     }
                 } accessory: {
                     InfoButton(source == .local
-                               ? "At a limit, Modlight stops this Mac's pods, does not start or wake them again, and refuses requests to API models until the next day or month."
+                               ? "At a limit, ModLight stops this Mac's pods, does not start or wake them again, and refuses requests to API models until the next day or month."
                                : "At a limit, the server stops its pods, does not start or wake them again, and refuses requests to API models until the next day or month. Days are counted in the server's time zone.")
                 }
                 CardSection("Last 30 days") {
                     thirtyDays(split, byProvider)
                 } accessory: {
                     InfoButton(source == .local
-                               ? "These figures are Modlight's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside Modlight."
-                               : "These figures are the server's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside Modlight.")
+                               ? "These figures are ModLight's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside ModLight."
+                               : "These figures are the server's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside ModLight.")
                 }
                 if !apiModels.isEmpty {
                     CardSection("API models this month") { apiRanking }
@@ -111,7 +111,7 @@ struct CostsView: View {
                             }
                         }
                     } accessory: {
-                        InfoButton("Running models are billed for the GPU and their storage. A stopped model costs nothing unless it keeps its disk: RunPod bills that disk by the hour (0.20 USD per GB and month) until Modlight deletes it after \(model.deleteStoppedAfterDays(in: source)) days without use. These costs are included in the figures above.")
+                        InfoButton("Running models are billed for the GPU and their storage. A stopped model costs nothing unless it keeps its disk: RunPod bills that disk by the hour (0.20 USD per GB and month) until ModLight deletes it after \(model.deleteStoppedAfterDays(in: source)) days without use. These costs are included in the figures above.")
                     }
                 }
                 HStack(spacing: 16) {

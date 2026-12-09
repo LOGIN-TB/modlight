@@ -84,10 +84,10 @@ struct MenuBarLamp: Equatable {
     var accessibilityText: String {
         let names = apiProviders.map(\.displayName).joined(separator: ", ")
         switch (podActive, apiProviders.isEmpty) {
-        case (false, true): return String(localized: "Modlight: nothing running")
-        case (true, true): return String(localized: "Modlight: pods running")
-        case (false, false): return String(localized: "Modlight: requests to \(names) running")
-        case (true, false): return String(localized: "Modlight: pods running, requests to \(names) running")
+        case (false, true): return String(localized: "ModLight: nothing running")
+        case (true, true): return String(localized: "ModLight: pods running")
+        case (false, false): return String(localized: "ModLight: requests to \(names) running")
+        case (true, false): return String(localized: "ModLight: pods running, requests to \(names) running")
         }
     }
 }

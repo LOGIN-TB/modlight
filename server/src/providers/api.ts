@@ -150,10 +150,10 @@ export function providerFailure(provider: ModelProvider, status: number, text: s
   }
   // Hetzner answers 401 for an unknown model name too, by design.
   if ((status === 401 || status === 403) && provider === 'hetzner') {
-    return { status: 502, code: 'provider_auth', message: `${name} refused the request (${status}): the server's token is not valid, or the model name is unknown (names are case-sensitive). Check the token in the Modlight app under this server.` }
+    return { status: 502, code: 'provider_auth', message: `${name} refused the request (${status}): the server's token is not valid, or the model name is unknown (names are case-sensitive). Check the token in the ModLight app under this server.` }
   }
   if (status === 401 || status === 403) {
-    return { status: 502, code: 'provider_auth', message: `${name} refused the server's API key (${status}). Check it in the Modlight app under this server.` }
+    return { status: 502, code: 'provider_auth', message: `${name} refused the server's API key (${status}). Check it in the ModLight app under this server.` }
   }
   if (status === 429) return { status: 429, code: 'provider_rate_limit', message: `${name} is rate-limiting this key. Try again in a moment.` }
   const shown = detail ? detail.slice(0, 300) : 'no details'

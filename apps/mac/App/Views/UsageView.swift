@@ -42,7 +42,7 @@ struct UsageSection: View {
     /// Before the first sample: still starting, or a pod whose watchdog predates telemetry.
     private var waitingText: String {
         if run.phase == .ready, run.lastHeartbeatAt != nil {
-            return String(localized: "This pod was created by an earlier Modlight version and reports no usage. It will after the model is started on a new pod.")
+            return String(localized: "This pod was created by an earlier ModLight version and reports no usage. It will after the model is started on a new pod.")
         }
         return String(localized: "Usage appears once the pod answers.")
     }

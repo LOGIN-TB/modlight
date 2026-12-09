@@ -22,7 +22,7 @@ const RULE = '═'.repeat(72)
 const TEXT = {
   en: {
     title: (v: string) => `MODLIGHT SERVER ${v} – CONNECTION`,
-    address: 'Address for the Modlight app',
+    address: 'Address for the ModLight app',
     domain: 'your domain',
     cloud: 'ModLight Cloud, reachable from anywhere',
     coolify: 'Coolify domain',
@@ -40,12 +40,12 @@ const TEXT = {
     expired: 'expired: create a new one (see below)',
     paired: 'Already paired. For another Mac: Server Settings › Pair Another Mac… in a paired app,',
     paired2: 'or the command below.',
-    steps: 'In the Modlight app: Add Server…, then enter the address and the pairing code.',
+    steps: 'In the ModLight app: Add Server…, then enter the address and the pairing code.',
     newCode: (container: string) => `New pairing code: docker exec ${container} modlight-code`,
   },
   de: {
     title: (v: string) => `MODLIGHT-SERVER ${v} – VERBINDUNG`,
-    address: 'Adresse für die Modlight-App',
+    address: 'Adresse für die ModLight-App',
     domain: 'deine Domain',
     cloud: 'ModLight Cloud, von überall erreichbar',
     coolify: 'Coolify-Domain',
@@ -63,7 +63,7 @@ const TEXT = {
     expired: 'abgelaufen: neuen erzeugen (siehe unten)',
     paired: 'Schon gekoppelt. Für einen weiteren Mac: in einer gekoppelten App Server-Einstellungen › Weiteren Mac koppeln …,',
     paired2: 'oder der Befehl unten.',
-    steps: 'In der Modlight-App: Server hinzufügen …, dann Adresse und Kopplungscode eingeben.',
+    steps: 'In der ModLight-App: Server hinzufügen …, dann Adresse und Kopplungscode eingeben.',
     newCode: (container: string) => `Neuer Kopplungscode: docker exec ${container} modlight-code`,
   },
 } as const

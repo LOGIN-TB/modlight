@@ -385,7 +385,7 @@ struct TakeOverFlowTests {
         let second = try #require(await a.manager.state().run(model.id).podId)
         await runpod.rename(second, to: "modlight-srv-coder")
         await a.manager.tick()
-        #expect(await a.manager.state().run(model.id).managedBy == "Modlight server")
+        #expect(await a.manager.state().run(model.id).managedBy == "ModLight server")
         #expect(await runpod.name(of: second) == "modlight-srv-coder", "not renamed back to this Mac")
     }
 

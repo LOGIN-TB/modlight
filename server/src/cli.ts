@@ -62,8 +62,8 @@ async function cloudCommand(argument: string): Promise<number> {
     try {
       const info = await cloud.activate(argument, 'modlight-cloud')
       console.log(de
-        ? `Aktiviert. In etwa 30 Sekunden ist dieser Server erreichbar unter\n  ${info.url}\nIn Claude Code, Codex oder Hermes diese Adresse und einen Zugangsschlüssel aus der Modlight-App eintragen.`
-        : `Activated. In about 30 seconds this server is reachable at\n  ${info.url}\nEnter this address and an access key from the Modlight app in Claude Code, Codex or Hermes.`)
+        ? `Aktiviert. In etwa 30 Sekunden ist dieser Server erreichbar unter\n  ${info.url}\nIn Claude Code, Codex oder Hermes diese Adresse und einen Zugangsschlüssel aus der ModLight-App eintragen.`
+        : `Activated. In about 30 seconds this server is reachable at\n  ${info.url}\nEnter this address and an access key from the ModLight app in Claude Code, Codex or Hermes.`)
       return 0
     } catch (error) {
       console.error((error as Error).message)

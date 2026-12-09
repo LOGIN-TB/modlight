@@ -59,7 +59,7 @@ struct ConnectionView: View {
             } header: {
                 Text("Connect your agent")
             } footer: {
-                Text("In your coding agent (OpenCode, Cline, Aider, pi, …) choose a custom or OpenAI-compatible provider and enter these three values. A stopped model starts by itself when an agent asks for it; a new pod then needs up to 25 minutes, so start a new model in Modlight first.")
+                Text("In your coding agent (OpenCode, Cline, Aider, pi, …) choose a custom or OpenAI-compatible provider and enter these three values. A stopped model starts by itself when an agent asks for it; a new pod then needs up to 25 minutes, so start a new model in ModLight first.")
                     .font(.caption).foregroundStyle(.secondary)
             }
 
@@ -77,7 +77,7 @@ struct ConnectionView: View {
                     .padding(.top, 6)
                 }
             } footer: {
-                Text("These files contain your Modlight key. Keep them in your home folder, never in a project repository.")
+                Text("These files contain your ModLight key. Keep them in your home folder, never in a project repository.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -217,7 +217,7 @@ struct AgentConfigPanel<Accessory: View>: View {
             warnings.append(String(localized: "\(item.name) has no tool calls, so the agent cannot edit files or run commands with it."))
         }
         if agent == .claudeCode {
-            warnings.append(String(localized: "Anthropic does not officially support other models in Claude Code. It works through Modlight's Anthropic-compatible route, but web search and some newer features do not."))
+            warnings.append(String(localized: "Anthropic does not officially support other models in Claude Code. It works through ModLight's Anthropic-compatible route, but web search and some newer features do not."))
         }
         return warnings
     }
@@ -238,10 +238,10 @@ struct AgentConfigPanel<Accessory: View>: View {
                            content: configs.pi(baseURL: baseURL), folder: ".pi/agent")]
         case .claudeCode:
             [ConfigSnippet(id: "claude-once", title: String(localized: "Once, in a terminal"),
-                           hint: String(localized: "Starts Claude Code with Modlight in this terminal. Plain claude keeps your normal login."),
+                           hint: String(localized: "Starts Claude Code with ModLight in this terminal. Plain claude keeps your normal login."),
                            content: configs.claudeCodeOnce(baseURL: baseURL, model: agentModel)),
              ConfigSnippet(id: "claude-function", title: String(localized: "Permanently as \(claudeFunction)"),
-                           hint: String(localized: "Add to ~/.zshrc and open a new terminal; from then on \(claudeFunction) starts Claude Code with Modlight."),
+                           hint: String(localized: "Add to ~/.zshrc and open a new terminal; from then on \(claudeFunction) starts Claude Code with ModLight."),
                            content: configs.claudeCodeFunction(baseURL: baseURL, model: agentModel))]
         case .codex:
             [ConfigSnippet(id: "codex-provider", title: String(localized: "1. Provider for ~/.codex/config.toml"),
