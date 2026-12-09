@@ -3,6 +3,8 @@ import { serverSettings, type ServerSettings, type SettingsPatch } from '../mode
 import { convert, type ExchangeRates, FALLBACK_RATES } from '../providers/currency.ts'
 
 export type SecretName = 'runpodApiKey' | 'huggingFaceToken' | 'veniceApiKey' | 'hetznerApiKey'
+  /** ModLight Cloud (0.15): the tunnel's private key and the instance token. Never sent to an app. */
+  | 'cloudWireguardKey' | 'cloudInstanceToken'
 import type { Db } from './db.ts'
 
 /** The server's settings: plain values as one JSON row, secrets encrypted and never read back out. */
@@ -51,6 +53,11 @@ export class SettingsStore {
     } catch {
       return null
     }
+  }
+
+  /** Stores a secret the server keeps for itself (not one an app sets); empty removes it. */
+  storeSecret(name: SecretName, value: string): void {
+    this.setSecret(name, value)
   }
 
   private setSecret(name: string, value: string): void {

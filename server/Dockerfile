@@ -1,5 +1,16 @@
 # Modlight server. Build from the repository root (it needs spec/):
 #   docker build -f server/Dockerfile -t modlight-server .
+# wireproxy: WireGuard in user space, for ModLight Cloud's tunnel. Built from a pinned tag, for the
+# platform being built (amd64 or arm64), without cgo so it runs on the slim image.
+FROM --platform=$BUILDPLATFORM golang:1.26-bookworm AS wireproxy
+ARG TARGETOS
+ARG TARGETARCH
+ARG WIREPROXY_VERSION=v1.1.3
+RUN git clone --depth 1 --branch "$WIREPROXY_VERSION" https://github.com/windtf/wireproxy /src \
+ && cd /src \
+ && CGO_ENABLED=0 GOOS="${TARGETOS:-linux}" GOARCH="${TARGETARCH:-amd64}" \
+    go build -trimpath -ldflags "-s -w" -o /out/wireproxy ./cmd/wireproxy
+
 FROM node:24-bookworm-slim AS deps
 WORKDIR /app/server
 COPY server/package.json server/package-lock.json ./
@@ -13,16 +24,19 @@ ENV NODE_ENV=production DATA_DIR=/data PORT=8080 SPEC_DIR=/app/spec
 RUN apt-get update \
  && apt-get install -y --no-install-recommends tini \
  && rm -rf /var/lib/apt/lists/*
+COPY --from=wireproxy /out/wireproxy /usr/local/bin/wireproxy
 COPY --from=deps /app/server/node_modules ./server/node_modules
 COPY server/package.json ./server/
 COPY server/src ./server/src
 # The shared rules: GPU table, regions, the pod's start script and watchdog.
 COPY spec/data ./spec/data
 COPY spec/pod ./spec/pod
-# `docker exec <container> modlight-code`: a new pairing code; `modlight-info`: the connection box.
+# `docker exec <container> modlight-code`: a new pairing code; `modlight-info`: the connection box;
+# `modlight-cloud <CODE> | status | disconnect`: ModLight Cloud.
 RUN printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/src/cli.ts new-code\n' > /usr/local/bin/modlight-code \
  && printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/src/cli.ts info\n' > /usr/local/bin/modlight-info \
- && chmod 755 /usr/local/bin/modlight-code /usr/local/bin/modlight-info
+ && printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/src/cli.ts cloud "$@"\n' > /usr/local/bin/modlight-cloud \
+ && chmod 755 /usr/local/bin/modlight-code /usr/local/bin/modlight-info /usr/local/bin/modlight-cloud
 RUN mkdir -p /data && chown -R node:node /data
 USER node
 VOLUME ["/data"]

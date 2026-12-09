@@ -84,12 +84,33 @@ a certificate in front of it (Coolify, Traefik, Caddy). The Modlight app connect
 addresses, except `localhost` and private network addresses (10.x, 172.16–31.x, 192.168.x, `.local`),
 where it warns that the connection is unencrypted. The server itself creates no certificate.
 
+## ModLight Cloud
+
+Without a public IP, domain or open port: ModLight Cloud (an optional yearly subscription at
+[modlight.ai](https://modlight.ai)) gives the server an address such as
+`https://blue-falcon.modlight.cloud`. The server opens a WireGuard tunnel to modlight.cloud itself,
+with [wireproxy](https://github.com/windtf/wireproxy) in user space: no `NET_ADMIN`, no
+`/dev/net/tun`, no route into your network. The tunnel only accepts TCP on port 8080 of its own
+address and hands it to the server on `127.0.0.1`.
+
+```bash
+docker exec <container> modlight-cloud MLC-XXXXX-XXXXX-XXXXX-X   # activate
+docker exec <container> modlight-cloud status
+docker exec <container> modlight-cloud disconnect
+```
+
+Or `MODLIGHT_CLOUD_CODE` in the environment (activates once, on the first start), or
+**Server Settings → ModLight Cloud** in the app. The server makes a key pair and sends only the
+public half; the private key stays in the data volume, encrypted with the master key. It reports to
+modlight.cloud every six hours; when the subscription ends, the tunnel closes and the server keeps
+running as before.
+
 ## Keys
 
 | Key | Who holds it | Where it works |
 |---|---|---|
-| Device token (`pld-…`) | a paired Modlight app, in its keychain | `/admin` only |
-| Access key (`pl-…`) | an agent or a machine, created in the app | `/v1` only, optionally limited to some models |
+| Device token (`mld-…`) | a paired Modlight app, in its keychain | `/admin` only |
+| Access key (`ml-…`) | an agent or a machine, created in the app | `/v1` only, optionally limited to some models |
 | RunPod API key | the server, encrypted | RunPod |
 | Pod key | the server, encrypted, one per model | between the server and that model's pod |
 
@@ -109,6 +130,10 @@ Tokens are stored as SHA-256 hashes. A wrong key costs one second, so guessing i
 | `HOST_IP`, `HOST_PORT` | | the machine's LAN address and published port, for the connection box |
 | `PUBLIC_IP_LOOKUP` | `true` | `false`: do not ask api.ipify.org for the public IP at start |
 | `MODLIGHT_LANG` | `en` | `de`: the connection box in German |
+| `MODLIGHT_CLOUD_CODE` | | activates ModLight Cloud once with this code |
+| `MODLIGHT_CLOUD_URL` | `https://modlight.cloud` | the cloud API, e.g. a staging instance |
+| `CLOUD_INFO_ADDRESS` | `127.0.0.1:9101` | where wireproxy reports the tunnel's state, loopback only |
+| `WIREPROXY_BIN` | `wireproxy` | the wireproxy program |
 | `TRUST_PROXY` | `true` | read the client address from `X-Forwarded-For` |
 | `LOG_LEVEL` | `info` | |
 

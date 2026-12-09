@@ -11,6 +11,9 @@ import { audit, type Db } from '../store/db.ts'
 import type { SettingsStore } from '../store/settings.ts'
 import { NameTakenError, type StateStore } from '../store/state.ts'
 import { presentedKey } from '../gateway/routes.ts'
+import { CloudError } from '../cloud/client.ts'
+import { activateBody } from '../cloud/model.ts'
+import type { CloudService } from '../cloud/service.ts'
 
 // The control API for Modlight apps: pairing, settings, models, runs, client tokens. Every
 // /admin route needs a device token; a client token is refused here, as a device token is on /v1.
@@ -26,6 +29,7 @@ interface Deps {
   settings: SettingsStore
   store: StateStore
   manager: PodManager
+  cloud: CloudService
   fetch?: typeof fetch
   runpodBase?: string
   wrongKeyDelayMs?: number
@@ -47,12 +51,16 @@ const verifyVeniceBody = z.object({ veniceApiKey: z.string().optional() })
 const verifyProviderBody = z.object({ apiKey: z.string().optional() })
 const adoptBody = z.object({ model: modlightModel, podKey: z.string().min(16).max(200), podId: z.string().min(1).max(64).nullish() })
 
+const CLOUD_STATUS = {
+  invalid_code: 422, subscription_inactive: 402, rate_limited: 429, unauthorized: 409, unreachable: 502, bad_answer: 502,
+} as const
+
 function problem(reply: FastifyReply, status: number, message: string, code: string): FastifyReply {
   return reply.code(status).send({ error: { message, code } })
 }
 
 export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<void> {
-  const { tokens, pairing, settings, store, manager } = deps
+  const { tokens, pairing, settings, store, manager, cloud } = deps
   const delay = deps.wrongKeyDelayMs ?? 1000
 
   app.get('/health', async () => ({ status: 'ok', name: 'Modlight', version: VERSION, paired: tokens.activeDevices() > 0 }))
@@ -86,6 +94,7 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
       }
       if (error instanceof NameTakenError) return problem(reply, 409, error.message, 'name_taken')
       if (error instanceof AdoptRefused) return problem(reply, 409, error.message, error.code)
+      if (error instanceof CloudError) return problem(reply, CLOUD_STATUS[error.code], error.message, error.code)
       if (error instanceof z.ZodError) return problem(reply, 400, z.prettifyError(error), 'invalid_request')
       const status = (error as { statusCode?: number }).statusCode ?? 500
       return problem(reply, status, (error as Error).message, status === 500 ? 'internal' : 'invalid_request')
@@ -123,6 +132,7 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
       apiTelemetry: manager.apiTelemetry(),
       veniceAccount: manager.veniceAccount(),
       accounts: manager.accounts(),
+      cloud: cloud.info(),
     }))
 
     admin.get('/admin/settings', async () => publicSettings())
@@ -280,6 +290,19 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
     admin.post('/admin/pair/new-code', async (request) => {
       audit(deps.db, actor(request), 'pairing code created')
       return pairing.issue()
+    })
+
+    // ModLight Cloud (0.15): the address under modlight.cloud, through a tunnel this server opens.
+    admin.get('/admin/cloud', async () => cloud.info())
+
+    admin.post('/admin/cloud/activate', async (request) => {
+      const body = activateBody.parse(request.body ?? {})
+      return cloud.activate(body.code, actor(request))
+    })
+
+    admin.post('/admin/cloud/disconnect', async (request, reply) => {
+      await cloud.disconnect(actor(request))
+      return reply.code(204).send()
     })
 
     admin.get('/admin/activity', async () =>

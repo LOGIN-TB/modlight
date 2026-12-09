@@ -130,6 +130,52 @@ public struct ServerSettings: Codable, Sendable, Equatable {
     }
 }
 
+/// ModLight Cloud on a server (0.15): the address under modlight.cloud it is reachable at through
+/// a tunnel it opens itself, the subscription as the cloud last reported it, and the tunnel.
+public struct CloudStatus: Codable, Sendable, Equatable {
+    public enum Subscription: String, Codable, Sendable {
+        case active, grace, expired
+        /// The cloud no longer knows this server: activated elsewhere, or its code was renewed.
+        case replaced
+    }
+    public enum Tunnel: String, Codable, Sendable { case off, connecting, connected, error }
+
+    public var activated: Bool
+    /// `https://<name>.modlight.cloud`, nil before activation.
+    public var url: String?
+    public var status: Subscription?
+    public var tunnel: Tunnel
+    public var lastHandshakeAt: Date?
+    public var lastHeartbeatAt: Date?
+    public var activatedAt: Date?
+    public var lastError: String?
+    /// Where the subscription is managed.
+    public var accountUrl: String
+
+    public init(activated: Bool = false, url: String? = nil, status: Subscription? = nil, tunnel: Tunnel = .off,
+                lastHandshakeAt: Date? = nil, lastHeartbeatAt: Date? = nil, activatedAt: Date? = nil,
+                lastError: String? = nil, accountUrl: String = "https://modlight.cloud") {
+        self.activated = activated
+        self.url = url
+        self.status = status
+        self.tunnel = tunnel
+        self.lastHandshakeAt = lastHandshakeAt
+        self.lastHeartbeatAt = lastHeartbeatAt
+        self.activatedAt = activatedAt
+        self.lastError = lastError
+        self.accountUrl = accountUrl
+    }
+
+    /// The root address agents reach from anywhere, while the subscription carries it.
+    public var reachableURL: String? {
+        guard let url, status == .active || status == .grace else { return nil }
+        return url.trimmingTrailingSlash
+    }
+
+    /// The address agents use through the cloud, with `/v1`.
+    public var gatewayURL: String? { reachableURL.map { $0 + "/v1" } }
+}
+
 /// One poll of `/admin/state`: everything the app shows for a server.
 public struct ServerSnapshot: Sendable, Equatable {
     public var version: String
@@ -157,6 +203,8 @@ public struct ServerSnapshot: Sendable, Equatable {
     /// Each API model's requests of the last 30 minutes and latest rate limit. Empty before 0.12.
     public var apiSamples: [UUID: [APIRequestSample]] = [:]
     public var apiRateLimits: [UUID: APIRateLimit] = [:]
+    /// ModLight Cloud on this server. Nil from a server before 0.15.
+    public var cloud: CloudStatus?
 
     public func run(_ id: UUID) -> ModelRun { runs[id] ?? ModelRun() }
 
@@ -179,7 +227,7 @@ public struct ServerSnapshot: Sendable, Equatable {
 
 extension ServerSnapshot: Decodable {
     private enum Keys: String, CodingKey {
-        case version, serverTime, models, runs, settings, spendByDay, spend, costPerHour, lastClientRequestAt, telemetry, balance, apiUsage, veniceAccount, accounts, apiUsageByHour, apiTelemetry
+        case version, serverTime, models, runs, settings, spendByDay, spend, costPerHour, lastClientRequestAt, telemetry, balance, apiUsage, veniceAccount, accounts, apiUsageByHour, apiTelemetry, cloud
     }
 
     private struct LiveEntry: Decodable {
@@ -210,6 +258,7 @@ extension ServerSnapshot: Decodable {
             accounts["venice"] = venice
         }
         apiUsageByHour = (try? c.decodeIfPresent([String: [String: APIUsageTotals]].self, forKey: .apiUsageByHour)) ?? [:]
+        cloud = try? c.decodeIfPresent(CloudStatus.self, forKey: .cloud)
         let live = (try? c.decodeIfPresent([String: LiveEntry].self, forKey: .apiTelemetry)) ?? [:]
         for (key, entry) in live {
             guard let id = UUID(uuidString: key) else { continue }
@@ -458,6 +507,22 @@ public struct ServerClient: Sendable {
 
     public func newPairingCode() async throws(ServerError) -> PairingCode {
         try decode(PairingCode.self, from: try await call("POST", "/admin/pair/new-code"))
+    }
+
+    // MARK: ModLight Cloud
+
+    public func cloud() async throws(ServerError) -> CloudStatus {
+        try decode(CloudStatus.self, from: try await call("GET", "/admin/cloud"))
+    }
+
+    /// Activates with a code from modlight.cloud. Refusals come back as `.refused` with the codes
+    /// `invalid_code`, `subscription_inactive`, `rate_limited` or `unreachable`.
+    public func activateCloud(code: String) async throws(ServerError) -> CloudStatus {
+        try decode(CloudStatus.self, from: try await call("POST", "/admin/cloud/activate", body: ["code": code], timeout: 45))
+    }
+
+    public func disconnectCloud() async throws(ServerError) {
+        _ = try await call("POST", "/admin/cloud/disconnect", timeout: 30)
     }
 
     // MARK: HTTP

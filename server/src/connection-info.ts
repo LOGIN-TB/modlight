@@ -12,6 +12,8 @@ export interface ConnectionInput {
   port: number
   code: { code: string; expiresAt: string } | null
   publicIp: string | null
+  /** The ModLight Cloud address while the subscription carries it. */
+  cloudUrl?: string | null
   now?: Date
 }
 
@@ -22,6 +24,7 @@ const TEXT = {
     title: (v: string) => `MODLIGHT SERVER ${v} – CONNECTION`,
     address: 'Address for the Modlight app',
     domain: 'your domain',
+    cloud: 'ModLight Cloud, reachable from anywhere',
     coolify: 'Coolify domain',
     plainHttp: 'This address is plain http. The app only accepts https here: give the service an https domain.',
     lan: 'your network only, unencrypted',
@@ -44,6 +47,7 @@ const TEXT = {
     title: (v: string) => `MODLIGHT-SERVER ${v} – VERBINDUNG`,
     address: 'Adresse für die Modlight-App',
     domain: 'deine Domain',
+    cloud: 'ModLight Cloud, von überall erreichbar',
     coolify: 'Coolify-Domain',
     plainHttp: 'Diese Adresse ist nur http. Die App verlangt hier https: gib dem Dienst eine https-Domain.',
     lan: 'nur im eigenen Netz, unverschlüsselt',
@@ -118,6 +122,8 @@ export function connectionInfo(input: ConnectionInput): string[] {
   const container = env.HOSTNAME?.trim() || '<container>'
   const lines: string[] = ['', RULE, `  ${t.title(version)}`, RULE, '', `  ${t.address}`]
 
+  const cloudUrl = input.cloudUrl ?? null
+  if (cloudUrl) lines.push(`    ${cloudUrl}   (${t.cloud})`)
   const published = publicUrl(env)
   if (published) {
     lines.push(`    ${published.url}   (${published.source === 'own' ? t.domain : t.coolify})`)
@@ -126,11 +132,11 @@ export function connectionInfo(input: ConnectionInput): string[] {
   const hostIp = env.HOST_IP?.trim()
   if (hostIp) {
     lines.push(`    http://${hostIp.includes(':') ? `[${hostIp}]` : hostIp}:${hostPort}   (${t.lan})`)
-  } else if (!published) {
+  } else if (!published && !cloudUrl) {
     lines.push(`    ${t.lanUnknown(hostPort)}`, `    ${t.lanUnknown2}`)
   }
   const httpsPublished = published?.url.startsWith('https://') ?? false
-  if (publicIp && !httpsPublished) {
+  if (publicIp && !httpsPublished && !cloudUrl) {
     lines.push('', `    ${t.publicIp(publicIp)}`, ...t.publicHow(String(port)).map((l) => `    ${l}`))
   }
 
