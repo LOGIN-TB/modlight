@@ -29,7 +29,7 @@ build_number="$(sed -n 's/^ *CURRENT_PROJECT_VERSION: "\(.*\)"/\1/p' "$mac/proje
 app="$out/export/Modlight.app"
 dmg="$out/Modlight-$version.dmg"
 
-echo "==> Modlight $version ($build_number)"
+echo "==> ModLight $version ($build_number)"
 # The app shows this version in its sidebar, settings and menu bar. A release tag on this commit
 # must name the same version, so the number users see is the one they downloaded.
 tag="$(git -C "$root" describe --tags --exact-match HEAD 2>/dev/null || true)"
@@ -99,7 +99,7 @@ tiffutil -cathidpicheck "$assets/background.png" "$assets/background@2x.png" -ou
 venv="$root/build/dmg-venv"
 [[ -x "$venv/bin/dmgbuild" ]] || { python3 -m venv "$venv" && "$venv/bin/pip" install --quiet "dmgbuild==1.6.5"; }
 "$venv/bin/dmgbuild" -s "$root/tools/dmg/settings.py" -D app="$app" -D background="$assets/background.tiff" \
-  "Modlight" "$dmg" >/dev/null
+  "ModLight" "$dmg" >/dev/null
 codesign --sign "Developer ID Application" --timestamp "$dmg"
 
 echo "==> Notarising the disk image"
@@ -120,9 +120,9 @@ cat > "$out/appcast.xml" <<XML
 <?xml version="1.0" encoding="utf-8"?>
 <rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
   <channel>
-    <title>Modlight</title>
+    <title>ModLight</title>
     <item>
-      <title>Modlight $version</title>
+      <title>ModLight $version</title>
       <pubDate>$(LC_ALL=C date -u "+%a, %d %b %Y %H:%M:%S +0000")</pubDate>
       <sparkle:version>$build_number</sparkle:version>
       <sparkle:shortVersionString>$version</sparkle:shortVersionString>
