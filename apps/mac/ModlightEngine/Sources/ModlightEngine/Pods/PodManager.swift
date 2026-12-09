@@ -532,11 +532,11 @@ public actor PodManager {
             let content = record.env.flatMap(ModelRecord.decode)
             var pod: RunpodPod?
             if let podId = content?.podId { pod = try? await client.pod(id: podId) }
-            guard let fresh = ForeignPod(record: record, pod: pod) else { throw ModlightError.runpod(status: 0, message: "not a Modlight model") }
+            guard let fresh = ForeignPod(record: record, pod: pod) else { throw ModlightError.runpod(status: 0, message: "not a ModLight model") }
             current = fresh
         } else if let podId = foreign.podId {
             let pod = try await runpod { try await client.pod(id: podId) }
-            guard let fresh = ForeignPod(pod) else { throw ModlightError.runpod(status: 0, message: "not a Modlight pod") }
+            guard let fresh = ForeignPod(pod) else { throw ModlightError.runpod(status: 0, message: "not a ModLight pod") }
             current = fresh
         }
 
@@ -999,7 +999,7 @@ public actor PodManager {
         // A server took the model over (its pods are named modlight-srv-…): let go, never claim it back.
         if pod.name.hasPrefix(PodOwner.serverPrefix) {
             samples[id] = nil
-            try? await updateRun(id) { $0.managedBy = "Modlight server"; $0.engineReady = false; $0.phase = .stopped; $0.podStatus = pod.status }
+            try? await updateRun(id) { $0.managedBy = "ModLight server"; $0.engineReady = false; $0.phase = .stopped; $0.podStatus = pod.status }
             return
         }
 

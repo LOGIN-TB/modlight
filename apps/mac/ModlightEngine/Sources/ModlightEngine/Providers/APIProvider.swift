@@ -515,11 +515,11 @@ public enum APIForward {
         // Hetzner answers 401 for an unknown model name too, by design.
         if (status == 401 || status == 403), provider == .hetzner {
             return ProviderFailure(status: 502, code: "provider_auth",
-                                   message: "\(name) refused the request (\(status)): the token is not valid, or the model name is unknown (names are case-sensitive). Check the token in Modlight → Settings → Providers → \(name).")
+                                   message: "\(name) refused the request (\(status)): the token is not valid, or the model name is unknown (names are case-sensitive). Check the token in ModLight → Settings → Providers → \(name).")
         }
         if status == 401 || status == 403 {
             return ProviderFailure(status: 502, code: "provider_auth",
-                                   message: "\(name) refused Modlight's API key (\(status)). Check it in Modlight → Settings → Providers → \(name).")
+                                   message: "\(name) refused ModLight's API key (\(status)). Check it in ModLight → Settings → Providers → \(name).")
         }
         if status == 429 {
             return ProviderFailure(status: 429, code: "provider_rate_limit",

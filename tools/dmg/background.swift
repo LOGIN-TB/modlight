@@ -48,11 +48,11 @@ func render(scale: CGFloat) -> Data {
         NSAttributedString(string: text, attributes: attributes)
             .draw(in: CGRect(x: 0, y: y, width: 660, height: size * 1.4))
     }
-    centered("Zum Installieren Modlight in den Programme-Ordner ziehen", y: 336, size: 17, weight: .semibold,
+    centered("Zum Installieren ModLight in den Programme-Ordner ziehen", y: 336, size: 17, weight: .semibold,
              color: NSColor(red: 0.08, green: 0.16, blue: 0.22, alpha: 1))
-    centered("Drag Modlight to Applications to install", y: 312, size: 13, weight: .regular,
+    centered("Drag ModLight to Applications to install", y: 312, size: 13, weight: .regular,
              color: NSColor(red: 0.25, green: 0.33, blue: 0.38, alpha: 1))
-    centered("Open models, one endpoint · Modlight is not affiliated with RunPod or Venice", y: 22, size: 11, weight: .regular,
+    centered("Open models, one endpoint · ModLight is not affiliated with RunPod or Venice", y: 22, size: 11, weight: .regular,
              color: NSColor(red: 0.35, green: 0.42, blue: 0.46, alpha: 0.9))
     NSGraphicsContext.restoreGraphicsState()
     return rep.representation(using: .png, properties: [:])!

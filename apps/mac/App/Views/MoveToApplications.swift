@@ -39,7 +39,7 @@ struct MoveToApplicationsView: View {
 
     var body: some View {
         VStack(spacing: 22) {
-            Text("Move Modlight to Applications?").font(.title2.weight(.semibold))
+            Text("Move ModLight to Applications?").font(.title2.weight(.semibold))
             HStack(spacing: 0) {
                 ZStack {
                     Image(nsImage: NSApp.applicationIconImage)
@@ -58,8 +58,8 @@ struct MoveToApplicationsView: View {
             }
             .frame(height: 100)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Modlight moves into the Applications folder"))
-            Text("Modlight is running from the disk image or your Downloads folder. In Applications it starts reliably at login and updates itself.")
+            .accessibilityLabel(Text("ModLight moves into the Applications folder"))
+            Text("ModLight is running from the disk image or your Downloads folder. In Applications it starts reliably at login and updates itself.")
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -75,7 +75,7 @@ struct MoveToApplicationsView: View {
                 Spacer()
                 Button("Move to Applications") {
                     do { try MoveToApplications.moveAndRelaunch() } catch {
-                        self.error = String(localized: "Modlight could not be moved (\(error.localizedDescription)). Drag it into Applications in the Finder instead.")
+                        self.error = String(localized: "ModLight could not be moved (\(error.localizedDescription)). Drag it into Applications in the Finder instead.")
                     }
                 }
                 .buttonStyle(.glassProminent)

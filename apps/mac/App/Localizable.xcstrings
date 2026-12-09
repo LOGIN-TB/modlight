@@ -41,18 +41,18 @@
         }
       }
     },
-    "%@ (%@) is taken. Modlight tries every 30 seconds until %@ for a card up to %@ and then starts by itself.": {
+    "%@ (%@) is taken. ModLight tries every 30 seconds until %@ for a card up to %@ and then starts by itself.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ (%2$@) ist belegt. Modlight versucht es bis %3$@ alle 30 Sekunden mit Karten bis %4$@ und startet dann von selbst."
+            "value": "%1$@ (%2$@) ist belegt. ModLight versucht es bis %3$@ alle 30 Sekunden mit Karten bis %4$@ und startet dann von selbst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "%1$@ (%2$@) is taken. Modlight tries every 30 seconds until %3$@ for a card up to %4$@ and then starts by itself."
+            "value": "%1$@ (%2$@) is taken. ModLight tries every 30 seconds until %3$@ for a card up to %4$@ and then starts by itself."
           }
         }
       }
@@ -155,18 +155,18 @@
         }
       }
     },
-    "%@ cost about %@ per hour. Once Modlight has quit, agents on this Mac can no longer reach them.\n\nIf you keep them running, each pod stops itself after %lld minutes without Modlight.": {
+    "%@ cost about %@ per hour. Once ModLight has quit, agents on this Mac can no longer reach them.\n\nIf you keep them running, each pod stops itself after %lld minutes without ModLight.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ kosten zusammen etwa %2$@ pro Stunde. Ist Modlight beendet, erreichen Agenten auf diesem Mac sie nicht mehr.\n\nLässt du sie weiterlaufen, stoppt sich jeder Pod nach %3$lld Minuten ohne Kontakt zu Modlight selbst."
+            "value": "%1$@ kosten zusammen etwa %2$@ pro Stunde. Ist ModLight beendet, erreichen Agenten auf diesem Mac sie nicht mehr.\n\nLässt du sie weiterlaufen, stoppt sich jeder Pod nach %3$lld Minuten ohne Kontakt zu ModLight selbst."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "%1$@ cost about %2$@ per hour. Once Modlight has quit, agents on this Mac can no longer reach them.\n\nIf you keep them running, each pod stops itself after %3$lld minutes without Modlight."
+            "value": "%1$@ cost about %2$@ per hour. Once ModLight has quit, agents on this Mac can no longer reach them.\n\nIf you keep them running, each pod stops itself after %3$lld minutes without ModLight."
           }
         }
       }
@@ -371,12 +371,12 @@
         }
       }
     },
-    "%@ models stay in Modlight but answer agents with an error until a key is added again.": {
+    "%@ models stay in ModLight but answer agents with an error until a key is added again.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Modelle bei %@ bleiben in Modlight, antworten Agenten aber mit einem Fehler, bis wieder ein Key eingetragen ist."
+            "value": "Die Modelle bei %@ bleiben in ModLight, antworten Agenten aber mit einem Fehler, bis wieder ein Key eingetragen ist."
           }
         }
       }
@@ -479,18 +479,18 @@
         }
       }
     },
-    "%@ reports no balance. Enter the monthly limit you set for the token in the %@ Console; Modlight counts each request at %@'s prices and shows what is left. Use with the same token outside Modlight is not counted.": {
+    "%@ reports no balance. Enter the monthly limit you set for the token in the %@ Console; ModLight counts each request at %@'s prices and shows what is left. Use with the same token outside ModLight is not counted.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ meldet kein Guthaben. Trag das Monatslimit ein, das du für den Token in der %2$@ Console gesetzt hast; Modlight zählt jede Anfrage zu den Preisen von %3$@ mit und zeigt, was übrig ist. Nutzung desselben Tokens außerhalb von Modlight wird nicht mitgezählt."
+            "value": "%1$@ meldet kein Guthaben. Trag das Monatslimit ein, das du für den Token in der %2$@ Console gesetzt hast; ModLight zählt jede Anfrage zu den Preisen von %3$@ mit und zeigt, was übrig ist. Nutzung desselben Tokens außerhalb von ModLight wird nicht mitgezählt."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "%1$@ reports no balance. Enter the monthly limit you set for the token in the %2$@ Console; Modlight counts each request at %3$@'s prices and shows what is left. Use with the same token outside Modlight is not counted."
+            "value": "%1$@ reports no balance. Enter the monthly limit you set for the token in the %2$@ Console; ModLight counts each request at %3$@'s prices and shows what is left. Use with the same token outside ModLight is not counted."
           }
         }
       }
@@ -617,34 +617,34 @@
         }
       }
     },
-    "%@ was taken; Modlight used %@ for %@ instead of %@.": {
+    "%@ was taken; ModLight used %@ for %@ instead of %@.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ war belegt; Modlight hat %2$@ für %3$@ statt %4$@ genommen."
+            "value": "%1$@ war belegt; ModLight hat %2$@ für %3$@ statt %4$@ genommen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "%1$@ was taken; Modlight used %2$@ for %3$@ instead of %4$@."
+            "value": "%1$@ was taken; ModLight used %2$@ for %3$@ instead of %4$@."
           }
         }
       }
     },
-    "%@ was taken; Modlight used %@.": {
+    "%@ was taken; ModLight used %@.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ war vergeben, Modlight hat %2$@ genommen."
+            "value": "%1$@ war vergeben, ModLight hat %2$@ genommen."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "%1$@ was taken; Modlight used %2$@."
+            "value": "%1$@ was taken; ModLight used %2$@."
           }
         }
       }
@@ -1197,22 +1197,22 @@
         }
       }
     },
-    "2. Under \"API Keys\", click \"Create API Key\" and name it \"Modlight\".": {
+    "2. Under \"API Keys\", click \"Create API Key\" and name it \"ModLight\".": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "2. Klicke unter „API Keys“ auf „Create API Key“ und nenne ihn „Modlight“."
+            "value": "2. Klicke unter „API Keys“ auf „Create API Key“ und nenne ihn „ModLight“."
           }
         }
       }
     },
-    "3. A monthly limit for the token is optional. If you set one, enter it in Modlight as well, so it shows what is left.": {
+    "3. A monthly limit for the token is optional. If you set one, enter it in ModLight as well, so it shows what is left.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "3. Ein Monatslimit für den Token ist optional. Wenn du eins setzt, trag es auch in Modlight ein, damit es anzeigt, was übrig ist."
+            "value": "3. Ein Monatslimit für den Token ist optional. Wenn du eins setzt, trag es auch in ModLight ein, damit es anzeigt, was übrig ist."
           }
         }
       }
@@ -1307,12 +1307,12 @@
         }
       }
     },
-    "A Modlight server keeps models reachable for agents while this Mac is off. It runs as one container, for example on a VPS, a NAS or with Coolify:": {
+    "A ModLight server keeps models reachable for agents while this Mac is off. It runs as one container, for example on a VPS, a NAS or with Coolify:": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Modlight-Server hält Modelle für Agenten erreichbar, auch wenn dieser Mac aus ist. Er läuft als ein Container, etwa auf einem VPS, einem NAS oder mit Coolify:"
+            "value": "Ein ModLight-Server hält Modelle für Agenten erreichbar, auch wenn dieser Mac aus ist. Er läuft als ein Container, etwa auf einem VPS, einem NAS oder mit Coolify:"
           }
         }
       }
@@ -1687,28 +1687,28 @@
         }
       }
     },
-    "Add to ~/.zshrc and open a new terminal; from then on %@ starts Claude Code with Modlight.": {
+    "Add to ~/.zshrc and open a new terminal; from then on %@ starts Claude Code with ModLight.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "In ~/.zshrc einfügen und ein neues Terminal öffnen. Danach startet %@ Claude Code mit Modlight."
+            "value": "In ~/.zshrc einfügen und ein neues Terminal öffnen. Danach startet %@ Claude Code mit ModLight."
           }
         }
       }
     },
-    "Add your %@ first (Modlight → Settings → Providers → %@).": {
+    "Add your %@ first (ModLight → Settings → Providers → %@).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trag zuerst deinen %1$@ ein (Modlight → Einstellungen → Anbieter → %2$@)."
+            "value": "Trag zuerst deinen %1$@ ein (ModLight → Einstellungen → Anbieter → %2$@)."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Add your %1$@ first (Modlight → Settings → Providers → %2$@)."
+            "value": "Add your %1$@ first (ModLight → Settings → Providers → %2$@)."
           }
         }
       }
@@ -1723,12 +1723,12 @@
         }
       }
     },
-    "Add your RunPod API key first (Modlight → Settings → Providers → RunPod).": {
+    "Add your RunPod API key first (ModLight → Settings → Providers → RunPod).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trag zuerst deinen RunPod-API-Key ein (Modlight → Einstellungen → Anbieter → RunPod)."
+            "value": "Trag zuerst deinen RunPod-API-Key ein (ModLight → Einstellungen → Anbieter → RunPod)."
           }
         }
       }
@@ -1949,12 +1949,12 @@
         }
       }
     },
-    "An agent sends the whole conversation with every request, so input tokens dominate. Tokens the provider already has in its cache cost a fraction. Modlight sends a cache key per agent and system prompt so that requests land where the prefix is cached.": {
+    "An agent sends the whole conversation with every request, so input tokens dominate. Tokens the provider already has in its cache cost a fraction. ModLight sends a cache key per agent and system prompt so that requests land where the prefix is cached.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Agent schickt bei jeder Anfrage den ganzen bisherigen Verlauf mit, deshalb überwiegen die Eingabe-Token. Token, die der Anbieter schon im Cache hat, kosten nur einen Bruchteil. Modlight schickt pro Agent und System-Prompt einen Cache-Schlüssel mit, damit die Anfragen dort landen, wo der Anfang schon im Cache liegt."
+            "value": "Ein Agent schickt bei jeder Anfrage den ganzen bisherigen Verlauf mit, deshalb überwiegen die Eingabe-Token. Token, die der Anbieter schon im Cache hat, kosten nur einen Bruchteil. ModLight schickt pro Agent und System-Prompt einen Cache-Schlüssel mit, damit die Anfragen dort landen, wo der Anfang schon im Cache liegt."
           }
         }
       }
@@ -2009,12 +2009,12 @@
         }
       }
     },
-    "Anthropic does not officially support other models in Claude Code. It works through Modlight's Anthropic-compatible route, but web search and some newer features do not.": {
+    "Anthropic does not officially support other models in Claude Code. It works through ModLight's Anthropic-compatible route, but web search and some newer features do not.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anthropic unterstützt andere Modelle in Claude Code nicht offiziell. Über Modlights Anthropic-kompatible Schnittstelle funktioniert es, die Websuche und einige neuere Funktionen aber nicht."
+            "value": "Anthropic unterstützt andere Modelle in Claude Code nicht offiziell. Über ModLights Anthropic-kompatible Schnittstelle funktioniert es, die Websuche und einige neuere Funktionen aber nicht."
           }
         }
       }
@@ -2089,12 +2089,12 @@
         }
       }
     },
-    "At a limit, Modlight stops this Mac's pods, does not start or wake them again, and refuses requests to API models until the next day or month.": {
+    "At a limit, ModLight stops this Mac's pods, does not start or wake them again, and refuses requests to API models until the next day or month.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bei einem Limit stoppt Modlight die Pods dieses Macs, startet oder weckt sie nicht wieder und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab."
+            "value": "Bei einem Limit stoppt ModLight die Pods dieses Macs, startet oder weckt sie nicht wieder und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab."
           }
         }
       }
@@ -2269,12 +2269,12 @@
         }
       }
     },
-    "Certified data centers instead of community hosts. With a region, Modlight always uses Secure Cloud, because community hosts report no location.": {
+    "Certified data centers instead of community hosts. With a region, ModLight always uses Secure Cloud, because community hosts report no location.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zertifizierte Rechenzentren statt Community-Rechnern. Mit einer Region nutzt Modlight immer Secure Cloud, weil Community-Rechner keinen Standort melden."
+            "value": "Zertifizierte Rechenzentren statt Community-Rechnern. Mit einer Region nutzt ModLight immer Secure Cloud, weil Community-Rechner keinen Standort melden."
           }
         }
       }
@@ -2359,12 +2359,12 @@
         }
       }
     },
-    "Choose a model from Hugging Face for your own pod, or a ready model at Venice or Hetzner. Modlight shows what it costs.": {
+    "Choose a model from Hugging Face for your own pod, or a ready model at Venice or Hetzner. ModLight shows what it costs.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle ein Modell von Hugging Face für deinen eigenen Pod oder ein fertiges Modell bei Venice oder Hetzner. Modlight zeigt, was es kostet."
+            "value": "Wähle ein Modell von Hugging Face für deinen eigenen Pod oder ein fertiges Modell bei Venice oder Hetzner. ModLight zeigt, was es kostet."
           }
         }
       }
@@ -2459,12 +2459,12 @@
         }
       }
     },
-    "Connect Modlight to a Provider": {
+    "Connect ModLight to a Provider": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modlight mit einem Anbieter verbinden"
+            "value": "ModLight mit einem Anbieter verbinden"
           }
         }
       }
@@ -2509,12 +2509,12 @@
         }
       }
     },
-    "Connected · Modlight server %@": {
+    "Connected · ModLight server %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbunden · Modlight-Server %@"
+            "value": "Verbunden · ModLight-Server %@"
           }
         }
       }
@@ -2829,12 +2829,12 @@
         }
       }
     },
-    "Create New Modlight Key…": {
+    "Create New ModLight Key…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neuen Modlight-Schlüssel erstellen …"
+            "value": "Neuen ModLight-Schlüssel erstellen …"
           }
         }
       }
@@ -2849,12 +2849,12 @@
         }
       }
     },
-    "Create a new Modlight key?": {
+    "Create a new ModLight key?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neuen Modlight-Key erstellen?"
+            "value": "Neuen ModLight-Key erstellen?"
           }
         }
       }
@@ -3169,12 +3169,12 @@
         }
       }
     },
-    "Each model keeps its own location; change it under Edit. Secure Cloud runs in certified data centers instead of on community hosts, usually at a higher price. With a region chosen, Modlight uses Secure Cloud only and deletes a pod straight away if it landed outside.": {
+    "Each model keeps its own location; change it under Edit. Secure Cloud runs in certified data centers instead of on community hosts, usually at a higher price. With a region chosen, ModLight uses Secure Cloud only and deletes a pod straight away if it landed outside.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jedes Modell behält seinen eigenen Standort; ändern kannst du ihn unter Bearbeiten. Secure Cloud läuft in zertifizierten Rechenzentren statt auf Community-Hosts, meist etwas teurer. Mit gewählter Region nutzt Modlight nur Secure Cloud und löscht einen Pod sofort, wenn er außerhalb gelandet ist."
+            "value": "Jedes Modell behält seinen eigenen Standort; ändern kannst du ihn unter Bearbeiten. Secure Cloud läuft in zertifizierten Rechenzentren statt auf Community-Hosts, meist etwas teurer. Mit gewählter Region nutzt ModLight nur Secure Cloud und löscht einen Pod sofort, wenn er außerhalb gelandet ist."
           }
         }
       }
@@ -3289,12 +3289,12 @@
         }
       }
     },
-    "Every pod stops itself when it has not heard from Modlight for the set time, for example while this Mac sleeps or the server is down. When the chosen card is taken, Modlight takes another one only up to the set extra cost; above that it asks, or waits for a cheaper card.": {
+    "Every pod stops itself when it has not heard from ModLight for the set time, for example while this Mac sleeps or the server is down. When the chosen card is taken, ModLight takes another one only up to the set extra cost; above that it asks, or waits for a cheaper card.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jeder Pod stoppt sich selbst, wenn er die eingestellte Zeit nichts von Modlight gehört hat, etwa während dieser Mac schläft oder der Server ausfällt. Ist die gewählte Karte vergeben, nimmt Modlight eine andere nur bis zum eingestellten Aufpreis; darüber fragt es oder wartet auf eine günstigere Karte."
+            "value": "Jeder Pod stoppt sich selbst, wenn er die eingestellte Zeit nichts von ModLight gehört hat, etwa während dieser Mac schläft oder der Server ausfällt. Ist die gewählte Karte vergeben, nimmt ModLight eine andere nur bis zum eingestellten Aufpreis; darüber fragt es oder wartet auf eine günstigere Karte."
           }
         }
       }
@@ -3495,12 +3495,12 @@
         }
       }
     },
-    "Free right now are only cards that cost more than %@. Modlight has booked nothing.": {
+    "Free right now are only cards that cost more than %@. ModLight has booked nothing.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Frei sind gerade nur Karten, die mehr als %@ kosten. Modlight hat nichts gebucht."
+            "value": "Frei sind gerade nur Karten, die mehr als %@ kosten. ModLight hat nichts gebucht."
           }
         }
       }
@@ -3515,12 +3515,12 @@
         }
       }
     },
-    "From Hugging Face for a pod, or a ready one from Venice or Hetzner; Modlight shows the price.": {
+    "From Hugging Face for a pod, or a ready one from Venice or Hetzner; ModLight shows the price.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Von Hugging Face für einen Pod oder ein fertiges bei Venice oder Hetzner; Modlight zeigt den Preis."
+            "value": "Von Hugging Face für einen Pod oder ein fertiges bei Venice oder Hetzner; ModLight zeigt den Preis."
           }
         }
       }
@@ -3635,12 +3635,12 @@
         }
       }
     },
-    "Give it an https address before it is reachable from the internet: in Coolify, set a domain for the service; elsewhere, put a reverse proxy such as Caddy in front of it. After pairing, Modlight offers to bring this Mac's RunPod key, rules and models along.": {
+    "Give it an https address before it is reachable from the internet: in Coolify, set a domain for the service; elsewhere, put a reverse proxy such as Caddy in front of it. After pairing, ModLight offers to bring this Mac's RunPod key, rules and models along.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib ihm eine https-Adresse, bevor er aus dem Internet erreichbar ist: In Coolify trägst du eine Domain für den Dienst ein, sonst stellst du einen Reverse Proxy wie Caddy davor. Nach dem Koppeln bietet Modlight an, RunPod-Schlüssel, Regeln und Modelle dieses Macs mitzunehmen."
+            "value": "Gib ihm eine https-Adresse, bevor er aus dem Internet erreichbar ist: In Coolify trägst du eine Domain für den Dienst ein, sonst stellst du einen Reverse Proxy wie Caddy davor. Nach dem Koppeln bietet ModLight an, RunPod-Schlüssel, Regeln und Modelle dieses Macs mitzunehmen."
           }
         }
       }
@@ -3825,12 +3825,12 @@
         }
       }
     },
-    "I Use a Modlight Server…": {
+    "I Use a ModLight Server…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ich nutze einen Modlight-Server …"
+            "value": "Ich nutze einen ModLight-Server …"
           }
         }
       }
@@ -3865,12 +3865,12 @@
         }
       }
     },
-    "In your coding agent (OpenCode, Cline, Aider, pi, …) choose a custom or OpenAI-compatible provider and enter these three values. A stopped model starts by itself when an agent asks for it; a new pod then needs up to 25 minutes, so start a new model in Modlight first.": {
+    "In your coding agent (OpenCode, Cline, Aider, pi, …) choose a custom or OpenAI-compatible provider and enter these three values. A stopped model starts by itself when an agent asks for it; a new pod then needs up to 25 minutes, so start a new model in ModLight first.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle in deinem Coding-Agenten (OpenCode, Cline, Aider, pi, …) einen eigenen oder OpenAI-kompatiblen Anbieter und trage diese drei Werte ein. Ein gestopptes Modell startet von selbst, wenn ein Agent es anfragt. Ein neuer Pod braucht dann bis zu 25 Minuten, starte ein neues Modell deshalb zuerst in Modlight."
+            "value": "Wähle in deinem Coding-Agenten (OpenCode, Cline, Aider, pi, …) einen eigenen oder OpenAI-kompatiblen Anbieter und trage diese drei Werte ein. Ein gestopptes Modell startet von selbst, wenn ein Agent es anfragt. Ein neuer Pod braucht dann bis zu 25 Minuten, starte ein neues Modell deshalb zuerst in ModLight."
           }
         }
       }
@@ -3925,34 +3925,34 @@
         }
       }
     },
-    "It stops earlier when no requests come in for %lld minutes, and by itself if the server %@ is unreachable for more than %lld minutes. It keeps running when this Mac sleeps or Modlight quits. You can extend it while it runs.": {
+    "It stops earlier when no requests come in for %lld minutes, and by itself if the server %@ is unreachable for more than %lld minutes. It keeps running when this Mac sleeps or ModLight quits. You can extend it while it runs.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Er stoppt früher, wenn %1$lld Minuten lang keine Anfragen kommen, und von selbst, wenn der Server %2$@ länger als %3$lld Minuten nicht erreichbar ist. Schläft dieser Mac oder wird Modlight beendet, läuft er weiter. Du kannst ihn verlängern, während er läuft."
+            "value": "Er stoppt früher, wenn %1$lld Minuten lang keine Anfragen kommen, und von selbst, wenn der Server %2$@ länger als %3$lld Minuten nicht erreichbar ist. Schläft dieser Mac oder wird ModLight beendet, läuft er weiter. Du kannst ihn verlängern, während er läuft."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "It stops earlier when no requests come in for %1$lld minutes, and by itself if the server %2$@ is unreachable for more than %3$lld minutes. It keeps running when this Mac sleeps or Modlight quits. You can extend it while it runs."
+            "value": "It stops earlier when no requests come in for %1$lld minutes, and by itself if the server %2$@ is unreachable for more than %3$lld minutes. It keeps running when this Mac sleeps or ModLight quits. You can extend it while it runs."
           }
         }
       }
     },
-    "It stops earlier when no requests come in for %lld minutes, and by itself if this Mac sleeps or Modlight quits for more than %lld minutes. You can extend it while it runs.": {
+    "It stops earlier when no requests come in for %lld minutes, and by itself if this Mac sleeps or ModLight quits for more than %lld minutes. You can extend it while it runs.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Er stoppt früher, wenn %1$lld Minuten lang keine Anfrage kommt, und von selbst, wenn dieser Mac schläft oder Modlight länger als %2$lld Minuten beendet ist. Solange er läuft, kannst du verlängern."
+            "value": "Er stoppt früher, wenn %1$lld Minuten lang keine Anfrage kommt, und von selbst, wenn dieser Mac schläft oder ModLight länger als %2$lld Minuten beendet ist. Solange er läuft, kannst du verlängern."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "It stops earlier when no requests come in for %1$lld minutes, and by itself if this Mac sleeps or Modlight quits for more than %2$lld minutes. You can extend it while it runs."
+            "value": "It stops earlier when no requests come in for %1$lld minutes, and by itself if this Mac sleeps or ModLight quits for more than %2$lld minutes. You can extend it while it runs."
           }
         }
       }
@@ -4177,12 +4177,12 @@
         }
       }
     },
-    "Longer contexts need more memory, so they may need a larger card or several. Speeds are estimates from memory bandwidth. If the chosen card is taken when you start, Modlight tries the next ones in this list.": {
+    "Longer contexts need more memory, so they may need a larger card or several. Speeds are estimates from memory bandwidth. If the chosen card is taken when you start, ModLight tries the next ones in this list.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mehr Kontext braucht mehr Speicher, also eine größere Karte oder mehrere. Das Tempo ist aus der Speicherbandbreite geschätzt. Ist die gewählte Karte beim Start vergeben, probiert Modlight die nächsten aus dieser Liste."
+            "value": "Mehr Kontext braucht mehr Speicher, also eine größere Karte oder mehrere. Das Tempo ist aus der Speicherbandbreite geschätzt. Ist die gewählte Karte beim Start vergeben, probiert ModLight die nächsten aus dieser Liste."
           }
         }
       }
@@ -4317,12 +4317,198 @@
         }
       }
     },
+    "ModLight": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight"
+          }
+        }
+      }
+    },
+    "ModLight %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight %@"
+          }
+        }
+      }
+    },
     "ModLight Cloud": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "ModLight Cloud"
+          }
+        }
+      }
+    },
+    "ModLight Help": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight-Hilfe"
+          }
+        }
+      }
+    },
+    "ModLight could not be moved (%@). Drag it into Applications in the Finder instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight konnte nicht verschoben werden (%@). Zieh es stattdessen im Finder in den Programme-Ordner."
+          }
+        }
+      }
+    },
+    "ModLight could not use the keychain: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight konnte den Schlüsselbund nicht verwenden: %@"
+          }
+        }
+      }
+    },
+    "ModLight gives the coding agent on this Mac, for example OpenCode or Claude Code, language models of your choice, behind one address and one key. You decide where each model runs.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight gibt dem Coding-Agenten auf diesem Mac, etwa OpenCode oder Claude Code, Sprachmodelle deiner Wahl, hinter einer Adresse und einem Key. Wo jedes Modell läuft, entscheidest du."
+          }
+        }
+      }
+    },
+    "ModLight is connected to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight ist mit %@ verbunden"
+          }
+        }
+      }
+    },
+    "ModLight is running from the disk image or your Downloads folder. In Applications it starts reliably at login and updates itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight läuft aus dem Disk-Image oder deinem Download-Ordner. Im Programme-Ordner startet es zuverlässig bei der Anmeldung und aktualisiert sich selbst."
+          }
+        }
+      }
+    },
+    "ModLight key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight-Key"
+          }
+        }
+      }
+    },
+    "ModLight moves into the Applications folder": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight wandert in den Programme-Ordner"
+          }
+        }
+      }
+    },
+    "ModLight on GitHub": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight auf GitHub"
+          }
+        }
+      }
+    },
+    "ModLight on this Mac forgets the server. Models on it keep running under the server's own rules, and the server keeps them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight auf diesem Mac vergisst den Server. Die Modelle dort laufen nach den Regeln des Servers weiter, und der Server behält sie."
+          }
+        }
+      }
+    },
+    "ModLight tries every 30 seconds until %@ and then resumes the pod with its disk, without downloading the model again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight versucht es bis %@ alle 30 Sekunden und setzt den Pod dann mit seiner Festplatte fort, ohne das Modell neu zu laden."
+          }
+        }
+      }
+    },
+    "ModLight tries every 30 seconds until %@ for a card up to %@ and then starts by itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight versucht es bis %1$@ alle 30 Sekunden mit Karten bis %2$@ und startet dann von selbst."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "ModLight tries every 30 seconds until %1$@ for a card up to %2$@ and then starts by itself."
+          }
+        }
+      }
+    },
+    "ModLight: nothing running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight: nichts läuft"
+          }
+        }
+      }
+    },
+    "ModLight: pods running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight: Pods laufen"
+          }
+        }
+      }
+    },
+    "ModLight: pods running, requests to %@ running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight: Pods laufen, Anfragen an %@ laufen"
+          }
+        }
+      }
+    },
+    "ModLight: requests to %@ running": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight: Anfragen an %@ laufen"
           }
         }
       }
@@ -4367,12 +4553,12 @@
         }
       }
     },
-    "Models another Mac set up with the same RunPod key, running or stopped, checked every minute. Starting or taking one over moves it to this Mac: from then on this Mac starts, stops and bills it, and the other Mac lets go. Models of a Mac with Modlight before 0.7 appear only while they have a pod.": {
+    "Models another Mac set up with the same RunPod key, running or stopped, checked every minute. Starting or taking one over moves it to this Mac: from then on this Mac starts, stops and bills it, and the other Mac lets go. Models of a Mac with ModLight before 0.7 appear only while they have a pod.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modelle, die ein anderer Mac mit demselben RunPod-Key angelegt hat, laufend oder gestoppt, jede Minute neu geprüft. Starten oder Übernehmen holt ein Modell auf diesen Mac: Ab dann startet, stoppt und berechnet es dieser Mac, und der andere gibt es ab. Modelle eines Macs mit Modlight vor 0.7 erscheinen nur, solange sie einen Pod haben."
+            "value": "Modelle, die ein anderer Mac mit demselben RunPod-Key angelegt hat, laufend oder gestoppt, jede Minute neu geprüft. Starten oder Übernehmen holt ein Modell auf diesen Mac: Ab dann startet, stoppt und berechnet es dieser Mac, und der andere gibt es ab. Modelle eines Macs mit ModLight vor 0.7 erscheinen nur, solange sie einen Pod haben."
           }
         }
       }
@@ -4397,198 +4583,12 @@
         }
       }
     },
-    "Models on your Modlight servers are not affected and keep running under the servers' rules.": {
+    "Models on your ModLight servers are not affected and keep running under the servers' rules.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modelle auf deinen Modlight-Servern sind davon nicht betroffen und laufen nach den Regeln der Server weiter."
-          }
-        }
-      }
-    },
-    "Modlight": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight"
-          }
-        }
-      }
-    },
-    "Modlight %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight %@"
-          }
-        }
-      }
-    },
-    "Modlight Help": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight-Hilfe"
-          }
-        }
-      }
-    },
-    "Modlight could not be moved (%@). Drag it into Applications in the Finder instead.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight konnte nicht verschoben werden (%@). Zieh es stattdessen im Finder in den Programme-Ordner."
-          }
-        }
-      }
-    },
-    "Modlight could not use the keychain: %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight konnte den Schlüsselbund nicht verwenden: %@"
-          }
-        }
-      }
-    },
-    "Modlight gives the coding agent on this Mac, for example OpenCode or Claude Code, language models of your choice, behind one address and one key. You decide where each model runs.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight gibt dem Coding-Agenten auf diesem Mac, etwa OpenCode oder Claude Code, Sprachmodelle deiner Wahl, hinter einer Adresse und einem Key. Wo jedes Modell läuft, entscheidest du."
-          }
-        }
-      }
-    },
-    "Modlight is connected to %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight ist mit %@ verbunden"
-          }
-        }
-      }
-    },
-    "Modlight is running from the disk image or your Downloads folder. In Applications it starts reliably at login and updates itself.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight läuft aus dem Disk-Image oder deinem Download-Ordner. Im Programme-Ordner startet es zuverlässig bei der Anmeldung und aktualisiert sich selbst."
-          }
-        }
-      }
-    },
-    "Modlight key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight-Key"
-          }
-        }
-      }
-    },
-    "Modlight moves into the Applications folder": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight wandert in den Programme-Ordner"
-          }
-        }
-      }
-    },
-    "Modlight on GitHub": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight auf GitHub"
-          }
-        }
-      }
-    },
-    "Modlight on this Mac forgets the server. Models on it keep running under the server's own rules, and the server keeps them.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight auf diesem Mac vergisst den Server. Die Modelle dort laufen nach den Regeln des Servers weiter, und der Server behält sie."
-          }
-        }
-      }
-    },
-    "Modlight tries every 30 seconds until %@ and then resumes the pod with its disk, without downloading the model again.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight versucht es bis %@ alle 30 Sekunden und setzt den Pod dann mit seiner Festplatte fort, ohne das Modell neu zu laden."
-          }
-        }
-      }
-    },
-    "Modlight tries every 30 seconds until %@ for a card up to %@ and then starts by itself.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight versucht es bis %1$@ alle 30 Sekunden mit Karten bis %2$@ und startet dann von selbst."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Modlight tries every 30 seconds until %1$@ for a card up to %2$@ and then starts by itself."
-          }
-        }
-      }
-    },
-    "Modlight: nothing running": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight: nichts läuft"
-          }
-        }
-      }
-    },
-    "Modlight: pods running": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight: Pods laufen"
-          }
-        }
-      }
-    },
-    "Modlight: pods running, requests to %@ running": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight: Pods laufen, Anfragen an %@ laufen"
-          }
-        }
-      }
-    },
-    "Modlight: requests to %@ running": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modlight: Anfragen an %@ laufen"
+            "value": "Modelle auf deinen ModLight-Servern sind davon nicht betroffen und laufen nach den Regeln der Server weiter."
           }
         }
       }
@@ -4613,22 +4613,22 @@
         }
       }
     },
-    "Move Modlight": {
+    "Move ModLight": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modlight verschieben"
+            "value": "ModLight verschieben"
           }
         }
       }
     },
-    "Move Modlight to Applications?": {
+    "Move ModLight to Applications?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modlight in den Programme-Ordner verschieben?"
+            "value": "ModLight in den Programme-Ordner verschieben?"
           }
         }
       }
@@ -4773,12 +4773,12 @@
         }
       }
     },
-    "Next, add a model. For a pod, Modlight checks whether it suits a coding agent, suggests a GPU and shows the cost per hour. Nothing is started or charged until you press Start.": {
+    "Next, add a model. For a pod, ModLight checks whether it suits a coding agent, suggests a GPU and shows the cost per hour. Nothing is started or charged until you press Start.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge als Nächstes ein Modell hinzu. Für einen Pod prüft Modlight, ob es zu einem Coding-Agenten passt, schlägt eine Karte vor und zeigt die Kosten pro Stunde. Gestartet und berechnet wird erst, wenn du auf „Starten“ drückst."
+            "value": "Füge als Nächstes ein Modell hinzu. Für einen Pod prüft ModLight, ob es zu einem Coding-Agenten passt, schlägt eine Karte vor und zeigt die Kosten pro Stunde. Gestartet und berechnet wird erst, wenn du auf „Starten“ drückst."
           }
         }
       }
@@ -5159,12 +5159,12 @@
         }
       }
     },
-    "Off: an agent gets an error until you start the model in Modlight. Pods only; API models need no start.": {
+    "Off: an agent gets an error until you start the model in ModLight. Pods only; API models need no start.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus: Ein Agent bekommt einen Fehler, bis du das Modell in Modlight startest. Gilt nur für Pods; API-Modelle brauchen keinen Start."
+            "value": "Aus: Ein Agent bekommt einen Fehler, bis du das Modell in ModLight startest. Gilt nur für Pods; API-Modelle brauchen keinen Start."
           }
         }
       }
@@ -5219,12 +5219,12 @@
         }
       }
     },
-    "Only %@ of the input came from the cache. Modlight now sends a cache key per agent; at 70 %% today would have cost about %@.": {
+    "Only %@ of the input came from the cache. ModLight now sends a cache key per agent; at 70 %% today would have cost about %@.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur %1$@ der Eingabe kamen aus dem Cache. Modlight schickt jetzt pro Agent einen Cache-Schlüssel mit; bei 70 %% hätte heute etwa %2$@ gekostet."
+            "value": "Nur %1$@ der Eingabe kamen aus dem Cache. ModLight schickt jetzt pro Agent einen Cache-Schlüssel mit; bei 70 %% hätte heute etwa %2$@ gekostet."
           }
         }
       }
@@ -5279,22 +5279,22 @@
         }
       }
     },
-    "Open Modlight": {
+    "Open ModLight": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modlight öffnen"
+            "value": "ModLight öffnen"
           }
         }
       }
     },
-    "Open Modlight at login": {
+    "Open ModLight at login": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modlight bei der Anmeldung öffnen"
+            "value": "ModLight bei der Anmeldung öffnen"
           }
         }
       }
@@ -5369,18 +5369,18 @@
         }
       }
     },
-    "Or wait: Modlight tries every 30 seconds until %@ for a card up to %@ and then starts by itself. The model's page shows the waiting; Stop Waiting ends it.": {
+    "Or wait: ModLight tries every 30 seconds until %@ for a card up to %@ and then starts by itself. The model's page shows the waiting; Stop Waiting ends it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oder warten: Modlight versucht es bis %1$@ alle 30 Sekunden mit Karten bis %2$@ und startet dann von selbst. Die Seite des Modells zeigt das Warten; „Warten beenden“ bricht es ab."
+            "value": "Oder warten: ModLight versucht es bis %1$@ alle 30 Sekunden mit Karten bis %2$@ und startet dann von selbst. Die Seite des Modells zeigt das Warten; „Warten beenden“ bricht es ab."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Or wait: Modlight tries every 30 seconds until %1$@ for a card up to %2$@ and then starts by itself. The model's page shows the waiting; Stop Waiting ends it."
+            "value": "Or wait: ModLight tries every 30 seconds until %1$@ for a card up to %2$@ and then starts by itself. The model's page shows the waiting; Stop Waiting ends it."
           }
         }
       }
@@ -5395,12 +5395,12 @@
         }
       }
     },
-    "Other computers connect with the address under Connection and the same key. The connection is not encrypted: use this only in networks you trust, not in public Wi-Fi. macOS may ask once whether Modlight may accept incoming connections.": {
+    "Other computers connect with the address under Connection and the same key. The connection is not encrypted: use this only in networks you trust, not in public Wi-Fi. macOS may ask once whether ModLight may accept incoming connections.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Andere Rechner verbinden sich mit der Adresse unter „Verbindung“ und demselben Schlüssel. Die Verbindung ist nicht verschlüsselt: Nutze das nur in Netzen, denen du vertraust, nicht im öffentlichen WLAN. macOS fragt eventuell einmal, ob Modlight eingehende Verbindungen annehmen darf."
+            "value": "Andere Rechner verbinden sich mit der Adresse unter „Verbindung“ und demselben Schlüssel. Die Verbindung ist nicht verschlüsselt: Nutze das nur in Netzen, denen du vertraust, nicht im öffentlichen WLAN. macOS fragt eventuell einmal, ob ModLight eingehende Verbindungen annehmen darf."
           }
         }
       }
@@ -6145,12 +6145,12 @@
         }
       }
     },
-    "Run models on a Modlight server, so agents can use them while this Mac is off": {
+    "Run models on a ModLight server, so agents can use them while this Mac is off": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modelle auf einem Modlight-Server betreiben, damit Agenten sie nutzen können, während dieser Mac aus ist"
+            "value": "Modelle auf einem ModLight-Server betreiben, damit Agenten sie nutzen können, während dieser Mac aus ist"
           }
         }
       }
@@ -6175,12 +6175,12 @@
         }
       }
     },
-    "RunPod and Venice bill in US dollars, Hetzner in euros. Modlight converts at the European Central Bank's daily reference rate, so its figures can differ slightly from the invoices. Switching converts the spending limits too.": {
+    "RunPod and Venice bill in US dollars, Hetzner in euros. ModLight converts at the European Central Bank's daily reference rate, so its figures can differ slightly from the invoices. Switching converts the spending limits too.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod und Venice rechnen in US-Dollar ab, Hetzner in Euro. Modlight rechnet zum täglichen Referenzkurs der Europäischen Zentralbank um, daher können seine Zahlen leicht von den Rechnungen abweichen. Ein Wechsel rechnet auch die Ausgabelimits um."
+            "value": "RunPod und Venice rechnen in US-Dollar ab, Hetzner in Euro. ModLight rechnet zum täglichen Referenzkurs der Europäischen Zentralbank um, daher können seine Zahlen leicht von den Rechnungen abweichen. Ein Wechsel rechnet auch die Ausgabelimits um."
           }
         }
       }
@@ -6265,12 +6265,12 @@
         }
       }
     },
-    "RunPod placed the pod outside your chosen region, so Modlight deleted it straight away. Try again, or allow more regions under Edit.": {
+    "RunPod placed the pod outside your chosen region, so ModLight deleted it straight away. Try again, or allow more regions under Edit.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod hat den Pod außerhalb deiner Region angelegt, deshalb hat Modlight ihn sofort gelöscht. Versuch es noch einmal oder erlaube unter „Bearbeiten“ mehr Regionen."
+            "value": "RunPod hat den Pod außerhalb deiner Region angelegt, deshalb hat ModLight ihn sofort gelöscht. Versuch es noch einmal oder erlaube unter „Bearbeiten“ mehr Regionen."
           }
         }
       }
@@ -6315,12 +6315,12 @@
         }
       }
     },
-    "Running models are billed for the GPU and their storage. A stopped model costs nothing unless it keeps its disk: RunPod bills that disk by the hour (0.20 USD per GB and month) until Modlight deletes it after %lld days without use. These costs are included in the figures above.": {
+    "Running models are billed for the GPU and their storage. A stopped model costs nothing unless it keeps its disk: RunPod bills that disk by the hour (0.20 USD per GB and month) until ModLight deletes it after %lld days without use. These costs are included in the figures above.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laufende Modelle kosten Karte und Speicher. Ein gestopptes Modell kostet nichts, außer es behält seine Festplatte: Die berechnet RunPod stundenweise (0,20 USD pro GB und Monat), bis Modlight sie nach %lld Tagen ohne Nutzung löscht. Diese Kosten sind in den Zahlen oben enthalten."
+            "value": "Laufende Modelle kosten Karte und Speicher. Ein gestopptes Modell kostet nichts, außer es behält seine Festplatte: Die berechnet RunPod stundenweise (0,20 USD pro GB und Monat), bis ModLight sie nach %lld Tagen ohne Nutzung löscht. Diese Kosten sind in den Zahlen oben enthalten."
           }
         }
       }
@@ -6447,12 +6447,12 @@
         }
       }
     },
-    "Same address and key as every other model. Claude Code works too; Modlight translates its requests.": {
+    "Same address and key as every other model. Claude Code works too; ModLight translates its requests.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gleiche Adresse und gleicher Key wie bei jedem anderen Modell. Auch Claude Code funktioniert; Modlight übersetzt seine Anfragen."
+            "value": "Gleiche Adresse und gleicher Key wie bei jedem anderen Modell. Auch Claude Code funktioniert; ModLight übersetzt seine Anfragen."
           }
         }
       }
@@ -6923,12 +6923,12 @@
         }
       }
     },
-    "Start it once in Modlight": {
+    "Start it once in ModLight": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einmal in Modlight starten"
+            "value": "Einmal in ModLight starten"
           }
         }
       }
@@ -6969,12 +6969,12 @@
         }
       }
     },
-    "Start test failed: the model answered only with repeated characters, so Modlight stopped it. This build of the model does not work on this card (often a broken quantisation); try another build, such as a GGUF, or another card. Its answer:": {
+    "Start test failed: the model answered only with repeated characters, so ModLight stopped it. This build of the model does not work on this card (often a broken quantisation); try another build, such as a GGUF, or another card. Its answer:": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Starttest fehlgeschlagen: Das Modell antwortete nur mit wiederholten Zeichen, deshalb hat Modlight es gestoppt. Diese Fassung des Modells funktioniert auf dieser Karte nicht (oft eine fehlerhafte Quantisierung); nimm eine andere Fassung, etwa eine GGUF, oder eine andere Karte. Seine Antwort:"
+            "value": "Starttest fehlgeschlagen: Das Modell antwortete nur mit wiederholten Zeichen, deshalb hat ModLight es gestoppt. Diese Fassung des Modells funktioniert auf dieser Karte nicht (oft eine fehlerhafte Quantisierung); nimm eine andere Fassung, etwa eine GGUF, oder eine andere Karte. Seine Antwort:"
           }
         }
       }
@@ -7009,12 +7009,12 @@
         }
       }
     },
-    "Starts Claude Code with Modlight in this terminal. Plain claude keeps your normal login.": {
+    "Starts Claude Code with ModLight in this terminal. Plain claude keeps your normal login.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Startet Claude Code in diesem Terminal mit Modlight. Der normale Befehl claude behält deine übliche Anmeldung."
+            "value": "Startet Claude Code in diesem Terminal mit ModLight. Der normale Befehl claude behält deine übliche Anmeldung."
           }
         }
       }
@@ -7219,22 +7219,22 @@
         }
       }
     },
-    "Stopped outside Modlight, most likely by its own safety stop (no contact with Modlight, or its end passed).": {
+    "Stopped outside ModLight, most likely by its own safety stop (no contact with ModLight, or its end passed).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Außerhalb von Modlight gestoppt, vermutlich durch die eigene Notbremse (kein Kontakt zu Modlight oder Ende überschritten)."
+            "value": "Außerhalb von ModLight gestoppt, vermutlich durch die eigene Notbremse (kein Kontakt zu ModLight oder Ende überschritten)."
           }
         }
       }
     },
-    "Stopped when Modlight quit.": {
+    "Stopped when ModLight quit.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beim Beenden von Modlight gestoppt."
+            "value": "Beim Beenden von ModLight gestoppt."
           }
         }
       }
@@ -7359,12 +7359,12 @@
         }
       }
     },
-    "Stored encrypted on the server. Modlight on this Mac never reads it back.": {
+    "Stored encrypted on the server. ModLight on this Mac never reads it back.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verschlüsselt auf dem Server gespeichert. Modlight auf diesem Mac liest ihn nie zurück."
+            "value": "Verschlüsselt auf dem Server gespeichert. ModLight auf diesem Mac liest ihn nie zurück."
           }
         }
       }
@@ -7499,12 +7499,12 @@
         }
       }
     },
-    "That Mac manages it now. Take it back in Modlight to use it here.": {
+    "That Mac manages it now. Take it back in ModLight to use it here.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der andere Mac verwaltet es jetzt. Hol es in Modlight zurück, um es hier zu nutzen."
+            "value": "Der andere Mac verwaltet es jetzt. Hol es in ModLight zurück, um es hier zu nutzen."
           }
         }
       }
@@ -7539,12 +7539,12 @@
         }
       }
     },
-    "The card on the machine of this model's pod is taken right now. The pod and its disk with the model are kept, and Modlight keeps trying to resume it until the end you chose. You can also start on a new card (the model is downloaded again).": {
+    "The card on the machine of this model's pod is taken right now. The pod and its disk with the model are kept, and ModLight keeps trying to resume it until the end you chose. You can also start on a new card (the model is downloaded again).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Karte auf dem Rechner des Pods ist gerade belegt. Der Pod und seine Festplatte mit dem Modell bleiben erhalten, und Modlight versucht bis zu dem gewählten Ende, ihn fortzusetzen. Du kannst ihn auch auf einer neuen Karte starten (das Modell wird dann neu geladen)."
+            "value": "Die Karte auf dem Rechner des Pods ist gerade belegt. Der Pod und seine Festplatte mit dem Modell bleiben erhalten, und ModLight versucht bis zu dem gewählten Ende, ihn fortzusetzen. Du kannst ihn auch auf einer neuen Karte starten (das Modell wird dann neu geladen)."
           }
         }
       }
@@ -7569,18 +7569,18 @@
         }
       }
     },
-    "The card you chose costs %@. Free right now are only cards that cost more than %@, the most a replacement may cost without asking. Modlight has booked nothing.": {
+    "The card you chose costs %@. Free right now are only cards that cost more than %@, the most a replacement may cost without asking. ModLight has booked nothing.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die gewählte Karte kostet %1$@. Frei sind gerade nur Karten, die mehr als %2$@ kosten – so viel darf ein Ersatz ohne Rückfrage höchstens kosten. Modlight hat nichts gebucht."
+            "value": "Die gewählte Karte kostet %1$@. Frei sind gerade nur Karten, die mehr als %2$@ kosten – so viel darf ein Ersatz ohne Rückfrage höchstens kosten. ModLight hat nichts gebucht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "The card you chose costs %1$@. Free right now are only cards that cost more than %2$@, the most a replacement may cost without asking. Modlight has booked nothing."
+            "value": "The card you chose costs %1$@. Free right now are only cards that cost more than %2$@, the most a replacement may cost without asking. ModLight has booked nothing."
           }
         }
       }
@@ -7615,22 +7615,22 @@
         }
       }
     },
-    "The engine made no progress for 10 minutes while loading (often a stalled download on that machine), so Modlight stopped the pod. Start again, or start on a new card. Its last line:": {
+    "The engine made no progress for 10 minutes while loading (often a stalled download on that machine), so ModLight stopped the pod. Start again, or start on a new card. Its last line:": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Engine kam beim Laden zehn Minuten nicht voran (oft ein abgerissener Download auf diesem Rechner), deshalb hat Modlight den Pod gestoppt. Starte erneut oder auf einer neuen Karte. Ihre letzte Zeile:"
+            "value": "Die Engine kam beim Laden zehn Minuten nicht voran (oft ein abgerissener Download auf diesem Rechner), deshalb hat ModLight den Pod gestoppt. Starte erneut oder auf einer neuen Karte. Ihre letzte Zeile:"
           }
         }
       }
     },
-    "The engine stopped with an error, so Modlight ended the pod:": {
+    "The engine stopped with an error, so ModLight ended the pod:": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Engine ist mit einem Fehler abgebrochen, deshalb hat Modlight den Pod beendet:"
+            "value": "Die Engine ist mit einem Fehler abgebrochen, deshalb hat ModLight den Pod beendet:"
           }
         }
       }
@@ -7715,12 +7715,12 @@
         }
       }
     },
-    "The limits cover pods and API models of every provider together. At a limit, Modlight stops this Mac's pods and refuses requests to API models until the next day or month. Leave a field empty for no limit.": {
+    "The limits cover pods and API models of every provider together. At a limit, ModLight stops this Mac's pods and refuses requests to API models until the next day or month. Leave a field empty for no limit.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Limits gelten für Pods und API-Modelle aller Anbieter zusammen. Bei einem Limit stoppt Modlight die Pods dieses Macs und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab. Lass ein Feld leer für kein Limit."
+            "value": "Die Limits gelten für Pods und API-Modelle aller Anbieter zusammen. Bei einem Limit stoppt ModLight die Pods dieses Macs und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab. Lass ein Feld leer für kein Limit."
           }
         }
       }
@@ -7755,12 +7755,12 @@
         }
       }
     },
-    "The model is stopped. Start it in Modlight.": {
+    "The model is stopped. Start it in ModLight.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das Modell ist gestoppt. Starte es in Modlight."
+            "value": "Das Modell ist gestoppt. Starte es in ModLight."
           }
         }
       }
@@ -7795,18 +7795,18 @@
         }
       }
     },
-    "The next start takes about a minute instead of 10–25. RunPod bills the disk (%lld GB) by the hour, also while the model is stopped, until Modlight deletes it after %lld days without use.": {
+    "The next start takes about a minute instead of 10–25. RunPod bills the disk (%lld GB) by the hour, also while the model is stopped, until ModLight deletes it after %lld days without use.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der nächste Start dauert etwa eine Minute statt 10–25. RunPod berechnet die Festplatte (%lld GB) stundenweise, auch im gestoppten Zustand, bis Modlight sie nach %lld Tagen ohne Nutzung löscht."
+            "value": "Der nächste Start dauert etwa eine Minute statt 10–25. RunPod berechnet die Festplatte (%lld GB) stundenweise, auch im gestoppten Zustand, bis ModLight sie nach %lld Tagen ohne Nutzung löscht."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "The next start takes about a minute instead of 10–25. RunPod bills the disk (%1$lld GB) by the hour, also while the model is stopped, until Modlight deletes it after %2$lld days without use."
+            "value": "The next start takes about a minute instead of 10–25. RunPod bills the disk (%1$lld GB) by the hour, also while the model is stopped, until ModLight deletes it after %2$lld days without use."
           }
         }
       }
@@ -7851,12 +7851,12 @@
         }
       }
     },
-    "The pod was not created by Modlight on a Mac, so the server does not take it.": {
+    "The pod was not created by ModLight on a Mac, so the server does not take it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Pod stammt nicht von Modlight auf einem Mac, deshalb übernimmt der Server ihn nicht."
+            "value": "Der Pod stammt nicht von ModLight auf einem Mac, deshalb übernimmt der Server ihn nicht."
           }
         }
       }
@@ -7881,12 +7881,12 @@
         }
       }
     },
-    "The server checks the key and stores it encrypted. Modlight on this Mac never reads it back.": {
+    "The server checks the key and stores it encrypted. ModLight on this Mac never reads it back.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Server prüft den Key und speichert ihn verschlüsselt. Modlight auf diesem Mac liest ihn nie zurück."
+            "value": "Der Server prüft den Key und speichert ihn verschlüsselt. ModLight auf diesem Mac liest ihn nie zurück."
           }
         }
       }
@@ -7931,12 +7931,12 @@
         }
       }
     },
-    "The server sent an answer Modlight does not understand. Is it a Modlight server of the same version? (%@)": {
+    "The server sent an answer ModLight does not understand. Is it a ModLight server of the same version? (%@)": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Server hat eine Antwort geschickt, die Modlight nicht versteht. Ist es ein Modlight-Server derselben Version? (%@)"
+            "value": "Der Server hat eine Antwort geschickt, die ModLight nicht versteht. Ist es ein ModLight-Server derselben Version? (%@)"
           }
         }
       }
@@ -7991,22 +7991,22 @@
         }
       }
     },
-    "These figures are Modlight's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside Modlight.": {
+    "These figures are ModLight's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside ModLight.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Zahlen zählt Modlight selbst: Pods als Preis pro Stunde × Laufzeit, API-Modelle aus den Kosten oder Token jeder Antwort, Euro-Preise zum EZB-Tageskurs. Die genauen Beträge, auch für Nutzung außerhalb von Modlight, zeigen deine Konten bei den Anbietern."
+            "value": "Diese Zahlen zählt ModLight selbst: Pods als Preis pro Stunde × Laufzeit, API-Modelle aus den Kosten oder Token jeder Antwort, Euro-Preise zum EZB-Tageskurs. Die genauen Beträge, auch für Nutzung außerhalb von ModLight, zeigen deine Konten bei den Anbietern."
           }
         }
       }
     },
-    "These figures are the server's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside Modlight.": {
+    "These figures are the server's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside ModLight.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Zahlen zählt der Server selbst: Pods als Preis pro Stunde × Laufzeit, API-Modelle aus den Kosten oder Token jeder Antwort, Euro-Preise zum EZB-Tageskurs. Die genauen Beträge, auch für Nutzung außerhalb von Modlight, zeigen deine Konten bei den Anbietern."
+            "value": "Diese Zahlen zählt der Server selbst: Pods als Preis pro Stunde × Laufzeit, API-Modelle aus den Kosten oder Token jeder Antwort, Euro-Preise zum EZB-Tageskurs. Die genauen Beträge, auch für Nutzung außerhalb von ModLight, zeigen deine Konten bei den Anbietern."
           }
         }
       }
@@ -8031,12 +8031,12 @@
         }
       }
     },
-    "These files contain your Modlight key. Keep them in your home folder, never in a project repository.": {
+    "These files contain your ModLight key. Keep them in your home folder, never in a project repository.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Dateien enthalten deinen Modlight-Schlüssel. Lege sie in deinem Benutzerordner ab, nie in einem Projekt-Repository."
+            "value": "Diese Dateien enthalten deinen ModLight-Schlüssel. Lege sie in deinem Benutzerordner ab, nie in einem Projekt-Repository."
           }
         }
       }
@@ -8147,12 +8147,12 @@
         }
       }
     },
-    "This pod was created by an earlier Modlight version and reports no usage. It will after the model is started on a new pod.": {
+    "This pod was created by an earlier ModLight version and reports no usage. It will after the model is started on a new pod.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Pod stammt aus einer früheren Modlight-Version und meldet keine Auslastung. Das ändert sich, sobald das Modell auf einem neuen Pod startet."
+            "value": "Dieser Pod stammt aus einer früheren ModLight-Version und meldet keine Auslastung. Das ändert sich, sobald das Modell auf einem neuen Pod startet."
           }
         }
       }
@@ -8647,12 +8647,12 @@
         }
       }
     },
-    "Welcome to Modlight": {
+    "Welcome to ModLight": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Willkommen bei Modlight"
+            "value": "Willkommen bei ModLight"
           }
         }
       }
@@ -8863,12 +8863,12 @@
         }
       }
     },
-    "an older Modlight version": {
+    "an older ModLight version": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "einer älteren Modlight-Version"
+            "value": "einer älteren ModLight-Version"
           }
         }
       }

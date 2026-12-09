@@ -27,7 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     @MainActor
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
-        NSLog("Modlight: applicationShouldTerminate, %d local pods", model?.runningLocalPods.count ?? -1)
+        NSLog("ModLight: applicationShouldTerminate, %d local pods", model?.runningLocalPods.count ?? -1)
         // An open sheet (setup, add model) must not keep Modlight from quitting.
         for window in NSApp.windows { if let sheet = window.attachedSheet { window.endSheet(sheet) } }
         guard let model else { return .terminateNow }
@@ -42,11 +42,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             ? String(localized: "1 pod is still running")
             : String(localized: "\(running.count) pods are still running")
         alert.informativeText = String(localized: """
-            \(names) cost about \(Format.money(perHour)) per hour. Once Modlight has quit, agents on this Mac can no longer reach them.
+            \(names) cost about \(Format.money(perHour)) per hour. Once ModLight has quit, agents on this Mac can no longer reach them.
 
-            If you keep them running, each pod stops itself after \(model.state.settings.heartbeatMinutes) minutes without Modlight.
+            If you keep them running, each pod stops itself after \(model.state.settings.heartbeatMinutes) minutes without ModLight.
             """) + (model.servers.contains { !($0.snapshot?.activeRuns.isEmpty ?? true) }
-                ? "\n\n" + String(localized: "Models on your Modlight servers are not affected and keep running under the servers' rules.")
+                ? "\n\n" + String(localized: "Models on your ModLight servers are not affected and keep running under the servers' rules.")
                 : "")
         alert.addButton(withTitle: String(localized: "Stop and Quit"))
         alert.addButton(withTitle: String(localized: "Cancel"))

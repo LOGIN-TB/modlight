@@ -32,7 +32,7 @@ const server = await buildServer({
 
 const code = server.pairing.codeAtStart(env.PAIRING_CODE?.trim() || null)
 await server.app.listen({ port, host })
-server.app.log.info(`Modlight server ${VERSION} listening on ${host}:${port}`)
+server.app.log.info(`ModLight server ${VERSION} listening on ${host}:${port}`)
 // Printed plainly, not as log JSON, so it stands out in `docker logs` and Coolify's log view.
 // MODLIGHT_CLOUD_CODE activates once, before the box, so the box can show the cloud address.
 await server.cloud.autoActivate(env.MODLIGHT_CLOUD_CODE)

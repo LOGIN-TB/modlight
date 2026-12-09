@@ -290,7 +290,7 @@ struct ProviderDetailView: View {
         } footer: {
             Text(source == .local
                  ? "Stored in this Mac's keychain and only ever sent to \(entry.name)."
-                 : "Stored encrypted on the server. Modlight on this Mac never reads it back.")
+                 : "Stored encrypted on the server. ModLight on this Mac never reads it back.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -314,7 +314,7 @@ struct ProviderDetailView: View {
     private var removeMessage: String {
         switch entry {
         case .huggingFace: String(localized: "Pods download without an account again, and gated models cannot be loaded.")
-        case .provider(let p): String(localized: "\(p.displayName) models stay in Modlight but answer agents with an error until a key is added again.")
+        case .provider(let p): String(localized: "\(p.displayName) models stay in ModLight but answer agents with an error until a key is added again.")
         }
     }
 
@@ -437,7 +437,7 @@ struct MonthlyLimitSection: View {
         } header: {
             Text("This month")
         } footer: {
-            Text("\(provider.displayName) reports no balance. Enter the monthly limit you set for the token in the \(provider.displayName) Console; Modlight counts each request at \(provider.displayName)'s prices and shows what is left. Use with the same token outside Modlight is not counted.")
+            Text("\(provider.displayName) reports no balance. Enter the monthly limit you set for the token in the \(provider.displayName) Console; ModLight counts each request at \(provider.displayName)'s prices and shows what is left. Use with the same token outside ModLight is not counted.")
                 .font(.caption).foregroundStyle(.secondary)
         }
     }
@@ -502,7 +502,7 @@ struct RunpodOptions: View {
             } header: {
                 Text("Hosting for new models")
             } footer: {
-                Text("Each model keeps its own location; change it under Edit. Secure Cloud runs in certified data centers instead of on community hosts, usually at a higher price. With a region chosen, Modlight uses Secure Cloud only and deletes a pod straight away if it landed outside.")
+                Text("Each model keeps its own location; change it under Edit. Secure Cloud runs in certified data centers instead of on community hosts, usually at a higher price. With a region chosen, ModLight uses Secure Cloud only and deletes a pod straight away if it landed outside.")
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
@@ -524,7 +524,7 @@ struct RunpodOptions: View {
             } header: {
                 Text("Safety and price")
             } footer: {
-                Text("Every pod stops itself when it has not heard from Modlight for the set time, for example while this Mac sleeps or the server is down. When the chosen card is taken, Modlight takes another one only up to the set extra cost; above that it asks, or waits for a cheaper card.")
+                Text("Every pod stops itself when it has not heard from ModLight for the set time, for example while this Mac sleeps or the server is down. When the chosen card is taken, ModLight takes another one only up to the set extra cost; above that it asks, or waits for a cheaper card.")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -570,7 +570,7 @@ struct ServerKeyEntry: View {
             if let problem { Label(problem, systemImage: "xmark.octagon.fill").foregroundStyle(.red) }
             Spacer()
             HStack {
-                Text("The server checks the key and stores it encrypted. Modlight on this Mac never reads it back.")
+                Text("The server checks the key and stores it encrypted. ModLight on this Mac never reads it back.")
                     .font(.caption).foregroundStyle(.secondary)
                 Spacer()
                 Button("Cancel") { onDone(nil) }.keyboardShortcut(.cancelAction)

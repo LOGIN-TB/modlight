@@ -66,12 +66,12 @@ export interface Failure {
 export function failure(error: GatewayError, model: string): Failure {
   switch (error.kind) {
     case 'unknownModel':
-      return { status: 404, code: 'model_not_found', message: `This Modlight server has no model named "${model}". GET /v1/models lists them.` }
+      return { status: 404, code: 'model_not_found', message: `This ModLight server has no model named "${model}". GET /v1/models lists them.` }
     case 'missingRunpodKey':
-      return { status: 503, code: 'setup_incomplete', message: 'This Modlight server has no RunPod API key yet. Add it in the Modlight app under this server.' }
+      return { status: 503, code: 'setup_incomplete', message: 'This ModLight server has no RunPod API key yet. Add it in the ModLight app under this server.' }
     case 'limitReached': {
       const limit = error.limit === 'monthly-limit' ? 'monthly' : 'daily'
-      return { status: 429, code: 'spend_limit', message: `The server's ${limit} spending limit is reached, so ${model} stays stopped. Raise the limit in the Modlight app.` }
+      return { status: 429, code: 'spend_limit', message: `The server's ${limit} spending limit is reached, so ${model} stays stopped. Raise the limit in the ModLight app.` }
     }
     case 'noCapacity':
       return { status: 503, code: 'no_capacity', message: `RunPod has no free card for ${model} right now (tried: ${error.tried.join(', ')}). Try again in a few minutes.` }
@@ -80,19 +80,19 @@ export function failure(error: GatewayError, model: string): Failure {
     case 'notReadyInTime':
       return { status: 503, code: 'starting', message: `${model} is still starting. A new pod can take up to 25 minutes; a resumed one about a minute. Try again shortly.` }
     case 'wakeDisabled':
-      return { status: 503, code: 'stopped', message: `${model} is stopped. Start it in the Modlight app.` }
+      return { status: 503, code: 'stopped', message: `${model} is stopped. Start it in the ModLight app.` }
     case 'runpod':
       return { status: 502, code: 'runpod_error', message: `RunPod refused (${error.status}): ${error.message.slice(0, 200)}` }
     case 'notAllowed':
       return { status: 403, code: 'model_not_allowed', message: `This access key may not use ${model}.` }
     case 'cardTooExpensive': {
       const card = error.wanted ? `${error.wanted.name} at ${dollars(error.wanted.pricePerHour)}/h` : 'The chosen card'
-      return { status: 503, code: 'card_too_expensive', message: `${card} for ${model} is taken, and the free cards cost more than the server's price step allows. Nothing was booked; the server keeps trying for a card up to ${dollars(error.ceiling)}/h. Start it on a pricier card in the Modlight app, or try again later.` }
+      return { status: 503, code: 'card_too_expensive', message: `${card} for ${model} is taken, and the free cards cost more than the server's price step allows. Nothing was booked; the server keeps trying for a card up to ${dollars(error.ceiling)}/h. Start it on a pricier card in the ModLight app, or try again later.` }
     }
     case 'hostBusy':
-      return { status: 503, code: 'host_busy', message: `The card on the machine of ${model}'s pod is taken right now, so it could not resume. Its disk with the model is kept, and the server keeps trying to resume it for half an hour. Try again in a few minutes, or start it on a new card in the Modlight app.` }
+      return { status: 503, code: 'host_busy', message: `The card on the machine of ${model}'s pod is taken right now, so it could not resume. Its disk with the model is kept, and the server keeps trying to resume it for half an hour. Try again in a few minutes, or start it on a new card in the ModLight app.` }
     case 'missingProviderKey':
-      return { status: 503, code: 'setup_incomplete', message: `This Modlight server has no ${providerName(error.provider)} API key yet. Add it in the Modlight app under this server.` }
+      return { status: 503, code: 'setup_incomplete', message: `This ModLight server has no ${providerName(error.provider)} API key yet. Add it in the ModLight app under this server.` }
     case 'provider':
       return { status: error.failure.status, code: error.failure.code, message: error.failure.message }
     case 'unsupportedPath':

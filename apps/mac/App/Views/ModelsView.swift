@@ -117,11 +117,11 @@ struct ModelDetailView: View {
                     HStack(spacing: 10) {
                         ProgressView().controlSize(.small)
                         if let ceiling = waiting.maxPricePerHour {
-                            Text(waiting.wanted.map { String(localized: "\($0.name) (\(Format.perHour($0.pricePerHour))) is taken. Modlight tries every 30 seconds until \(Format.time(waiting.until)) for a card up to \(Format.perHour(ceiling)) and then starts by itself.") }
-                                 ?? String(localized: "Modlight tries every 30 seconds until \(Format.time(waiting.until)) for a card up to \(Format.perHour(ceiling)) and then starts by itself."))
+                            Text(waiting.wanted.map { String(localized: "\($0.name) (\(Format.perHour($0.pricePerHour))) is taken. ModLight tries every 30 seconds until \(Format.time(waiting.until)) for a card up to \(Format.perHour(ceiling)) and then starts by itself.") }
+                                 ?? String(localized: "ModLight tries every 30 seconds until \(Format.time(waiting.until)) for a card up to \(Format.perHour(ceiling)) and then starts by itself."))
                                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         } else {
-                            Text("Modlight tries every 30 seconds until \(Format.time(waiting.until)) and then resumes the pod with its disk, without downloading the model again.")
+                            Text("ModLight tries every 30 seconds until \(Format.time(waiting.until)) and then resumes the pod with its disk, without downloading the model again.")
                                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                         }
                         Spacer(minLength: 0)
@@ -173,11 +173,11 @@ struct ModelDetailView: View {
                 }
                 if let fallback = run.fellBackFrom, !fallback.isEmpty, !isIdle {
                     if let wanted = run.wantedPricePerHour, let price = run.pricePerHour, price > wanted + 0.005 {
-                        Label("\(fallback.joined(separator: ", ")) was taken; Modlight used \(run.gpuName ?? "another card") for \(Format.perHour(price)) instead of \(Format.perHour(wanted)).",
+                        Label("\(fallback.joined(separator: ", ")) was taken; ModLight used \(run.gpuName ?? "another card") for \(Format.perHour(price)) instead of \(Format.perHour(wanted)).",
                               systemImage: "arrow.triangle.branch")
                             .font(.callout).foregroundStyle(.orange)
                     } else {
-                        Label("\(fallback.joined(separator: ", ")) was taken; Modlight used \(run.gpuName ?? "another card").",
+                        Label("\(fallback.joined(separator: ", ")) was taken; ModLight used \(run.gpuName ?? "another card").",
                               systemImage: "arrow.triangle.branch")
                             .font(.caption).foregroundStyle(.secondary)
                     }

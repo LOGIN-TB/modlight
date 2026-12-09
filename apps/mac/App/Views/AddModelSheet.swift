@@ -403,7 +403,7 @@ struct AddModelSheet: View {
                 }
                 Toggle("Secure Cloud only", isOn: Binding(get: { secureOnly || region != .anywhere }, set: { secureOnly = $0 }))
                     .disabled(region != .anywhere)
-                    .help("Certified data centers instead of community hosts. With a region, Modlight always uses Secure Cloud, because community hosts report no location.")
+                    .help("Certified data centers instead of community hosts. With a region, ModLight always uses Secure Cloud, because community hosts report no location.")
                 Picker("Context", selection: $context) {
                     ForEach(GPUSuggestion.contextSteps(upTo: info?.nativeContextTokens), id: \.self) {
                         Text("\(Format.tokens($0)) tokens").tag($0)
@@ -456,7 +456,7 @@ struct AddModelSheet: View {
                 TableColumn("Speed (est.)") { o in Text(Format.speed(o.estimatedTokensPerSecond)) }.width(100)
                 TableColumn("Where") { o in Text(o.dataCenters.isEmpty ? "–" : o.dataCenters.prefix(2).joined(separator: ", ")) }.width(110)
             }
-            Text("Longer contexts need more memory, so they may need a larger card or several. Speeds are estimates from memory bandwidth. If the chosen card is taken when you start, Modlight tries the next ones in this list.")
+            Text("Longer contexts need more memory, so they may need a larger card or several. Speeds are estimates from memory bandwidth. If the chosen card is taken when you start, ModLight tries the next ones in this list.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -512,7 +512,7 @@ struct AddModelSheet: View {
                     LabeledContent("Storage while running", value: Format.storagePerHour(PodPlan.storagePerHour(for: draft)))
                     LabeledContent("Storage while stopped", value: keepDisk ? Format.keptDisk(gb: gb) : String(localized: "nothing"))
                     Text(keepDisk
-                         ? "The next start takes about a minute instead of 10–25. RunPod bills the disk (\(gb) GB) by the hour, also while the model is stopped, until Modlight deletes it after \(model.deleteStoppedAfterDays(in: target)) days without use."
+                         ? "The next start takes about a minute instead of 10–25. RunPod bills the disk (\(gb) GB) by the hour, also while the model is stopped, until ModLight deletes it after \(model.deleteStoppedAfterDays(in: target)) days without use."
                          : "Nothing is billed while the model is stopped. Each start downloads the model again, which takes 10–25 minutes. Keeping it on disk would cost \(Format.keptDisk(gb: gb)) while stopped.")
                         .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 }

@@ -84,7 +84,7 @@ export async function registerGateway(app: FastifyInstance, deps: Deps): Promise
       const identity = deps.tokens.verify('client', presentedKey(request))
       if (!identity) {
         await new Promise((resolve) => setTimeout(resolve, delay))
-        return send(reply, 401, 'Wrong or missing API key. Create one in the Modlight app under this server → Connection.',
+        return send(reply, 401, 'Wrong or missing API key. Create one in the ModLight app under this server → Connection.',
           'invalid_api_key', isAnthropic(request.url))
       }
       request.client = identity

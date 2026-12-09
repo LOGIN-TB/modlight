@@ -11,7 +11,7 @@ struct AgentConfigs {
     /// Provider id in config files and the suffix of the shell functions.
     var provider = "modlight"
     /// Display name in the agents' model lists.
-    var label = "Modlight"
+    var label = "ModLight"
 
     /// `modlight-office` for a server named "Office".
     static func providerID(forServerNamed name: String) -> String {
