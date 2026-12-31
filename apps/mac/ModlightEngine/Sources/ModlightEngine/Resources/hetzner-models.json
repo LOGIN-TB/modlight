@@ -1,5 +1,5 @@
 {
-  "description": "Hetzner Inference API models. GET /v1/models only names them (id, max_model_len), so names, capabilities and prices come from Hetzner's docs (docs.hetzner.com/de/ai/inference-api/models/models-and-licences) and price page (hetzner.com/de/ai/inference-api). Prices are EUR per million tokens without VAT, as Hetzner shows consumption. A model Hetzner serves that is missing here is still offered, without a price (trait `unpriced`). The Swift engine bundles a byte-identical copy; the server reads this file.",
+  "description": "Hetzner Inference API models. GET /v1/models only names them (id, max_model_len), so names, capabilities and prices come from Hetzner's docs (docs.hetzner.com/de/ai/inference-api/models/models-and-licences) and price page (hetzner.com/de/ai/inference-api). Prices are EUR per million tokens without VAT, as Hetzner shows consumption. A model stays here as long as the API serves it, also when the price page no longer names it (Kolibri 1, priced 2026-12-08). A model Hetzner serves that is missing here is still offered, without a price (trait `unpriced`). The Swift engine bundles a byte-identical copy; the server reads this file.",
   "pricedAt": "2026-12-31",
   "currency": "EUR",
   "models": [
@@ -37,6 +37,16 @@
       "id": "Aleph-Alpha/Bienenelfe-1",
       "aliases": [],
       "name": "Bienenelfe 1",
+      "description": "Aleph Alpha's chat model, made for German and English.",
+      "type": "chat",
+      "contextTokens": 262144,
+      "capabilities": ["tools", "reasoning"],
+      "pricing": { "input": 0.07, "cacheRead": 0.018, "output": 0.28 }
+    },
+    {
+      "id": "Aleph-Alpha/Kolibri-1",
+      "aliases": ["aleph-alpha/kolibri-1"],
+      "name": "Kolibri 1",
       "description": "Aleph Alpha's chat model, made for German and English.",
       "type": "chat",
       "contextTokens": 262144,

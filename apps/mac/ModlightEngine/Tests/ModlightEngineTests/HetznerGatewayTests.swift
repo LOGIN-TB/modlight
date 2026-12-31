@@ -154,7 +154,7 @@ struct HetznerCatalogTests {
         // Hetzner unreachable: an error, not the bundled list, which may be out of date.
         await #expect(throws: HetznerError.self) { try await client.catalog() }
         // Without a token there is only the bundled one.
-        #expect(try await HetznerClient(apiKey: nil, transport: FakeTransport([])).catalog().count == 5)
+        #expect(try await HetznerClient(apiKey: nil, transport: FakeTransport([])).catalog().count == 6)
     }
 
     @Test func settingsFromBeforeCurrenciesKeepDollars() throws {

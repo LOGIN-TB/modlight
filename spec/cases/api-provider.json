@@ -1489,6 +1489,28 @@
         },
         {
           "capabilities": [
+            "tools",
+            "reasoning"
+          ],
+          "contextTokens": 262144,
+          "description": "Aleph Alpha's chat model, made for German and English.",
+          "displayName": "Kolibri 1",
+          "pricing": {
+            "cacheRead": 0.018,
+            "currency": "EUR",
+            "input": 0.07,
+            "output": 0.28
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "Aleph-Alpha/Kolibri-1",
+          "suggestedName": "kolibri-1",
+          "traits": [
+            "eu"
+          ]
+        },
+        {
+          "capabilities": [
             "embedding"
           ],
           "contextTokens": 8192,
@@ -1515,7 +1537,7 @@
         "catalog": "data/hetzner-models.json",
         "served": null
       },
-      "title": "Without a token, Hetzner's catalog is the bundled list: GLM 5.3, GLM 5.3 Flash, Qwen4 35B, Bienenelfe 1, BGE M3, private, hosted in the EU, priced in euros."
+      "title": "Without a token, Hetzner's catalog is the bundled list: GLM 5.3, GLM 5.3 Flash, Qwen4 35B, Bienenelfe 1, Kolibri 1, BGE M3, private, hosted in the EU, priced in euros."
     },
     {
       "expected": [
@@ -1582,6 +1604,51 @@
         }
       },
       "title": "With a token, only models GET /v1/models lists for it, by name or alias, with its context length where it gives one."
+    },
+    {
+      "expected": [
+        {
+          "capabilities": [
+            "tools",
+            "reasoning"
+          ],
+          "contextTokens": 262144,
+          "description": "Aleph Alpha's chat model, made for German and English.",
+          "displayName": "Kolibri 1",
+          "pricing": {
+            "cacheRead": 0.018,
+            "currency": "EUR",
+            "input": 0.07,
+            "output": 0.28
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "Aleph-Alpha/Kolibri-1",
+          "suggestedName": "kolibri-1",
+          "traits": [
+            "eu"
+          ]
+        }
+      ],
+      "function": "hetznerOffers",
+      "id": "hetzner-offers-no-longer-on-the-price-page",
+      "input": {
+        "catalog": "data/hetzner-models.json",
+        "served": {
+          "data": [
+            {
+              "id": "Aleph-Alpha/Kolibri-1",
+              "max_model_len": 262144
+            },
+            {
+              "id": "aleph-alpha/kolibri-1",
+              "max_model_len": 262144
+            }
+          ],
+          "object": "list"
+        }
+      },
+      "title": "A model the price page no longer names keeps its price while the API serves it: Kolibri 1, listed under both spellings."
     },
     {
       "expected": [
