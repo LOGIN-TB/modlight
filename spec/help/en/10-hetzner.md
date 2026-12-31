@@ -4,11 +4,12 @@ Hetzner offers ready language models through its Inference API, much like Venice
 
 ## The models
 
-Hetzner currently offers four models:
+Hetzner offers these models (as of December 2026):
 
 - **GLM 5.3:** the large model for coding agents, with tool calls, reasoning and 1 million tokens of context.
 - **GLM 5.3 Flash:** smaller, faster and much cheaper, and it reads images too.
-- **Kolibri 1** by Aleph Alpha: a small model with tool calls.
+- **Qwen4 35B:** small and very cheap, reads images too.
+- **Bienenelfe 1** by Aleph Alpha: a chat model made for German and English.
 - **BGE M3:** an embedding model, for example to search your own documents.
 
 When you add a model, its prices are shown beside it, per 1 million tokens in and out, as Hetzner sets them. Input Hetzner reads from its cache costs about a quarter. Hetzner caches every request by itself; unlike with Venice, ModLight has nothing to send for it.
@@ -37,6 +38,7 @@ If you also use the same token outside ModLight, that use is missing from ModLig
 ## Adding a Hetzner model
 
 - Click "Add Model…" and choose "Hetzner · per token" at the top of the window.
+- ModLight asks Hetzner for the current models each time you open the list, and again with "Refresh". For a model so new that ModLight does not know its price, enter the price from Hetzner's price page.
 - Filters narrow the list by capability: tools, code, reasoning, images, embeddings. Coding agents need tool calls.
 - Give it a name. Your agent asks for the model by this name.
 

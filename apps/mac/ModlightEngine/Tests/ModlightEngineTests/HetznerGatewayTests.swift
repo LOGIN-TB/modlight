@@ -145,6 +145,18 @@ struct HetznerCatalogTests {
         #expect(spec == (try HetznerClient.bundledCatalog()), "copy spec/data/hetzner-models.json to Sources/ModlightEngine/Resources/hetzner-models.json")
     }
 
+    @Test func theCatalogIsWhatHetznerServesNow() async throws {
+        let list = #"{"object":"list","data":[{"id":"Qwen/Qwen4-35B-A3B"},{"id":"Example/Neu-2","max_model_len":262144}]}"#
+        let client = HetznerClient(apiKey: "t", transport: FakeTransport([.status(200, list), .status(503, "try later")]))
+        let offers = try await client.catalog()
+        #expect(offers.map(\.providerModelId) == ["Qwen/Qwen4-35B-A3B", "Example/Neu-2"])
+        #expect(offers.map(\.isUnpriced) == [false, true])
+        // Hetzner unreachable: an error, not the bundled list, which may be out of date.
+        await #expect(throws: HetznerError.self) { try await client.catalog() }
+        // Without a token there is only the bundled one.
+        #expect(try await HetznerClient(apiKey: nil, transport: FakeTransport([])).catalog().count == 5)
+    }
+
     @Test func settingsFromBeforeCurrenciesKeepDollars() throws {
         let old = #"{"dailyLimitUsd":5,"monthlyLimitUsd":50}"#
         let settings = try JSONDecoder().decode(ModlightSettings.self, from: Data(old.utf8))

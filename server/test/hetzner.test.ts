@@ -16,6 +16,7 @@ import { specPath } from '../src/spec.ts'
 
 class FakeHetzner {
   requests: Array<{ path: string; auth: string; body: any }> = []
+  modelsDown = false
   handle = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const chunks: Buffer[] = []
     for await (const chunk of req) chunks.push(chunk as Buffer)
@@ -30,8 +31,9 @@ class FakeHetzner {
     }
     if (auth !== 'Bearer hetzner-token') return plain(401, 'unauthorized')
     if (path === '/v1/models') {
+      if (this.modelsDown) return plain(503, 'try later')
       res.writeHead(200, { 'content-type': 'application/json' })
-      res.end(JSON.stringify({ object: 'list', data: [{ id: 'zai-org/GLM-5.3', max_model_len: 1048576 }, { id: 'BAAI/bge-m3' }] }))
+      res.end(JSON.stringify({ object: 'list', data: [{ id: 'zai-org/GLM-5.3', max_model_len: 1048576 }, { id: 'BAAI/bge-m3' }, { id: 'Example/Neu-2', max_model_len: 262144 }] }))
       return
     }
     if (path === '/v1/chat/completions') {
@@ -113,7 +115,14 @@ describe('Hetzner models on the server', () => {
     assert.equal(settings.hasHetznerKey, true)
     assert.equal(JSON.stringify(settings).includes('hetzner-token'), false)
     const catalog = (await admin('GET', '/admin/catalog/hetzner')).json()
-    assert.deepEqual(catalog.models.map((m: { providerModelId: string }) => m.providerModelId), ['zai-org/GLM-5.3', 'BAAI/bge-m3'])
+    assert.deepEqual(catalog.models.map((m: { providerModelId: string }) => m.providerModelId), ['zai-org/GLM-5.3', 'BAAI/bge-m3', 'Example/Neu-2'])
+    assert.deepEqual(catalog.models.at(-1).traits, ['eu', 'unpriced'])
+    // A list that cannot be read is said, not covered up with the bundled one.
+    hetzner.modelsDown = true
+    const down = await admin('GET', '/admin/catalog/hetzner')
+    hetzner.modelsDown = false
+    assert.equal(down.statusCode, 502)
+    assert.equal(down.json().error.code, 'provider_unreachable')
     const state = (await admin('GET', '/admin/state')).json()
     assert.deepEqual(state.accounts.hetzner.balances, [{ currency: 'EUR', amount: 10 }])
   })

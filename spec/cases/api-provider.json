@@ -1425,7 +1425,7 @@
             "code"
           ],
           "contextTokens": 1048576,
-          "description": "The fast, low-cost GLM 5.3 for chat and code; the only Hetzner model that reads images.",
+          "description": "The fast, low-cost GLM 5.3 for chat and code; reads images too.",
           "displayName": "GLM 5.3 Flash",
           "pricing": {
             "cacheRead": 0.025,
@@ -1444,11 +1444,35 @@
         {
           "capabilities": [
             "tools",
+            "vision",
+            "reasoning",
+            "code"
+          ],
+          "contextTokens": 1048576,
+          "description": "A small, low-cost model for chat and code; reads images too.",
+          "displayName": "Qwen4 35B",
+          "pricing": {
+            "cacheRead": 0.01,
+            "currency": "EUR",
+            "input": 0.055,
+            "output": 0.33
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "Qwen/Qwen4-35B-A3B",
+          "suggestedName": "qwen4-35b-a3b",
+          "traits": [
+            "eu"
+          ]
+        },
+        {
+          "capabilities": [
+            "tools",
             "reasoning"
           ],
           "contextTokens": 262144,
           "description": "Aleph Alpha's chat model, made for German and English.",
-          "displayName": "Kolibri 1",
+          "displayName": "Bienenelfe 1",
           "pricing": {
             "cacheRead": 0.018,
             "currency": "EUR",
@@ -1457,8 +1481,8 @@
           },
           "privacy": "private",
           "provider": "hetzner",
-          "providerModelId": "Aleph-Alpha/Kolibri-1",
-          "suggestedName": "kolibri-1",
+          "providerModelId": "Aleph-Alpha/Bienenelfe-1",
+          "suggestedName": "bienenelfe-1",
           "traits": [
             "eu"
           ]
@@ -1491,7 +1515,7 @@
         "catalog": "data/hetzner-models.json",
         "served": null
       },
-      "title": "Without a token, Hetzner's catalog is the bundled list: GLM 5.3, GLM 5.3 Flash, Kolibri 1, BGE M3, private, hosted in the EU, priced in euros."
+      "title": "Without a token, Hetzner's catalog is the bundled list: GLM 5.3, GLM 5.3 Flash, Qwen4 35B, Bienenelfe 1, BGE M3, private, hosted in the EU, priced in euros."
     },
     {
       "expected": [
@@ -1552,15 +1576,105 @@
             },
             {
               "id": "baai/bge-m3"
-            },
-            {
-              "id": "aleph-alpha/kolibri-1"
             }
           ],
           "object": "list"
         }
       },
-      "title": "With a token, only models GET /v1/models lists for it, by name or alias (case-sensitive), with its context length where it gives one."
+      "title": "With a token, only models GET /v1/models lists for it, by name or alias, with its context length where it gives one."
+    },
+    {
+      "expected": [
+        {
+          "capabilities": [
+            "embedding"
+          ],
+          "contextTokens": 8192,
+          "description": "Embeddings for search and retrieval, more than 100 languages.",
+          "displayName": "BGE M3",
+          "pricing": {
+            "currency": "EUR",
+            "input": 0.01,
+            "output": 0
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "BAAI/bge-m3",
+          "suggestedName": "bge-m3",
+          "traits": [
+            "eu",
+            "embedding"
+          ]
+        },
+        {
+          "capabilities": [
+            "tools"
+          ],
+          "contextTokens": 262144,
+          "displayName": "Neu-2",
+          "pricing": {
+            "currency": "EUR",
+            "input": 0,
+            "output": 0
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "Example/Neu-2",
+          "suggestedName": "neu-2",
+          "traits": [
+            "eu",
+            "unpriced"
+          ]
+        },
+        {
+          "capabilities": [
+            "tools"
+          ],
+          "contextTokens": 32768,
+          "displayName": "plain-1",
+          "pricing": {
+            "currency": "EUR",
+            "input": 0,
+            "output": 0
+          },
+          "privacy": "private",
+          "provider": "hetzner",
+          "providerModelId": "example/plain-1",
+          "suggestedName": "plain-1",
+          "traits": [
+            "eu",
+            "unpriced"
+          ]
+        }
+      ],
+      "function": "hetznerOffers",
+      "id": "hetzner-offers-new-model",
+      "input": {
+        "catalog": "data/hetzner-models.json",
+        "served": {
+          "data": [
+            {
+              "id": "an-example/neu-2",
+              "max_model_len": 262144
+            },
+            {
+              "id": "Example/Neu-2",
+              "max_model_len": 262144
+            },
+            {
+              "id": "example/plain-1"
+            },
+            {
+              "id": "BAAI/bge-m3"
+            },
+            {
+              "id": "baai/bge-m3"
+            }
+          ],
+          "object": "list"
+        }
+      },
+      "title": "Models Hetzner serves that the catalog does not know yet are offered last, once each, under the capitalised name, unpriced. Second names of known models are not new."
     },
     {
       "expected": {

@@ -4,7 +4,7 @@ import Foundation
 /// models in Hetzner's own European data centers, billed per token in euros, OpenAI-compatible.
 /// Prompts and answers are not stored (zero data retention). `GET /v1/models` only names the models,
 /// so names, capabilities and prices come from `spec/data/hetzner-models.json`, bundled with the
-/// engine; with a token, the list is narrowed to what the token's project may use.
+/// engine; with a token, the list is what the token's project may use right now.
 public struct HetznerClient: APIProviderClient {
     public static let baseURL = URL(string: "https://inference.hetzner.com/v1")!
     /// Where people create an inference token: Console → project → Inference.
@@ -21,13 +21,11 @@ public struct HetznerClient: APIProviderClient {
         self.base = baseURL
     }
 
-    /// The bundled catalog, narrowed to the models the token's project lists when there is a token.
-    /// A model list that cannot be read leaves the bundled catalog as it is.
+    /// The models the token's project may use right now, or the bundled catalog without a token.
+    /// A list that cannot be read is an error: the bundled one may be out of date.
     public func catalog() async throws -> [APIModelOffer] {
-        guard let apiKey, !apiKey.isEmpty, let (data, _) = try? await get("models") else {
-            return try Self.offers(catalog: Self.bundledCatalog(), served: nil)
-        }
-        return try Self.offers(catalog: Self.bundledCatalog(), served: data)
+        guard let apiKey, !apiKey.isEmpty else { return try Self.offers(catalog: Self.bundledCatalog(), served: nil) }
+        return try Self.offers(catalog: Self.bundledCatalog(), served: try await get("models").0)
     }
 
     /// A token is valid when Hetzner lists the models for it.
@@ -73,6 +71,7 @@ public struct HetznerClient: APIProviderClient {
 
     /// Offers from the catalog file. With `served` (the answer of `GET /v1/models`), only models it
     /// lists, under either their name or an alias, and with its context length when it gives one.
+    /// A served model the file does not know yet comes last, with the trait `unpriced`.
     public static func offers(catalog: Data, served: Data?) throws -> [APIModelOffer] {
         guard let json = try JSONSerialization.jsonObject(with: catalog) as? [String: Any],
               let entries = json["models"] as? [[String: Any]] else {
@@ -80,13 +79,15 @@ public struct HetznerClient: APIProviderClient {
         }
         let currency = Currency(rawValue: json["currency"] as? String ?? "") ?? .eur
         let listed = try served.map(Self.servedModels)
-        return entries.compactMap { entry -> APIModelOffer? in
+        var known: Set<String> = []
+        let offers = entries.compactMap { entry -> APIModelOffer? in
             guard let id = entry["id"] as? String, let pricing = entry["pricing"] as? [String: Any],
                   let input = APIUsage.double(pricing["input"]), let output = APIUsage.double(pricing["output"]) else { return nil }
             var context = APIUsage.int(entry["contextTokens"]) ?? 0
             if let listed {
                 let names = [id] + (entry["aliases"] as? [String] ?? [])
                 guard let match = names.first(where: { listed[$0] != nil }) else { return nil }
+                for name in names { known.insert(shortName(name).lowercased()) }
                 if let length = listed[match] ?? nil, length > 0 { context = length }
             }
             guard context > 0 else { return nil }
@@ -97,6 +98,34 @@ public struct HetznerClient: APIProviderClient {
                 traits: ["eu"] + (entry["type"] as? String == "embedding" ? ["embedding"] : []),
                 pricing: APIPricing(input: input, output: output, cacheRead: APIUsage.double(pricing["cacheRead"]),
                                     currency: currency),
+                removesAt: nil, suggestedName: ModlightModel.suggestedName(for: id))
+        }
+        return offers + (listed.map { unpriced($0, known: known, currency: currency) } ?? [])
+    }
+
+    /// Hetzner gives a new model's context length in `max_model_len`; without it, a size every
+    /// current chat model has.
+    private static let unknownContext = 32_768
+
+    private static func shortName(_ id: String) -> String { String(id[(id.lastIndex(of: "/").map(id.index(after:)) ?? id.startIndex)...]) }
+
+    /// The served models the catalog file does not know. Hetzner lists some twice (`zai-org/GLM-5.3`
+    /// and `z-ai/glm-5.3`); the Hugging Face spelling, with capitals, is the one to use.
+    private static func unpriced(_ listed: [String: Int?], known: Set<String>, currency: Currency) -> [APIModelOffer] {
+        var chosen: [String: String] = [:]
+        for id in listed.keys.sorted() {
+            let short = shortName(id), key = short.lowercased()
+            if short.isEmpty || known.contains(key) { continue }
+            if let before = chosen[key], !(shortName(before) == key && short != key) { continue }
+            chosen[key] = id
+        }
+        return chosen.sorted { $0.key < $1.key }.map { _, id in
+            let length = (listed[id] ?? nil) ?? 0
+            // Hetzner documents tool calls for the whole API, not per model.
+            return APIModelOffer(
+                provider: .hetzner, providerModelId: id, displayName: shortName(id), description: nil,
+                contextTokens: length > 0 ? length : unknownContext, maxCompletionTokens: nil, privacy: .private,
+                capabilities: ["tools"], traits: ["eu", "unpriced"], pricing: APIPricing(input: 0, output: 0, currency: currency),
                 removesAt: nil, suggestedName: ModlightModel.suggestedName(for: id))
         }
     }

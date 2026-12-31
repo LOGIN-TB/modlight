@@ -1168,4 +1168,12 @@ DE = {
     "Write Another Message": "Weitere Nachricht schreiben",
     "Your message has arrived.": "Deine Nachricht ist angekommen.",
     "Your message has arrived. We can answer you by email.": "Deine Nachricht ist angekommen. Wir können dir per E-Mail antworten.",
+    "Refresh": "Aktualisieren",
+    "In": "Eingabe",
+    "Out": "Ausgabe",
+    "Price not known yet": "Preis noch nicht bekannt",
+    "%@ The list below may be out of date.": "%@ Die Liste unten ist vielleicht nicht mehr aktuell.",
+    "Reads the current models from %@.": "Liest die aktuellen Modelle von %@.",
+    "Reads the current models from %@. Last read %@.": "Liest die aktuellen Modelle von %1$@. Zuletzt gelesen: %2$@.",
+    "ModLight does not know this model's price yet. Enter it from %@'s price page, per 1M tokens, so costs and limits are right.": "ModLight kennt den Preis dieses Modells noch nicht. Trag ihn von der Preisseite von %@ ein, pro 1 Mio. Token, damit Kosten und Limits stimmen.",
 }

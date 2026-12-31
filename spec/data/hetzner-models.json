@@ -1,6 +1,6 @@
 {
-  "description": "Hetzner Inference API models. GET /v1/models only names them (id, max_model_len), so names, capabilities and prices come from Hetzner's docs (docs.hetzner.com/de/ai/inference-api/models/models-and-licences) and price page (hetzner.com/de/ai/inference-api). Prices are EUR per million tokens without VAT, as Hetzner shows consumption: the page's gross prices (incl. 19 % VAT) divided by 1.19. The Swift engine bundles a byte-identical copy; the server reads this file.",
-  "pricedAt": "2026-12-08",
+  "description": "Hetzner Inference API models. GET /v1/models only names them (id, max_model_len), so names, capabilities and prices come from Hetzner's docs (docs.hetzner.com/de/ai/inference-api/models/models-and-licences) and price page (hetzner.com/de/ai/inference-api). Prices are EUR per million tokens without VAT, as Hetzner shows consumption. A model Hetzner serves that is missing here is still offered, without a price (trait `unpriced`). The Swift engine bundles a byte-identical copy; the server reads this file.",
+  "pricedAt": "2026-12-31",
   "currency": "EUR",
   "models": [
     {
@@ -17,16 +17,26 @@
       "id": "zai-org/GLM-5.3-Flash",
       "aliases": ["z-ai/glm-5.3-flash"],
       "name": "GLM 5.3 Flash",
-      "description": "The fast, low-cost GLM 5.3 for chat and code; the only Hetzner model that reads images.",
+      "description": "The fast, low-cost GLM 5.3 for chat and code; reads images too.",
       "type": "chat",
       "contextTokens": 1048576,
       "capabilities": ["tools", "vision", "reasoning", "code"],
       "pricing": { "input": 0.1, "cacheRead": 0.025, "output": 0.4 }
     },
     {
-      "id": "Aleph-Alpha/Kolibri-1",
+      "id": "Qwen/Qwen4-35B-A3B",
       "aliases": [],
-      "name": "Kolibri 1",
+      "name": "Qwen4 35B",
+      "description": "A small, low-cost model for chat and code; reads images too.",
+      "type": "chat",
+      "contextTokens": 1048576,
+      "capabilities": ["tools", "vision", "reasoning", "code"],
+      "pricing": { "input": 0.055, "cacheRead": 0.01, "output": 0.33 }
+    },
+    {
+      "id": "Aleph-Alpha/Bienenelfe-1",
+      "aliases": [],
+      "name": "Bienenelfe 1",
       "description": "Aleph Alpha's chat model, made for German and English.",
       "type": "chat",
       "contextTokens": 262144,

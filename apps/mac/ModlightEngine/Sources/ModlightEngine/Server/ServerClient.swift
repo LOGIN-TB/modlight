@@ -423,6 +423,12 @@ public struct ServerClient: Sendable {
         }
     }
 
+    /// A per-token provider's models as the server's own key sees them.
+    public func catalog(_ provider: ModelProvider) async throws(ServerError) -> [APIModelOffer] {
+        struct Answer: Decodable { var models: [APIModelOffer] }
+        return try decode(Answer.self, from: try await call("GET", "/admin/catalog/\(provider.rawValue)", timeout: 40)).models
+    }
+
     public func gpuCatalog() async throws(ServerError) -> [RunpodGPUType] {
         try decode(RunpodGPUCatalog.self, from: try await call("GET", "/admin/catalog/gpus", timeout: 30)).gpus
     }
