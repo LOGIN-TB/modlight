@@ -1176,4 +1176,10 @@ DE = {
     "Reads the current models from %@.": "Liest die aktuellen Modelle von %@.",
     "Reads the current models from %@. Last read %@.": "Liest die aktuellen Modelle von %1$@. Zuletzt gelesen: %2$@.",
     "ModLight does not know this model's price yet. Enter it from %@'s price page, per 1M tokens, so costs and limits are right.": "ModLight kennt den Preis dieses Modells noch nicht. Trag ihn von der Preisseite von %@ ein, pro 1 Mio. Token, damit Kosten und Limits stimmen.",
+    "Check for updates automatically": "Automatisch nach Updates suchen",
+    "Updates": "Updates",
+    "Last checked: %@": "Zuletzt geprüft: %@",
+    "Report a problem, suggest an idea or ask a question": "Problem melden, Idee vorschlagen oder Frage stellen",
+    "Instructions and troubleshooting": "Anleitungen und Hilfe bei Problemen",
+    "Help and feedback": "Hilfe und Feedback",
 }

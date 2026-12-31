@@ -2349,6 +2349,16 @@
         }
       }
     },
+    "Check for updates automatically": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch nach Updates suchen"
+          }
+        }
+      }
+    },
     "Checked %@": {
       "localizations": {
         "de": {
@@ -3755,6 +3765,16 @@
         }
       }
     },
+    "Help and feedback": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilfe und Feedback"
+          }
+        }
+      }
+    },
     "Hetzner inference token": {
       "localizations": {
         "de": {
@@ -3995,6 +4015,16 @@
         }
       }
     },
+    "Instructions and troubleshooting": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anleitungen und Hilfe bei Problemen"
+          }
+        }
+      }
+    },
     "Interrupted, retrying": {
       "localizations": {
         "de": {
@@ -4113,6 +4143,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Letzte 30 Tage"
+          }
+        }
+      }
+    },
+    "Last checked: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zuletzt geprüft: %@"
           }
         }
       }
@@ -6247,6 +6287,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ersetzen …"
+          }
+        }
+      }
+    },
+    "Report a problem, suggest an idea or ask a question": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problem melden, Idee vorschlagen oder Frage stellen"
           }
         }
       }
@@ -8759,6 +8809,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bis 50 %"
+          }
+        }
+      }
+    },
+    "Updates": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Updates"
           }
         }
       }

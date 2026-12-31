@@ -39,12 +39,44 @@ struct SettingsContent: View {
 
 struct GeneralSettings: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
+    private let updates = Updates.shared
 
     var body: some View {
         let settings = model.state.settings
         Form {
             Section {
                 Toggle("Open ModLight at login", isOn: Binding(get: { model.launchesAtLogin }, set: { model.launchesAtLogin = $0 }))
+            }
+            Section {
+                LabeledContent("Version") {
+                    HStack(spacing: 12) {
+                        Text(Format.appVersion).textSelection(.enabled)
+                        Button("Check for Updates…") { updates.check() }
+                            .disabled(!updates.isAvailable || !updates.canCheck)
+                    }
+                }
+                Toggle("Check for updates automatically", isOn: Binding(get: { updates.checksAutomatically }, set: { updates.checksAutomatically = $0 }))
+                    .disabled(!updates.isAvailable)
+            } header: {
+                Text("Updates")
+            } footer: {
+                if let last = updates.lastCheck {
+                    Text("Last checked: \(last.formatted(date: .abbreviated, time: .shortened))").font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Section {
+                LabeledContent("Report a problem, suggest an idea or ask a question") {
+                    Button("Send Feedback…") {
+                        model.feedbackAbout = .local
+                        openWindow(id: "feedback")
+                    }
+                }
+                LabeledContent("Instructions and troubleshooting") {
+                    Button("ModLight Help") { openWindow(id: "help") }
+                }
+            } header: {
+                Text("Help and feedback")
             }
             Section {
                 Picker("Show money in", selection: Binding(get: { settings.currency },
@@ -58,10 +90,6 @@ struct GeneralSettings: View {
             } footer: {
                 Text("RunPod and Venice bill in US dollars, Hetzner in euros. ModLight converts at the European Central Bank's daily reference rate, so its figures can differ slightly from the invoices. Switching converts the spending limits too.")
                     .font(.caption).foregroundStyle(.secondary)
-            }
-            Section {
-                LabeledContent("Version", value: Format.appVersion)
-                    .textSelection(.enabled)
             }
         }
         .formStyle(.grouped)
