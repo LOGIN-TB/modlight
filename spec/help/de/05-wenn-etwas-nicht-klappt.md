@@ -48,4 +48,4 @@ Während des Ladens schaut ModLight, ob sich etwas tut: Die Festplatte füllt si
 
 ## Feedback senden
 
-Hilfe → „Feedback senden …“ schreibt den Machern von ModLight, ohne Konto. Für einen Server gibt es den gleichnamigen Knopf in seinen Server-Einstellungen. „Diagnose anhängen“ fügt Versionen, Einstellungen, den Zustand der Modelle und die letzten Fehler hinzu, ohne Keys, Adressen, Prompts und die Namen, die du Modellen gegeben hast. Das Häkchen ist zunächst nicht gesetzt, und „Was gesendet wird“ zeigt vorher den genauen Text. Eine E-Mail-Adresse brauchst du nur anzugeben, wenn du eine Antwort möchtest.
+Einstellungen → Allgemein → „Feedback senden …“, auch im Menü „Hilfe“, schreibt den Machern von ModLight, ohne Konto. Für einen Server gibt es den gleichnamigen Knopf in seinen Server-Einstellungen. „Diagnose anhängen“ fügt Versionen, Einstellungen, den Zustand der Modelle und die letzten Fehler hinzu, ohne Keys, Adressen, Prompts und die Namen, die du Modellen gegeben hast. Das Häkchen ist zunächst nicht gesetzt, und „Was gesendet wird“ zeigt vorher den genauen Text. Eine E-Mail-Adresse brauchst du nur anzugeben, wenn du eine Antwort möchtest.

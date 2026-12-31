@@ -1,5 +1,4 @@
 import ModlightEngine
-import Sparkle
 import SwiftUI
 
 @main
@@ -8,8 +7,7 @@ struct ModlightApp: App {
     @State private var model = AppModel()
     @Environment(\.openWindow) private var openWindow
 
-    private let updater = SPUStandardUpdaterController(startingUpdater: !Bundle.main.isUnconfiguredForUpdates,
-                                                       updaterDelegate: nil, userDriverDelegate: nil)
+    private let updates = Updates.shared
 
     var body: some Scene {
         Window("ModLight", id: "main") {
@@ -23,8 +21,8 @@ struct ModlightApp: App {
         .defaultSize(width: 980, height: 640)
         .commands {
             CommandGroup(after: .appInfo) {
-                Button("Check for Updates…") { updater.checkForUpdates(nil) }
-                    .disabled(Bundle.main.isUnconfiguredForUpdates)
+                Button("Check for Updates…") { updates.check() }
+                    .disabled(!updates.isAvailable || !updates.canCheck)
             }
             CommandGroup(replacing: .newItem) {
                 Button("New Model…") { model.addModel(to: .local) }

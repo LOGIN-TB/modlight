@@ -9,7 +9,7 @@ Hetzner offers these models (as of December 2026):
 - **GLM 5.3:** the large model for coding agents, with tool calls, reasoning and 1 million tokens of context.
 - **GLM 5.3 Flash:** smaller, faster and much cheaper, and it reads images too.
 - **Qwen4 35B:** small and very cheap, reads images too.
-- **Bienenelfe 1** by Aleph Alpha: a chat model made for German and English.
+- **Bienenelfe 1** and **Kolibri 1** by Aleph Alpha: chat models made for German and English.
 - **BGE M3:** an embedding model, for example to search your own documents.
 
 When you add a model, its prices are shown beside it, per 1 million tokens in and out, as Hetzner sets them. Input Hetzner reads from its cache costs about a quarter. Hetzner caches every request by itself; unlike with Venice, ModLight has nothing to send for it.
