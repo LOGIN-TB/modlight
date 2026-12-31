@@ -34,7 +34,7 @@
 	<key>SUEnableAutomaticChecks</key>
 	<true/>
 	<key>SUFeedURL</key>
-	<string>https://github.com/LOGIN-TB/modlight/releases/latest/download/appcast.xml</string>
+	<string>https://modlight.ai/updates/appcast.xml</string>
 	<key>SUPublicEDKey</key>
 	<string>$(SPARKLE_PUBLIC_KEY)</string>
 </dict>
