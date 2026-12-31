@@ -14,6 +14,7 @@ import { presentedKey } from '../gateway/routes.ts'
 import { CloudError } from '../cloud/client.ts'
 import { activateBody } from '../cloud/model.ts'
 import type { CloudService } from '../cloud/service.ts'
+import { diagnostics } from '../diagnostics.ts'
 
 // The control API for Modlight apps: pairing, settings, models, runs, client tokens. Every
 // /admin route needs a device token; a client token is refused here, as a device token is on /v1.
@@ -304,6 +305,9 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
       await cloud.disconnect(actor(request))
       return reply.code(204).send()
     })
+
+    // For "Send Feedback…" in the app (0.16): the app shows the text and sends it only with consent.
+    admin.get('/admin/diagnostics', async () => diagnostics({ db: deps.db, tokens, settings, store, cloud }))
 
     admin.get('/admin/activity', async () =>
       deps.db.prepare('SELECT at, actor, action, detail FROM audit_log ORDER BY id DESC LIMIT 50').all())

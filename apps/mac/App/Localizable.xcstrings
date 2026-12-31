@@ -1417,6 +1417,16 @@
         }
       }
     },
+    "About": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Betrifft"
+          }
+        }
+      }
+    },
     "Above %@ tokens": {
       "localizations": {
         "de": {
@@ -2115,6 +2125,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Über die Adresse dieser App"
+          }
+        }
+      }
+    },
+    "Attach diagnostics": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnose anhängen"
           }
         }
       }
@@ -3049,6 +3069,16 @@
         }
       }
     },
+    "Diagnostics hold versions, settings, model states and the last errors. Keys, addresses, prompts and the names you gave models are left out. Everything goes to LOGIN SystemHaus GmbH, the maker of ModLight, and is deleted after 24 months at the latest.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Diagnose enthält Versionen, Einstellungen, den Zustand der Modelle und die letzten Fehler. Keys, Adressen, Prompts und die Namen, die du Modellen gegeben hast, bleiben draußen. Alles geht an die LOGIN SystemHaus GmbH, den Hersteller von ModLight, und wird spätestens nach 24 Monaten gelöscht."
+          }
+        }
+      }
+    },
     "Disconnect": {
       "localizations": {
         "de": {
@@ -3205,6 +3235,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bearbeiten …"
+          }
+        }
+      }
+    },
+    "Email (optional)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-Mail (optional)"
           }
         }
       }
@@ -3431,6 +3471,16 @@
           "stringUnit": {
             "state": "new",
             "value": "For %1$@ tokens the model needs about %2$lld GB of card memory."
+          }
+        }
+      }
+    },
+    "For a problem: what did you do, what happened, and what did you expect? Please leave out keys and passwords.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei einem Problem: Was hast du gemacht, was ist passiert, und was hast du erwartet? Bitte keine Keys oder Passwörter."
           }
         }
       }
@@ -3831,6 +3881,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ich nutze einen ModLight-Server …"
+          }
+        }
+      }
+    },
+    "Idea": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Idee"
           }
         }
       }
@@ -4307,6 +4367,16 @@
         }
       }
     },
+    "Message": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nachricht"
+          }
+        }
+      }
+    },
     "Minute": {
       "localizations": {
         "de": {
@@ -4433,6 +4503,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ModLight auf GitHub"
+          }
+        }
+      }
+    },
+    "ModLight on this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight auf diesem Mac"
           }
         }
       }
@@ -5229,6 +5309,16 @@
         }
       }
     },
+    "Only needed if you would like an answer.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur nötig, wenn du eine Antwort möchtest."
+          }
+        }
+      }
+    },
     "Only programs on this Mac can connect. Switch on the local network to use your models from a second computer.": {
       "localizations": {
         "de": {
@@ -5391,6 +5481,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Oder: docker-compose.yml"
+          }
+        }
+      }
+    },
+    "Other": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonstiges"
           }
         }
       }
@@ -5655,6 +5755,16 @@
         }
       }
     },
+    "Praise": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lob"
+          }
+        }
+      }
+    },
     "Price": {
       "localizations": {
         "de": {
@@ -5705,12 +5815,32 @@
         }
       }
     },
+    "Privacy Policy": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
+          }
+        }
+      }
+    },
     "Private": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Privat"
+          }
+        }
+      }
+    },
+    "Problem": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problem"
           }
         }
       }
@@ -5751,6 +5881,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Quantisierung"
+          }
+        }
+      }
+    },
+    "Question": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frage"
           }
         }
       }
@@ -6587,6 +6727,36 @@
         }
       }
     },
+    "Send": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Senden"
+          }
+        }
+      }
+    },
+    "Send Feedback": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feedback senden"
+          }
+        }
+      }
+    },
+    "Send Feedback…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feedback senden …"
+          }
+        }
+      }
+    },
     "Server": {
       "localizations": {
         "de": {
@@ -6663,6 +6833,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einstellungen"
+          }
+        }
+      }
+    },
+    "Several messages came from your connection just now. Please try again in an hour.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von deinem Anschluss kamen gerade mehrere Nachrichten. Bitte versuche es in einer Stunde noch einmal."
           }
         }
       }
@@ -7489,12 +7669,32 @@
         }
       }
     },
+    "Tell the makers of ModLight about a problem with this server, or an idea for it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schreib den Machern von ModLight, wenn es mit diesem Server ein Problem gibt oder du eine Idee hast."
+          }
+        }
+      }
+    },
     "Test Connection": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Verbindung testen"
+          }
+        }
+      }
+    },
+    "Thank You": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danke"
           }
         }
       }
@@ -7611,6 +7811,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der bisherige Key funktioniert sofort nicht mehr. Trag den neuen in die Konfiguration jedes Agenten ein."
+          }
+        }
+      }
+    },
+    "The email address does not look right. Check it, or leave the field empty.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die E-Mail-Adresse stimmt so nicht. Prüfe sie oder lass das Feld leer."
           }
         }
       }
@@ -8177,6 +8387,16 @@
         }
       }
     },
+    "This server is older than 0.16 and has no diagnostics. Untick the box to send without them.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Server ist älter als 0.16 und liefert keine Diagnose. Nimm das Häkchen heraus, um ohne sie zu senden."
+          }
+        }
+      }
+    },
     "Tier": {
       "localizations": {
         "de": {
@@ -8657,6 +8877,16 @@
         }
       }
     },
+    "What is sent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was gesendet wird"
+          }
+        }
+      }
+    },
     "What matters most?": {
       "localizations": {
         "de": {
@@ -8757,6 +8987,16 @@
         }
       }
     },
+    "Write Another Message": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weitere Nachricht schreiben"
+          }
+        }
+      }
+    },
     "Writing": {
       "localizations": {
         "de": {
@@ -8843,6 +9083,26 @@
         }
       }
     },
+    "Your message has arrived.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Nachricht ist angekommen."
+          }
+        }
+      }
+    },
+    "Your message has arrived. We can answer you by email.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Nachricht ist angekommen. Wir können dir per E-Mail antworten."
+          }
+        }
+      }
+    },
     "about %@ at the current rate": {
       "localizations": {
         "de": {
@@ -8923,6 +9183,17 @@
         }
       }
     },
+    "https://modlight.ai/privacy": {
+      "comment": "The privacy policy in this language",
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://modlight.ai/de/datenschutz"
+          }
+        }
+      }
+    },
     "in use": {
       "localizations": {
         "de": {
@@ -8969,6 +9240,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Median, letzte 30 min"
+          }
+        }
+      }
+    },
+    "modlight.ai did not take the message (error %lld). Please try again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modlight.ai hat die Nachricht nicht angenommen (Fehler %lld). Bitte versuche es später noch einmal."
+          }
+        }
+      }
+    },
+    "modlight.ai does not answer: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modlight.ai antwortet nicht: %@"
           }
         }
       }

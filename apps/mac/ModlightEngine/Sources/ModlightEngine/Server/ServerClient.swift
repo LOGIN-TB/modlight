@@ -349,6 +349,14 @@ public struct ServerSettingsChange: Sendable {
     }
 }
 
+/// `/admin/diagnostics` (0.16): versions, setup, model states and errors of a server, without keys,
+/// addresses or given names.
+public struct ServerDiagnostics: Codable, Sendable, Equatable {
+    public var version: String
+    public var os: String
+    public var text: String
+}
+
 public struct ServerClient: Sendable {
     public let baseURL: URL
     private let token: String?
@@ -472,6 +480,13 @@ public struct ServerClient: Sendable {
     public func telemetry(_ id: UUID) async throws(ServerError) -> [PodTelemetry] {
         struct Answer: Decodable { var samples: [PodTelemetry] }
         return try decode(Answer.self, from: try await call("GET", "/admin/models/\(id.uuidString)/telemetry")).samples
+    }
+
+    // MARK: Feedback
+
+    /// What the server offers to attach to feedback about it. A server before 0.16 answers 404.
+    public func diagnostics() async throws(ServerError) -> ServerDiagnostics {
+        try decode(ServerDiagnostics.self, from: try await call("GET", "/admin/diagnostics"))
     }
 
     // MARK: Access keys and devices

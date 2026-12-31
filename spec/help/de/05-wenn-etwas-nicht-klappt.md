@@ -45,3 +45,7 @@ Die Engine brach mit einem CUDA-Fehler ab, bevor sie das Modell geladen hat. Das
 ## „Die Engine kam beim Laden zehn Minuten nicht voran“
 
 Während des Ladens schaut ModLight, ob sich etwas tut: Die Festplatte füllt sich mit dem Download, das Log der Engine wächst, die Engine belegt Grafikspeicher oder rechnet. Steht all das zehn Minuten still, hängt die Engine, meist an einem abgerissenen Download auf diesem Rechner. ModLight stoppt den Pod dann, statt ihn bis zum gewählten Ende laufen und kosten zu lassen. Starte erneut oder mit „Auf neuer Karte starten …“ auf einem anderen Rechner.
+
+## Feedback senden
+
+Hilfe → „Feedback senden …“ schreibt den Machern von ModLight, ohne Konto. Für einen Server gibt es den gleichnamigen Knopf in seinen Server-Einstellungen. „Diagnose anhängen“ fügt Versionen, Einstellungen, den Zustand der Modelle und die letzten Fehler hinzu, ohne Keys, Adressen, Prompts und die Namen, die du Modellen gegeben hast. Das Häkchen ist zunächst nicht gesetzt, und „Was gesendet wird“ zeigt vorher den genauen Text. Eine E-Mail-Adresse brauchst du nur anzugeben, wenn du eine Antwort möchtest.

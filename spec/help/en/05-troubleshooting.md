@@ -45,3 +45,7 @@ The engine stopped with a CUDA error before it loaded the model. That is the mac
 ## "The engine made no progress for 10 minutes while loading"
 
 While a model loads, ModLight checks that something happens: the disk fills with the download, the engine's log grows, the engine takes graphics memory or computes. If all of that stands still for ten minutes, the engine has hung, usually on a stalled download on that machine. ModLight then stops the pod instead of letting it run, and cost, until the end you chose. Start again, or use "Start on a New Card…" to get another machine.
+
+## Send feedback
+
+Help → Send Feedback… writes to the makers of ModLight, without an account. For a server, use the button of the same name in its Server Settings. "Attach diagnostics" adds versions, settings, model states and the last errors, without keys, addresses, prompts or the names you gave models. It is off until you tick it, and "What is sent" shows the exact text first. Give an email address only if you would like an answer.

@@ -130,6 +130,8 @@ enum SpecRuntime {
         case "countedAccount":
             got = try json(APIAccount.counted(spent: try decode(Double.self, input["spent"]), limit: input["limit"] as? Double,
                                               currency: try decode(Currency.self, input["currency"])))
+        case "redact":
+            got = Diagnostics.redact(try #require(input["text"] as? String), names: input["names"] as? [String] ?? [])
         case "ecbRates":
             got = try ExchangeRates.ecb(try #require(input["xml"] as? String)).map { try json($0) } ?? NSNull()
         case "convertCurrency":

@@ -197,6 +197,7 @@ export function openapi(): object {
         responses: { 200: ok('Cloud', ref('Cloud')), 400: error, 402: error, 422: error, 429: error, 502: error },
       } },
       '/admin/cloud/disconnect': { post: { tags: ['cloud'], security: device, summary: 'Let go of the instance: the tunnel closes, the keys are deleted', responses: { 204: { description: 'Disconnected' } } } },
+      '/admin/diagnostics': { get: { tags: ['admin'], security: device, summary: 'What the app offers to attach to feedback about this server: versions, setup, model states and errors, without keys, addresses or given names', responses: { 200: ok('Diagnostics', { type: 'object', properties: { version: { type: 'string' }, os: { type: 'string' }, text: { type: 'string' } } }), 401: error } } },
       '/admin/activity': { get: { tags: ['admin'], security: device, summary: 'The last 50 control actions', responses: { 200: ok('Entries') } } },
     },
   }

@@ -17,6 +17,7 @@ import * as venice from '../src/providers/venice.ts'
 import * as hetzner from '../src/providers/hetzner.ts'
 import * as currencyRules from '../src/providers/currency.ts'
 import * as telemetry from '../src/providers/telemetry.ts'
+import { redact } from '../src/diagnostics.ts'
 
 // Every case in spec/cases that applies to the server. The spec is the source of truth: when a
 // case fails, fix the code, never the expected value.
@@ -28,7 +29,7 @@ const APP_ONLY = new Set(['kvProfile', 'ggufQuants', 'ggufKvProfile'])
 
 const FILES = ['scheduler.json', 'scheduler-modlight.json', 'capacity.json', 'gpu-suggest.json', 'pod-plan.json',
   'hosting.json', 'gateway.json', 'kv-profile.json', 'gguf.json', 'price-guard.json', 'api-provider.json',
-  'anthropic-bridge.json', 'api-telemetry.json', 'currency.json']
+  'anthropic-bridge.json', 'api-telemetry.json', 'currency.json', 'feedback.json']
 
 const catalogs = new Map<string, GPUType[]>()
 function catalog(path: string): GPUType[] {
@@ -119,6 +120,7 @@ function run(c: SpecCase): unknown {
     }
     case 'hetznerOffers': return hetzner.hetznerOffers(JSON.parse(readFileSync(specPath(i.catalog), 'utf8')), i.served)
     case 'countedAccount': return venice.countedAccount(i.spent, i.limit, i.currency)
+    case 'redact': return redact(i.text, i.names ?? [])
     case 'ecbRates': return currencyRules.ecbRates(i.xml)
     case 'convertCurrency': return currencyRules.convert(i.amount, i.from, i.to, i.rates)
     case 'apiUsage': return usageFrom(i.body)

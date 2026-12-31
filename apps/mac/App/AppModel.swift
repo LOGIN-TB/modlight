@@ -80,6 +80,8 @@ final class AppModel {
     /// Where the add sheet puts a new model.
     var addingTo: Source = .local
     var showingAddServer = false
+    /// What the feedback window is about: this Mac, or the server whose settings opened it.
+    var feedbackAbout: Source = .local
     /// The "Bring This Mac's Setup Along" sheet, for one server.
     var transfer: TransferRequest?
     /// The server paired a moment ago, for the transfer offer once the pairing sheet is gone.
@@ -272,6 +274,32 @@ final class AppModel {
         await reloadState()
         startGateway()
     }
+
+    // MARK: Feedback
+
+    /// This Mac's diagnostics, for the feedback window.
+    func diagnostics() -> String {
+        var keys = providerKeys
+        if hasRunpodKey { keys.insert(.runpod) }
+        let gateway = switch gatewayStatus {
+        case .starting: "starting"
+        case .running: "running"
+        case .failed(let message): "failed (\(message))"
+        }
+        return Diagnostics.mac(state: state, version: Format.appVersion, os: Self.systemVersion, keys: keys,
+                               hasHuggingFaceToken: hasHuggingFaceToken, gateway: gateway)
+    }
+
+    /// `macOS 26.1 arm64`
+    static let systemVersion: String = {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        #if arch(arm64)
+        let arch = "arm64"
+        #else
+        let arch = "x86_64"
+        #endif
+        return "macOS \(v.majorVersion).\(v.minorVersion)" + (v.patchVersion > 0 ? ".\(v.patchVersion)" : "") + " \(arch)"
+    }()
 
     // MARK: Secrets
 
