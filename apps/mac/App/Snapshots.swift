@@ -101,6 +101,16 @@ enum Snapshots {
             APIKeyStep(provider: .venice, onDone: {}).environment(model).padding(24).frame(width: 600, height: 520)
         }
         render("add-hetzner", size: CGSize(width: 760, height: 650), into: folder) { AddModelChooser(target: .local, initial: .api(.hetzner)).environment(model) }
+        // A model Hetzner serves before ModLight knows its price.
+        let served = Data(#"{"data":[{"id":"zai-org/GLM-5.3"},{"id":"Example/New-Model-2","max_model_len":262144}]}"#.utf8)
+        if let offers = try? HetznerClient.offers(catalog: HetznerClient.bundledCatalog(), served: served) {
+            let known = model.catalog(.hetzner)
+            model.showProviderForSnapshots(.hetzner, account: nil, catalog: offers)
+            render("add-hetzner-unpriced", size: CGSize(width: 760, height: 600), into: folder) {
+                AddAPIModelView(provider: .hetzner, target: .local, selected: offers.last?.id).environment(model)
+            }
+            model.showProviderForSnapshots(.hetzner, account: nil, catalog: known)
+        }
         render("setup-hetzner", size: CGSize(width: 600, height: 520), into: folder) {
             APIKeyStep(provider: .hetzner, onDone: {}).environment(model).padding(24).frame(width: 600, height: 520)
         }

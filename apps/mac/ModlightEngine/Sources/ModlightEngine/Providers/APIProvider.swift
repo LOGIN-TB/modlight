@@ -214,6 +214,9 @@ public struct APIModelOffer: Codable, Sendable, Equatable, Identifiable {
 
     public var id: String { "\(provider.rawValue):\(providerModelId)" }
 
+    /// The provider serves it, but Modlight does not know its price: `pricing` is a placeholder.
+    public var isUnpriced: Bool { traits.contains("unpriced") }
+
     public init(provider: ModelProvider, providerModelId: String, displayName: String, description: String?,
                 contextTokens: Int, maxCompletionTokens: Int?, privacy: APIPrivacy, capabilities: [String],
                 traits: [String], pricing: APIPricing, removesAt: Date?, suggestedName: String) {

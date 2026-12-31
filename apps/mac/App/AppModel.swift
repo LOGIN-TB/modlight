@@ -57,8 +57,10 @@ final class AppModel {
     private var reportedAccounts: [ModelProvider: APIAccount] = [:]
     private var accountCheckedAt: [ModelProvider: Date] = [:]
     /// Each provider's catalog, read when the add sheet or a price check needs it.
-    private(set) var catalogs: [ModelProvider: [APIModelOffer]] = [:]
-    private var catalogLoadedAt: [ModelProvider: Date] = [:]
+    /// Whose key a per-token provider's catalog was read with: it decides which models are listed.
+    struct CatalogKey: Hashable { var provider: ModelProvider; var source: Source }
+    private var catalogs: [CatalogKey: [APIModelOffer]] = [:]
+    private var catalogLoadedAt: [CatalogKey: Date] = [:]
     /// When the ECB's rate was last asked for.
     private var ratesCheckedAt: Date?
     private(set) var hasHuggingFaceToken = false
@@ -331,7 +333,7 @@ final class AppModel {
             reportedAccounts[provider] = account
             accountCheckedAt[provider] = .now
             // Hetzner narrows its catalog to what the key may use: read it again with the key.
-            catalogLoadedAt[provider] = nil
+            catalogLoadedAt[CatalogKey(provider: provider, source: .local)] = nil
         }
         return outcome
     }
@@ -363,15 +365,41 @@ final class AppModel {
     /// When a provider's balance was last asked for.
     func accountChecked(_ provider: ModelProvider) -> Date? { accountCheckedAt[provider] }
 
-    /// A provider's catalog; read again after an hour.
+    /// Hetzner lists what a key may use, so for a server the server asks with its own key (from
+    /// 0.16; older ones know only the models of their time). Venice lists the same for everyone.
+    private func catalogKey(_ provider: ModelProvider, for target: Source) -> CatalogKey {
+        if provider == .hetzner, case .server(let id) = target, let snapshot = server(id)?.snapshot, snapshot.settings.hasKey(provider),
+           snapshot.version.compare("0.16", options: .numeric) != .orderedAscending {
+            return CatalogKey(provider: provider, source: target)
+        }
+        return CatalogKey(provider: provider, source: .local)
+    }
+
+    /// A provider's catalog as last read, for models added to `target`.
+    func catalog(_ provider: ModelProvider, for target: Source = .local) -> [APIModelOffer] {
+        catalogs[catalogKey(provider, for: target)] ?? []
+    }
+
+    /// When that was.
+    func catalogRead(_ provider: ModelProvider, for target: Source = .local) -> Date? {
+        catalogLoadedAt[catalogKey(provider, for: target)]
+    }
+
+    /// Reads a provider's catalog. Without `force`, one read within the last hour is good enough.
     @discardableResult
-    func loadCatalog(_ provider: ModelProvider, force: Bool = false) async throws -> [APIModelOffer] {
-        let cached = catalogs[provider] ?? []
-        if !force, let at = catalogLoadedAt[provider], Date.now.timeIntervalSince(at) < 3600, !cached.isEmpty { return cached }
-        guard let client = client(provider) else { return [] }
-        let catalog = try await client.catalog()
-        catalogs[provider] = catalog
-        catalogLoadedAt[provider] = .now
+    func loadCatalog(_ provider: ModelProvider, for target: Source = .local, force: Bool = false) async throws -> [APIModelOffer] {
+        let key = catalogKey(provider, for: target)
+        let cached = catalogs[key] ?? []
+        if !force, let at = catalogLoadedAt[key], Date.now.timeIntervalSince(at) < 3600, !cached.isEmpty { return cached }
+        let catalog: [APIModelOffer]
+        if case .server(let id) = key.source, let server = server(id) {
+            catalog = try await server.client(keychain).catalog(provider)
+        } else {
+            guard let client = client(provider) else { return [] }
+            catalog = try await client.catalog()
+        }
+        catalogs[key] = catalog
+        catalogLoadedAt[key] = .now
         return catalog
     }
 
@@ -383,7 +411,7 @@ final class AppModel {
             let stale = state.models.filter { $0.provider == provider && ($0.api.map { Date.now.timeIntervalSince($0.pricedAt) > 86_400 } ?? false) }
             guard !stale.isEmpty, let catalog = try? await loadCatalog(provider) else { continue }
             for var item in stale {
-                guard let offer = catalog.first(where: { $0.providerModelId == item.api?.providerModelId }) else { continue }
+                guard let offer = catalog.first(where: { $0.providerModelId == item.api?.providerModelId }), !offer.isUnpriced else { continue }
                 item.api?.pricing = offer.pricing
                 item.api?.pricedAt = .now
                 item.api?.removesAt = offer.removesAt
@@ -572,8 +600,9 @@ final class AppModel {
     func showProviderForSnapshots(_ provider: ModelProvider, account: APIAccount?, catalog: [APIModelOffer]) {
         reportedAccounts[provider] = account
         accountCheckedAt[provider] = .now
-        catalogs[provider] = catalog
-        catalogLoadedAt[provider] = .now
+        let key = CatalogKey(provider: provider, source: .local)
+        catalogs[key] = catalog
+        catalogLoadedAt[key] = .now
     }
 
     /// Reads the account's credit. A failure keeps the last answer (it shows its time).

@@ -347,8 +347,17 @@ struct AddAPIModelView: View {
     @State private var nameEdited = false
     @State private var showingKey = false
     @State private var saving = false
+    /// Entered by the user for a model whose price Modlight does not know yet.
+    @State private var priceIn: Double?
+    @State private var priceOut: Double?
 
-    private var catalog: [APIModelOffer] { model.catalogs[provider] ?? [] }
+    init(provider: ModelProvider, target: Source, selected: APIModelOffer.ID? = nil) {
+        self.provider = provider
+        self.target = target
+        _selected = State(initialValue: selected)
+    }
+
+    private var catalog: [APIModelOffer] { model.catalog(provider, for: target) }
     private var hasAnonymized: Bool { catalog.contains { $0.privacy == .anonymized } }
 
     /// The capabilities to filter by: those the catalog has, in a fixed order.
@@ -424,19 +433,28 @@ struct AddAPIModelView: View {
                             .controlSize(.small)
                     }
                     Spacer()
+                    if loading { ProgressView().controlSize(.small) }
                     Text("\(offers.count) models").font(.caption).foregroundStyle(.secondary)
+                    Button("Refresh", systemImage: "arrow.clockwise") { Task { await load() } }
+                        .controlSize(.small)
+                        .disabled(loading)
+                        .help(refreshHelp)
+                }
+                if let loadError, !catalog.isEmpty {
+                    Label("\(loadError) The list below may be out of date.", systemImage: "exclamationmark.triangle")
+                        .font(.caption).foregroundStyle(.orange)
                 }
                 List(offers, selection: $selected) { offer in
                     APIOfferRow(offer: offer).tag(offer.id)
                 }
                 .overlay {
-                    if loading { ProgressView("Reading \(provider.displayName)'s catalog…") }
-                    else if let loadError {
+                    if loading && catalog.isEmpty { ProgressView("Reading \(provider.displayName)'s catalog…") }
+                    else if let loadError, catalog.isEmpty {
                         VStack(spacing: 8) {
                             Label(loadError, systemImage: "wifi.exclamationmark").foregroundStyle(.orange)
-                            Button("Try Again") { Task { await load(force: true) } }
+                            Button("Try Again") { Task { await load() } }
                         }
-                    } else if offers.isEmpty {
+                    } else if offers.isEmpty && !loading {
                         Text(includeAnonymized || !hasAnonymized ? "Nothing matches." : "Nothing matches among the private models. Include anonymized ones?")
                             .foregroundStyle(.secondary)
                     }
@@ -448,11 +466,14 @@ struct AddAPIModelView: View {
             footer
         }
         .frame(width: 760, height: 600)
-        .task { await load(force: false) }
+        // Providers add, rename and retire models: read the list each time the sheet opens.
+        .task { if Snapshots.requestedDirectory == nil { await load() } }
         .onChange(of: selected) {
             if !nameEdited, let chosen { name = uniqueName(chosen.suggestedName) }
+            priceIn = nil
+            priceOut = nil
         }
-        .onChange(of: model.hasKey(provider)) { Task { await load(force: true) } }
+        .onChange(of: model.hasKey(provider)) { Task { await load() } }
         .sheet(isPresented: $showingKey) {
             APIKeyStep(provider: provider, onDone: { showingKey = false }, showsSkip: true)
                 .environment(model)
@@ -461,12 +482,42 @@ struct AddAPIModelView: View {
         }
     }
 
+    private var refreshHelp: String {
+        guard let read = model.catalogRead(provider, for: target) else { return String(localized: "Reads the current models from \(provider.displayName).") }
+        return String(localized: "Reads the current models from \(provider.displayName). Last read \(read.formatted(date: .abbreviated, time: .shortened)).")
+    }
+
+    /// A model without a known price is added with the one the user enters, so its costs count.
+    private var pricesMissing: Bool {
+        guard chosen?.isUnpriced == true else { return false }
+        guard let priceIn, let priceOut else { return true }
+        return priceIn < 0 || priceOut < 0
+    }
+
     private var footer: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            if let chosen, chosen.isUnpriced {
+                HStack(spacing: 10) {
+                    Text("ModLight does not know this model's price yet. Enter it from \(provider.displayName)'s price page, per 1M tokens, so costs and limits are right.")
+                        .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                    Spacer()
+                    TextField("In", value: $priceIn, format: .number, prompt: Text("In")).frame(width: 70)
+                    TextField("Out", value: $priceOut, format: .number, prompt: Text("Out")).frame(width: 70)
+                    Text(verbatim: chosen.pricing.priceCurrency.code).foregroundStyle(.secondary)
+                }
+                .textFieldStyle(.roundedBorder)
+            }
+            actions
+        }
+        .padding(16)
+    }
+
+    private var actions: some View {
         HStack(spacing: 10) {
             if let chosen {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(chosen.displayName).font(.callout.weight(.medium))
-                    Text(APIText.prices(chosen.pricing)).font(.caption).foregroundStyle(.secondary)
+                    Text(chosen.isUnpriced ? String(localized: "Price not known yet") : APIText.prices(chosen.pricing)).font(.caption).foregroundStyle(.secondary)
                 }
                 TextField("Name for agents", text: Binding(get: { name }, set: { name = $0; nameEdited = true }))
                     .textFieldStyle(.roundedBorder)
@@ -479,9 +530,8 @@ struct AddAPIModelView: View {
             Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
             Button("Add Model") { Task { await add() } }
                 .buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
-                .disabled(chosen == nil || name.isEmpty || nameProblem != nil || saving)
+                .disabled(chosen == nil || name.isEmpty || nameProblem != nil || pricesMissing || saving)
         }
-        .padding(16)
     }
 
     private func uniqueName(_ base: String) -> String {
@@ -492,20 +542,23 @@ struct AddAPIModelView: View {
         return candidate
     }
 
-    private func load(force: Bool) async {
-        guard force || catalog.isEmpty else { return }
+    private func load() async {
         loading = true
         loadError = nil
         defer { loading = false }
         do {
-            try await model.loadCatalog(provider, force: force)
+            try await model.loadCatalog(provider, for: target, force: true)
         } catch {
             loadError = String(localized: "\(provider.displayName)'s catalog could not be read.")
         }
     }
 
     private func add() async {
-        guard let chosen else { return }
+        guard var chosen, !pricesMissing else { return }
+        if chosen.isUnpriced, let priceIn, let priceOut {
+            chosen.pricing.input = priceIn
+            chosen.pricing.output = priceOut
+        }
         saving = true
         defer { saving = false }
         if await model.save(chosen.model(named: name), to: target) { dismiss() }
@@ -534,12 +587,16 @@ struct APIOfferRow: View {
             Spacer()
             VStack(alignment: .trailing, spacing: 3) {
                 let c = offer.pricing.priceCurrency
-                // Embedding models bill only what goes in.
-                Text(offer.pricing.output > 0
-                     ? "\(Format.perMillion(offer.pricing.input, in: c)) / \(Format.perMillion(offer.pricing.output, in: c))"
-                     : Format.perMillion(offer.pricing.input, in: c))
-                    .font(.callout.monospacedDigit())
-                    .help(offer.pricing.output > 0 ? "Per million tokens in / out" : "Per million tokens in")
+                if offer.isUnpriced {
+                    Text("Price not known yet").font(.callout).foregroundStyle(.orange)
+                } else {
+                    // Embedding models bill only what goes in.
+                    Text(offer.pricing.output > 0
+                         ? "\(Format.perMillion(offer.pricing.input, in: c)) / \(Format.perMillion(offer.pricing.output, in: c))"
+                         : Format.perMillion(offer.pricing.input, in: c))
+                        .font(.callout.monospacedDigit())
+                        .help(offer.pricing.output > 0 ? "Per million tokens in / out" : "Per million tokens in")
+                }
                 Text("\(Format.tokens(offer.contextTokens)) context").font(.caption).foregroundStyle(.secondary)
             }
         }

@@ -29,13 +29,23 @@ function servedModels(json: unknown): Map<string, number | null> {
   return out
 }
 
-/** Offers from the catalog file; with `served` (the answer of `GET /v1/models`), only the models it
- * lists, under their name or an alias, with its context length when it gives one. */
+/** Hetzner gives a new model's context length in `max_model_len`; without it, a size every current
+ * chat model has. */
+const UNKNOWN_CONTEXT = 32_768
+
+const shortName = (id: string): string => id.slice(id.lastIndexOf('/') + 1)
+
+/**
+ * Offers from the catalog file; with `served` (the answer of `GET /v1/models`), only the models it
+ * lists, under their name or an alias, with its context length when it gives one. A served model the
+ * file does not know yet comes last, with the trait `unpriced`: the app asks for its price.
+ */
 export function hetznerOffers(catalog: unknown, served: unknown | null): APIModelOffer[] {
   if (!isObject(catalog) || !Array.isArray(catalog.models)) throw new Error('no models in the catalog')
   const currency = catalog.currency === 'USD' ? 'USD' : 'EUR'
   const listed = served == null ? null : servedModels(served)
   const out: APIModelOffer[] = []
+  const known = new Set<string>()
   for (const entry of catalog.models) {
     if (!isObject(entry) || typeof entry.id !== 'string' || !isObject(entry.pricing)) continue
     const input = num(entry.pricing.input)
@@ -46,6 +56,7 @@ export function hetznerOffers(catalog: unknown, served: unknown | null): APIMode
       const names = [entry.id, ...(Array.isArray(entry.aliases) ? entry.aliases.filter((a): a is string => typeof a === 'string') : [])]
       const match = names.find((n) => listed.has(n))
       if (match === undefined) continue
+      for (const name of names) known.add(shortName(name).toLowerCase())
       const length = listed.get(match)
       if (length != null && length > 0) context = length
     }
@@ -65,7 +76,28 @@ export function hetznerOffers(catalog: unknown, served: unknown | null): APIMode
     if (typeof entry.description === 'string') offer.description = entry.description
     out.push(offer)
   }
-  return out
+  return listed ? [...out, ...unpriced(listed, known, currency)] : out
+}
+
+/** The served models the catalog file does not know. Hetzner lists some twice (`zai-org/GLM-5.3` and
+ * `z-ai/glm-5.3`); the Hugging Face spelling, with capitals, is the one to use. */
+function unpriced(listed: Map<string, number | null>, known: Set<string>, currency: 'EUR' | 'USD'): APIModelOffer[] {
+  const chosen = new Map<string, string>()
+  for (const id of [...listed.keys()].sort()) {
+    const short = shortName(id)
+    const key = short.toLowerCase()
+    if (short === '' || known.has(key)) continue
+    const before = chosen.get(key)
+    if (before === undefined || (shortName(before) === key && short !== key)) chosen.set(key, id)
+  }
+  return [...chosen.entries()].sort(([a], [b]) => (a < b ? -1 : 1)).map(([, id]) => {
+    const length = listed.get(id)
+    return {
+      provider: 'hetzner', providerModelId: id, displayName: shortName(id), contextTokens: length != null && length > 0 ? length : UNKNOWN_CONTEXT,
+      // Hetzner documents tool calls for the whole API, not per model.
+      privacy: 'private', capabilities: ['tools'], traits: ['eu', 'unpriced'], pricing: { input: 0, output: 0, currency }, suggestedName: suggestedName(id),
+    }
+  })
 }
 
 export class HetznerClient {
@@ -79,13 +111,10 @@ export class HetznerClient {
     this.fetcher = fetcher
   }
 
-  /** The bundled catalog, narrowed to what the token's project lists when there is a token. */
+  /** What the token's project may use right now, or the bundled catalog without a token. A list that
+   * cannot be read is an error: the bundled one may be out of date. */
   async catalog(): Promise<APIModelOffer[]> {
-    let served: unknown = null
-    if (this.apiKey) {
-      try { served = await this.get('/models') } catch { served = null }
-    }
-    return hetznerOffers(hetznerCatalog(), served)
+    return hetznerOffers(hetznerCatalog(), this.apiKey ? await this.get('/models') : null)
   }
 
   /** Hetzner reports no balance; the manager counts spend against the limit set in Modlight. */

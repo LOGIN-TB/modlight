@@ -129,6 +129,16 @@
         }
       }
     },
+    "%@ The list below may be out of date.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Die Liste unten ist vielleicht nicht mehr aktuell."
+          }
+        }
+      }
+    },
     "%@ allows %lld requests a minute per model.": {
       "localizations": {
         "de": {
@@ -3925,6 +3935,16 @@
         }
       }
     },
+    "In": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingabe"
+          }
+        }
+      }
+    },
     "In your coding agent (OpenCode, Cline, Aider, pi, …) choose a custom or OpenAI-compatible provider and enter these three values. A stopped model starts by itself when an agent asks for it; a new pod then needs up to 25 minutes, so start a new model in ModLight first.": {
       "localizations": {
         "de": {
@@ -4443,6 +4463,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ModLight konnte den Schlüsselbund nicht verwenden: %@"
+          }
+        }
+      }
+    },
+    "ModLight does not know this model's price yet. Enter it from %@'s price page, per 1M tokens, so costs and limits are right.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight kennt den Preis dieses Modells noch nicht. Trag ihn von der Preisseite von %@ ein, pro 1 Mio. Token, damit Kosten und Limits stimmen."
           }
         }
       }
@@ -5505,6 +5535,16 @@
         }
       }
     },
+    "Out": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgabe"
+          }
+        }
+      }
+    },
     "Output": {
       "localizations": {
         "de": {
@@ -5775,6 +5815,16 @@
         }
       }
     },
+    "Price not known yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preis noch nicht bekannt"
+          }
+        }
+      }
+    },
     "Price while running": {
       "localizations": {
         "de": {
@@ -5991,6 +6041,32 @@
           "stringUnit": {
             "state": "translated",
             "value": "Lese das Modell von Hugging Face …"
+          }
+        }
+      }
+    },
+    "Reads the current models from %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liest die aktuellen Modelle von %@."
+          }
+        }
+      }
+    },
+    "Reads the current models from %@. Last read %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liest die aktuellen Modelle von %1$@. Zuletzt gelesen: %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Reads the current models from %1$@. Last read %2$@."
           }
         }
       }

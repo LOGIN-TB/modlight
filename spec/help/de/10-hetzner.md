@@ -4,11 +4,12 @@ Hetzner bietet über seine Inference API fertige Sprachmodelle an, ähnlich wie 
 
 ## Die Modelle
 
-Zurzeit bietet Hetzner vier Modelle an:
+Hetzner bietet diese Modelle an (Stand Dezember 2026):
 
 - **GLM 5.3:** das große Modell für Coding-Agenten, mit Werkzeugaufrufen, Reasoning und 1 Million Token Kontext.
 - **GLM 5.3 Flash:** kleiner, schneller und deutlich günstiger, versteht auch Bilder.
-- **Kolibri 1** von Aleph Alpha: ein kleines Modell mit Werkzeugaufrufen.
+- **Qwen4 35B:** klein und sehr günstig, versteht auch Bilder.
+- **Bienenelfe 1** von Aleph Alpha: ein Chat-Modell für Deutsch und Englisch.
 - **BGE M3:** ein Embedding-Modell, etwa für die Suche in eigenen Dokumenten.
 
 Die Preise stehen beim Hinzufügen neben jedem Modell, pro 1 Million Token Eingabe und Ausgabe, so wie Hetzner sie festlegt. Was Hetzner aus dem Cache liest, kostet etwa ein Viertel. Hetzner cacht jede Anfrage von selbst; anders als bei Venice muss ModLight dafür nichts mitschicken.
@@ -37,6 +38,7 @@ Nutzt du denselben Token auch außerhalb von ModLight, fehlt dieser Verbrauch in
 ## Ein Hetzner-Modell hinzufügen
 
 - Klicke auf „Modell hinzufügen …“ und wähle oben im Fenster „Hetzner · pro Token“.
+- ModLight fragt Hetzner bei jedem Öffnen der Liste nach den aktuellen Modellen, und noch einmal über „Aktualisieren“. Ist ein Modell so neu, dass ModLight den Preis nicht kennt, trägst du ihn von Hetzners Preisseite ein.
 - Filter grenzen die Liste nach Fähigkeiten ein: Werkzeuge, Code, Reasoning, Bilder, Embeddings. Für Coding-Agenten brauchst du Werkzeugaufrufe.
 - Vergib einen Namen. Unter diesem Namen fragt dein Agent das Modell an.
 

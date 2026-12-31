@@ -180,7 +180,11 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
     admin.get<{ Params: { provider: string } }>('/admin/catalog/:provider', async (request, reply) => {
       const provider = modelProvider.safeParse(request.params.provider)
       if (!provider.success || PROVIDERS[provider.data].baseURL === null) return problem(reply, 404, 'No such provider.', 'not_found')
-      return { models: await manager.providerClient(provider.data).catalog() }
+      try {
+        return { models: await manager.providerClient(provider.data).catalog() }
+      } catch (error) {
+        return problem(reply, 502, (error as Error).message, 'provider_unreachable')
+      }
     })
 
     admin.get('/admin/catalog/gpus', async () => ({ gpus: await manager.client().gpuCatalog() }))
