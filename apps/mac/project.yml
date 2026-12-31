@@ -17,8 +17,8 @@ packages:
 
 settings:
   base:
-    MARKETING_VERSION: "0.14.0"
-    CURRENT_PROJECT_VERSION: "26"
+    MARKETING_VERSION: "0.15.0"
+    CURRENT_PROJECT_VERSION: "27"
     SWIFT_VERSION: "6.0"
     MACOSX_DEPLOYMENT_TARGET: "26.0"
     ENABLE_HARDENED_RUNTIME: YES
@@ -51,7 +51,8 @@ targets:
         LSApplicationCategoryType: public.app-category.developer-tools
         LSMinimumSystemVersion: "26.0"
         NSHumanReadableCopyright: "MIT License. Not affiliated with RunPod."
-        SUFeedURL: https://github.com/LOGIN-TB/modlight/releases/latest/download/appcast.xml
+        # Redirects to appcast.xml of the latest GitHub release and counts the request.
+        SUFeedURL: https://modlight.ai/updates/appcast.xml
         SUPublicEDKey: $(SPARKLE_PUBLIC_KEY)
         SUEnableAutomaticChecks: true
     settings:
