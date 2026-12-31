@@ -517,7 +517,7 @@ struct ServerSettingsView: View {
     }
 }
 
-/// ModLight Cloud in a server's settings: activate with a code, the address from anywhere, the
+/// ModLight Cloud in a server's settings: connect through the browser or with a code, the address from anywhere, the
 /// state of subscription and tunnel, disconnect.
 struct ServerCloudSection: View {
     @Environment(AppModel.self) private var model
@@ -527,6 +527,7 @@ struct ServerCloudSection: View {
     @State private var message: String?
     @State private var copied: String?
     @State private var confirmingDisconnect = false
+    @State private var enteringCode = false
 
     private var server: ServerMirror? { model.server(serverID) }
     private var cloud: CloudStatus? { server?.snapshot?.cloud }
@@ -547,7 +548,7 @@ struct ServerCloudSection: View {
                         Button("Use This Address in This App") { Task { await model.moveServer(serverID, to: url) } }
                             .help("This Mac then reaches the server through ModLight Cloud, also away from home.")
                     }
-                    if cloud.status == .expired || cloud.status == .replaced { codeField }
+                    if cloud.status == .expired || cloud.status == .replaced || server.cloudLink != nil { connect(server) }
                     HStack {
                         if let account = URL(string: cloud.accountUrl) {
                             Link(destination: account) { Label("Manage Subscription", systemImage: "arrow.up.forward.square") }
@@ -562,8 +563,7 @@ struct ServerCloudSection: View {
                 } else {
                     Text("Reach this server from anywhere at its own address under modlight.cloud, without a public IP address or an open port. The server opens the connection itself.")
                         .fixedSize(horizontal: false, vertical: true)
-                    codeField
-                    Link(destination: Self.offer) { Label("Get ModLight Cloud", systemImage: "arrow.up.forward.square") }
+                    connect(server)
                 }
                 if let message { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
             } header: {
@@ -575,8 +575,47 @@ struct ServerCloudSection: View {
             .confirmationDialog("Disconnect from ModLight Cloud?", isPresented: $confirmingDisconnect) {
                 Button("Disconnect", role: .destructive) { Task { await disconnect() } }
             } message: {
-                Text("The address under modlight.cloud stops working for this server. The subscription stays; you can activate the server again with its code.")
+                Text("The address under modlight.cloud stops working for this server. The subscription stays; you can connect the server again at any time.")
             }
+        }
+    }
+
+    @ViewBuilder private func connect(_ server: ServerMirror) -> some View {
+        switch server.cloudLink {
+        case .waiting(let link):
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(spacing: 8) {
+                    ProgressView().controlSize(.small)
+                    Text("Waiting for your confirmation in the browser…")
+                }
+                Text(verbatim: link.code).font(.title2.monospaced()).textSelection(.enabled)
+                    .accessibilityLabel("Comparison code \(link.code)")
+                Text("Sign in or create an account there. Confirm only if the page shows this same code.")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                HStack {
+                    Link(destination: link.url) { Label("Open Page Again", systemImage: "arrow.up.forward.square") }
+                    Spacer()
+                    Button("Cancel") { model.cancelCloudLink(serverID) }
+                }
+            }
+        case .activating:
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Confirmed. The server is connecting…")
+            }
+        case .starting, .failed, nil:
+            HStack {
+                Button("Connect to ModLight Cloud…") { model.connectCloud(serverID) }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(working || server.cloudLink == .starting || server.status != .online)
+                    .help("Opens modlight.ai in the browser. There you sign in, book if needed, and confirm. The server's name is shown there.")
+                Spacer()
+                Link(destination: Self.offer) { Label("About ModLight Cloud", systemImage: "arrow.up.forward.square") }
+            }
+            if case .failed(let reason) = server.cloudLink {
+                Label(reason, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
+            }
+            DisclosureGroup("I have an activation code", isExpanded: $enteringCode) { codeField }
         }
     }
 
@@ -595,7 +634,7 @@ struct ServerCloudSection: View {
         case .active: "Active"
         case .grace: "Payment due: still active for a few days"
         case .expired: "Expired"
-        case .replaced: "Activated elsewhere: enter the code again to use it here"
+        case .replaced: "Activated elsewhere: connect again to use it here"
         case nil: "Unknown"
         }
     }
@@ -617,6 +656,7 @@ struct ServerCloudSection: View {
             _ = try await server.client(model.keychain).activateCloud(code: code)
             code = ""
             message = nil
+            model.cancelCloudLink(serverID)
         } catch {
             message = Describe.serverError(error)
         }

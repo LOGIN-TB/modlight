@@ -1437,6 +1437,16 @@
         }
       }
     },
+    "About ModLight Cloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über ModLight Cloud"
+          }
+        }
+      }
+    },
     "Above %@ tokens": {
       "localizations": {
         "de": {
@@ -1487,12 +1497,12 @@
         }
       }
     },
-    "Activated elsewhere: enter the code again to use it here": {
+    "Activated elsewhere: connect again to use it here": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anderswo aktiviert: Code erneut eingeben, um ihn hier zu nutzen"
+            "value": "Anderswo aktiviert: erneut verbinden, um es hier zu nutzen"
           }
         }
       }
@@ -2289,6 +2299,16 @@
         }
       }
     },
+    "Cancelled.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgebrochen."
+          }
+        }
+      }
+    },
     "Card%@": {
       "localizations": {
         "de": {
@@ -2489,12 +2509,32 @@
         }
       }
     },
+    "Comparison code %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergleichscode %@"
+          }
+        }
+      }
+    },
     "Configuration files for experts": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Konfigurationsdateien für Fortgeschrittene"
+          }
+        }
+      }
+    },
+    "Confirmed. The server is connecting…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigt. Der Server verbindet sich …"
           }
         }
       }
@@ -2525,6 +2565,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Agent verbinden"
+          }
+        }
+      }
+    },
+    "Connect to ModLight Cloud…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit ModLight Cloud verbinden …"
           }
         }
       }
@@ -3695,16 +3745,6 @@
         }
       }
     },
-    "Get ModLight Cloud": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ModLight Cloud buchen"
-          }
-        }
-      }
-    },
     "Give it an https address before it is reachable from the internet: in Coolify, set a domain for the service; elsewhere, put a reverse proxy such as Caddy in front of it. After pairing, ModLight offers to bring this Mac's RunPod key, rules and models along.": {
       "localizations": {
         "de": {
@@ -3911,6 +3951,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ich nutze einen ModLight-Server …"
+          }
+        }
+      }
+    },
+    "I have an activation code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe einen Aktivierungscode"
           }
         }
       }
@@ -5459,6 +5509,16 @@
         }
       }
     },
+    "Open Page Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite erneut öffnen"
+          }
+        }
+      }
+    },
     "Open RunPod Settings": {
       "localizations": {
         "de": {
@@ -5515,6 +5575,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenCode"
+          }
+        }
+      }
+    },
+    "Opens modlight.ai in the browser. There you sign in, book if needed, and confirm. The server's name is shown there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet modlight.ai im Browser. Dort meldest du dich an, buchst bei Bedarf und bestätigst. Der Name des Servers wird dort angezeigt."
           }
         }
       }
@@ -7033,6 +7103,16 @@
         }
       }
     },
+    "Sign in or create an account there. Confirm only if the page shows this same code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich dort an oder leg ein Konto an. Bestätige nur, wenn auf der Seite derselbe Code steht."
+          }
+        }
+      }
+    },
     "Since the start": {
       "localizations": {
         "de": {
@@ -7845,6 +7925,16 @@
         }
       }
     },
+    "The ModLight Cloud subscription is not active. Your account at modlight.ai shows why.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Abo für ModLight Cloud ist nicht aktiv. Den Grund siehst du in deinem Konto auf modlight.ai."
+          }
+        }
+      }
+    },
     "The RunPod machine could not use its card (a CUDA error before the model was loaded). That is the machine, not the model: start on a new card, or choose another card type under Edit.": {
       "localizations": {
         "de": {
@@ -7855,12 +7945,12 @@
         }
       }
     },
-    "The address under modlight.cloud stops working for this server. The subscription stays; you can activate the server again with its code.": {
+    "The address under modlight.cloud stops working for this server. The subscription stays; you can connect the server again at any time.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Adresse bei modlight.cloud funktioniert für diesen Server nicht mehr. Das Abo bleibt bestehen; mit seinem Code kannst du den Server wieder aktivieren."
+            "value": "Die Adresse bei modlight.cloud funktioniert für diesen Server nicht mehr. Das Abo bleibt bestehen; du kannst den Server jederzeit wieder verbinden."
           }
         }
       }
@@ -8193,6 +8283,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Pod stammt nicht von ModLight auf einem Mac, deshalb übernimmt der Server ihn nicht."
+          }
+        }
+      }
+    },
+    "The request was not confirmed within 15 minutes. Connect again to get a new one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anfrage wurde nicht innerhalb von 15 Minuten bestätigt. Klick noch einmal auf „Verbinden“, dann bekommst du eine neue."
           }
         }
       }
@@ -8633,6 +8733,16 @@
         }
       }
     },
+    "Too many attempts from your connection just now. Please try again in 15 minutes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von deinem Anschluss kamen gerade zu viele Versuche. Bitte probiere es in 15 Minuten noch einmal."
+          }
+        }
+      }
+    },
     "Tool calls": {
       "localizations": {
         "de": {
@@ -8983,6 +9093,16 @@
         }
       }
     },
+    "Waiting for your confirmation in the browser…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte auf deine Bestätigung im Browser …"
+          }
+        }
+      }
+    },
     "Warning": {
       "localizations": {
         "de": {
@@ -9159,6 +9279,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wie lange er läuft, legst du beim Start fest."
+          }
+        }
+      }
+    },
+    "You declined the connection in the browser. The server was not connected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast die Verbindung im Browser abgelehnt. Der Server wurde nicht verbunden."
           }
         }
       }
@@ -9376,6 +9506,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Median, letzte 30 min"
+          }
+        }
+      }
+    },
+    "modlight.ai did not accept the request (error %lld). Please try again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modlight.ai hat die Anfrage nicht angenommen (Fehler %lld). Bitte versuche es später noch einmal."
           }
         }
       }

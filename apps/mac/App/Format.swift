@@ -202,6 +202,18 @@ enum Describe {
         }
     }
 
+    static func cloudLinkError(_ error: CloudLinkError) -> String {
+        switch error {
+        case .unreachable(let message): String(localized: "modlight.ai does not answer: \(message)")
+        case .tooMany: String(localized: "Too many attempts from your connection just now. Please try again in 15 minutes.")
+        case .denied: String(localized: "You declined the connection in the browser. The server was not connected.")
+        case .expired: String(localized: "The request was not confirmed within 15 minutes. Connect again to get a new one.")
+        case .inactive: String(localized: "The ModLight Cloud subscription is not active. Your account at modlight.ai shows why.")
+        case .refused(let status): String(localized: "modlight.ai did not accept the request (error \(status)). Please try again later.")
+        case .cancelled: String(localized: "Cancelled.")
+        }
+    }
+
     static func feedbackError(_ error: FeedbackError) -> String {
         switch error {
         case .unreachable(let message): String(localized: "modlight.ai does not answer: \(message)")

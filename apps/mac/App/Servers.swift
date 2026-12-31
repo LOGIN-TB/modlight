@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 import Observation
 import ModlightEngine
 
@@ -26,6 +26,9 @@ final class ServerMirror: Identifiable {
     private(set) var status: Status = .connecting
     private(set) var lastContact: Date?
     var tokens: [ClientToken] = []
+    /// "Connect to ModLight Cloud" under way. Kept here so it goes on while another page is open.
+    fileprivate(set) var cloudLink: CloudLinkProgress?
+    fileprivate var cloudLinkTask: Task<Void, Never>?
 
     nonisolated var id: UUID { entryID }
     private let entryID: UUID
@@ -51,6 +54,11 @@ final class ServerMirror: Identifiable {
         }
     }
 
+    func showCloudForSnapshots(_ cloud: CloudStatus, link: CloudLinkProgress?) {
+        snapshot?.cloud = cloud
+        cloudLink = link
+    }
+
     /// Sample data for the help snapshots; never used against a real server.
     func showForSnapshots(_ sample: ServerSnapshot, tokens: [ClientToken]) {
         snapshot = sample
@@ -66,7 +74,60 @@ final class ServerMirror: Identifiable {
     var acceptsAnyAPI: Bool { ModelProvider.apiProviders.contains(where: accepts) }
 }
 
+enum CloudLinkProgress: Equatable {
+    case starting
+    /// The user confirms in the browser.
+    case waiting(CloudLink)
+    /// Confirmed; the server is activating.
+    case activating
+    case failed(String)
+}
+
 extension AppModel {
+    // MARK: ModLight Cloud
+
+    /// Connects a server to ModLight Cloud: opens the browser to sign in and confirm, waits for that,
+    /// and activates the server with the code it gets.
+    func connectCloud(_ id: UUID) {
+        guard let server = server(id) else { return }
+        server.cloudLinkTask?.cancel()
+        server.cloudLink = .starting
+        server.cloudLinkTask = Task {
+            do {
+                let portal = CloudLinkClient(base: Self.cloudPortal)
+                let link = try await portal.start(name: server.entry.name, locale: Bundle.main.preferredLocalizations.first)
+                guard !Task.isCancelled else { return }
+                server.cloudLink = .waiting(link)
+                NSWorkspace.shared.open(link.url)
+                let code = try await portal.activationCode(for: link)
+                guard !Task.isCancelled else { return }
+                server.cloudLink = .activating
+                _ = try await server.client(keychain).activateCloud(code: code)
+                await server.refresh(keychain)
+                server.cloudLink = nil
+            } catch {
+                guard !Task.isCancelled else { return }
+                server.cloudLink = switch error {
+                case let error as CloudLinkError: .failed(Describe.cloudLinkError(error))
+                case let error as ServerError: .failed(Describe.serverError(error))
+                default: .failed(error.localizedDescription)
+                }
+            }
+        }
+    }
+
+    func cancelCloudLink(_ id: UUID) {
+        guard let server = server(id) else { return }
+        server.cloudLinkTask?.cancel()
+        server.cloudLinkTask = nil
+        server.cloudLink = nil
+    }
+
+    /// Another portal for tests: `-ModlightCloudPortal http://localhost:3000/account`.
+    private static var cloudPortal: URL {
+        UserDefaults.standard.string(forKey: "ModlightCloudPortal").flatMap(URL.init(string:)) ?? CloudLinkClient.portal
+    }
+
     // MARK: Sources
 
     func source(of modelId: UUID) -> Source {
@@ -290,6 +351,7 @@ extension AppModel {
 
     /// Forgets a server. Its pods keep running under the server's own rules.
     func removeServer(_ id: UUID) async {
+        cancelCloudLink(id)
         try? keychain.delete(.serverToken(id))
         _ = try? await manager.store.update { $0.servers.removeAll { $0.id == id } }
         if case .serverConnection(id) = selection { selection = .overview }

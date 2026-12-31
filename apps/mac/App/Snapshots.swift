@@ -167,6 +167,14 @@ enum Snapshots {
             render("server-settings", size: CGSize(width: 720, height: 1040), into: folder) {
                 ServerSettingsView(serverID: entry.id).environment(model)
             }
+            for (name, link) in [("server-cloud", nil), ("server-cloud-waiting", CloudLinkProgress.waiting(.sample)),
+                                 ("server-cloud-failed", .failed(Describe.cloudLinkError(.expired)))] {
+                server.showCloudForSnapshots(CloudStatus(), link: link)
+                render(name, size: CGSize(width: 720, height: 420), into: folder) {
+                    Form { ServerCloudSection(serverID: entry.id) }.formStyle(.grouped).environment(model)
+                }
+            }
+            server.showForSnapshots(sample.0, tokens: sample.1)
             render("overview-server", size: CGSize(width: 720, height: 1180), into: folder) { NavigationStack { OverviewView() }.environment(model) }
             render("server-costs", size: CGSize(width: 720, height: 760), into: folder) { CostsView(source: .server(entry.id)).environment(model) }
             if let remote = sample.0.models.first {
