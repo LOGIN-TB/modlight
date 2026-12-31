@@ -85,6 +85,10 @@ enum Snapshots {
             ProviderDetailView(entry: .provider(.hetzner), source: .local).environment(model)
         }
         render("add-model", size: CGSize(width: 760, height: 600), into: folder) { AddModelSheet(editing: running).environment(model) }
+        render("feedback", size: CGSize(width: 540, height: 620), into: folder) { FeedbackView().environment(model) }
+        render("feedback-diagnostics", size: CGSize(width: 540, height: 860), into: folder) {
+            FeedbackView(message: "The start ends with an error.", attach: true).environment(model)
+        }
         render("move", size: CGSize(width: 460, height: 360), into: folder) { MoveToApplicationsView() }
         // Venice: a ready model, the catalog to add from, the key step.
         if let venice = model.state.models.first(where: { !$0.isPod }) {

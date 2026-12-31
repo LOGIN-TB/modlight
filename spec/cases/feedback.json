@@ -1,0 +1,99 @@
+{
+  "cases": [
+    {
+      "id": "redact-plain",
+      "title": "An ordinary message stays as it is, model ids included.",
+      "function": "redact",
+      "input": {
+        "text": "CUDA error: out of memory while loading Qwen/Qwen3-Coder-30B-A3B-Instruct-AWQ (24 GB)"
+      },
+      "expected": "CUDA error: out of memory while loading Qwen/Qwen3-Coder-30B-A3B-Instruct-AWQ (24 GB)"
+    },
+    {
+      "id": "redact-url",
+      "title": "Addresses go, with everything behind the host.",
+      "function": "redact",
+      "input": {
+        "text": "GET https://abc123podid-8000.proxy.runpod.net/v1/models failed: 502"
+      },
+      "expected": "GET <address> failed: 502"
+    },
+    {
+      "id": "redact-host",
+      "title": "Host names of Macs, tunnels and pods go without a scheme too.",
+      "function": "redact",
+      "input": {
+        "text": "No route to studio.local, blue-falcon.modlight.cloud or abc123podid-8001.proxy.runpod.net"
+      },
+      "expected": "No route to <address>, <address> or <address>"
+    },
+    {
+      "id": "redact-ip",
+      "title": "IP addresses go, the port stays.",
+      "function": "redact",
+      "input": {
+        "text": "connect ECONNREFUSED 192.168.1.20:8080"
+      },
+      "expected": "connect ECONNREFUSED <ip>:8080"
+    },
+    {
+      "id": "redact-email",
+      "title": "Email addresses go.",
+      "function": "redact",
+      "input": {
+        "text": "Signed in as jane.doe@example.com"
+      },
+      "expected": "Signed in as <email>"
+    },
+    {
+      "id": "redact-keys",
+      "title": "Keys of the providers and of ModLight go.",
+      "function": "redact",
+      "input": {
+        "text": "rpa_ABCDEFGH12345678 hf_abcdefghijkl mld-0123456789ab ml-0123456789ab MLC-ABCDE-12345-ABCDE-1"
+      },
+      "expected": "<key> <key> <key> <key> <key>"
+    },
+    {
+      "id": "redact-bearer",
+      "title": "A bearer token goes, whatever it looks like.",
+      "function": "redact",
+      "input": {
+        "text": "authorization: Bearer abc.def.ghi"
+      },
+      "expected": "authorization: Bearer <key>"
+    },
+    {
+      "id": "redact-long",
+      "title": "Long runs of letters and digits are taken for a key.",
+      "function": "redact",
+      "input": {
+        "text": "token 0123456789abcdef0123456789abcdef refused"
+      },
+      "expected": "token <key> refused"
+    },
+    {
+      "id": "redact-home",
+      "title": "The user name in a path goes.",
+      "function": "redact",
+      "input": {
+        "text": "open /Users/jane/Library/state.json: permission denied"
+      },
+      "expected": "open /Users/<user>/Library/state.json: permission denied"
+    },
+    {
+      "id": "redact-names",
+      "title": "Names the user gave models are numbered, the longest first; very short ones stay.",
+      "function": "redact",
+      "input": {
+        "text": "coder-30b and coder wait, ab runs",
+        "names": [
+          "coder",
+          "coder-30b",
+          "ab"
+        ]
+      },
+      "expected": "<model 2> and <model 1> wait, ab runs"
+    }
+  ]
+}

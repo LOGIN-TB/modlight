@@ -18,6 +18,7 @@ against each other.
 | `cases/kv-profile.json`, `cases/gguf.json` | KV cache per token from `config.json` or a GGUF header; GGUF quantisations. | Planning, done in the app only (`status: swift`) |
 | `cases/telemetry.json` | What the pod's watchdog reads from `nvidia-smi` and the engine's `/metrics` (requests, KV cache, token rates). | Parsed in the pod only (`status: pod`), run by `tools/test_watchdog.py`; the app and the server store and show the result |
 | `cases/api-provider.json` | API providers (Venice, since 0.11): catalog entry → offer, cost of a request from its usage, the request rewrite, paths a provider serves, provider errors, the account. 42 cases. | Swift and the server |
+| `cases/feedback.json` | What is taken out of messages before they go into the diagnostics for feedback (addresses, keys, given names). 10 cases. | Written by hand (0.16.0); Swift and the server |
 | `fixtures/catalog.json` | A RunPod GPU catalog the card cases are computed against. | |
 | `fixtures/venice-models.json` | Five entries of Venice's text catalog, recorded from `GET /models?type=text` on 2026-11-26. | |
 | `data/gpus.json` | Memory bandwidth per card for the speed estimate. | Swift bundles a byte-identical copy (tested) |

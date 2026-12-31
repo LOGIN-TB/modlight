@@ -58,6 +58,10 @@ struct ModlightApp: App {
                 Button("ModLight Help") { openWindow(id: "help") }
                     .keyboardShortcut("?")
                 Button("Run Setup Again…") { model.showingSetup = true }
+                Button("Send Feedback…") {
+                    model.feedbackAbout = .local
+                    openWindow(id: "feedback")
+                }
                 Divider()
                 Link("RunPod Console", destination: Links.runpodConsole)
                 Link("ModLight on GitHub", destination: Links.repository)
@@ -74,6 +78,14 @@ struct ModlightApp: App {
             HelpView()
         }
         .defaultSize(width: 760, height: 620)
+
+        // A window, not a sheet: the user can look things up in ModLight while writing.
+        Window("Send Feedback", id: "feedback") {
+            FeedbackView()
+                .environment(model)
+        }
+        .windowResizability(.contentSize)
+        .defaultLaunchBehavior(.suppressed)
 
         Settings {
             SettingsView()
@@ -112,6 +124,7 @@ enum Links {
     static let hetznerSignUp = URL(string: "https://accounts.hetzner.com/signUp")!
     static let huggingFaceTokens = URL(string: "https://huggingface.co/settings/tokens")!
     static let huggingFace = URL(string: "https://huggingface.co/models?pipeline_tag=text-generation&sort=trending")!
+    static let privacy = URL(string: String(localized: "https://modlight.ai/privacy", comment: "The privacy policy in this language"))!
     static let repository = URL(string: "https://github.com/LOGIN-TB/modlight")!
     static let openCode = URL(string: "https://opencode.ai/docs/models")!
     static let claudeCodeGateway = URL(string: "https://code.claude.com/docs/en/llm-gateway")!

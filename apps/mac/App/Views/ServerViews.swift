@@ -391,6 +391,7 @@ struct ServerStatusLine: View {
 /// A server's own settings: its RunPod key, limits and rules, paired apps.
 struct ServerSettingsView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.openWindow) private var openWindow
     let serverID: UUID
     @State private var message: String?
     @State private var name = ""
@@ -448,6 +449,15 @@ struct ServerSettingsView: View {
                         .disabled(server.status != .online)
                 } footer: {
                     Text("Copies this Mac's provider keys, Hugging Face token, currency, limits and rules to the server, and hands models over with their pods and disks.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+                Section {
+                    Button("Send Feedback…") {
+                        model.feedbackAbout = .server(serverID)
+                        openWindow(id: "feedback")
+                    }
+                } footer: {
+                    Text("Tell the makers of ModLight about a problem with this server, or an idea for it.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Section {

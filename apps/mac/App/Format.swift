@@ -202,6 +202,15 @@ enum Describe {
         }
     }
 
+    static func feedbackError(_ error: FeedbackError) -> String {
+        switch error {
+        case .unreachable(let message): String(localized: "modlight.ai does not answer: \(message)")
+        case .tooMany: String(localized: "Several messages came from your connection just now. Please try again in an hour.")
+        case .invalidEmail: String(localized: "The email address does not look right. Check it, or leave the field empty.")
+        case .refused(let status): String(localized: "modlight.ai did not take the message (error \(status)). Please try again later.")
+        }
+    }
+
     static func address(_ problem: ServerAddress.Problem) -> String {
         switch problem {
         case .invalid: String(localized: "Enter the server's address, e.g. modlight.example.com.")
