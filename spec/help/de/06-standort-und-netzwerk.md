@@ -2,7 +2,7 @@
 
 ## Wo deine Pods laufen
 
-Unter Einstellungen → Anbieter → RunPod legst du fest, wo ModLight Pods anlegen darf:
+Unter Geräte → Dieser Mac → RunPod legst du fest, wo ModLight Pods anlegen darf:
 
 - **Überall:** jedes Rechenzentrum von RunPod. Die größte Auswahl an Karten.
 - **Nur EU:** Rechenzentren in der EU, derzeit in Rumänien, Schweden, den Niederlanden, Tschechien und Frankreich.
@@ -17,9 +17,9 @@ Für die DSGVO bietet RunPod einen Auftragsverarbeitungsvertrag mit Standardvert
 
 ## Zugriff aus dem lokalen Netzwerk
 
-Unter Einstellungen → Netzwerk & Zugang wählst du, wer sich verbinden darf:
+Unter Geräte → Dieser Mac wählst du bei „Agenten dürfen sich verbinden“, von wo:
 
-- **Nur dieser Mac:** Standard. Nur Programme auf diesem Mac erreichen ModLight.
-- **Dieser Mac und das lokale Netzwerk:** Auch andere Rechner im selben Netz können deine Modelle nutzen. Unter „Verbindung“ stehen dann die Adresse mit dem Namen deines Macs (`<Name>.local`) und seiner IP.
+- **Nur von diesem Mac:** Standard. Nur Programme auf diesem Mac erreichen ModLight.
+- **Von jedem Rechner in deinem Netz:** Auch andere Rechner im selben Netz können deine Modelle nutzen. Wähle unter „Agenten“ dann „Auf einem anderen Rechner in deinem Netz“. Im Text steht die Adresse mit dem Namen deines Macs (`<Name>.local`).
 
 Auch aus dem Netzwerk braucht jede Anfrage deinen ModLight-Schlüssel. Falsche Schlüssel bremst ModLight aus. Die Verbindung im lokalen Netz ist aber nicht verschlüsselt. Gib sie deshalb nur in Netzen frei, denen du vertraust, nicht im öffentlichen WLAN. Beim ersten Mal fragt macOS eventuell, ob ModLight eingehende Verbindungen annehmen darf.

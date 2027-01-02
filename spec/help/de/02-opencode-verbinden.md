@@ -2,28 +2,37 @@
 
 ModLight stellt eine OpenAI-kompatible Adresse bereit. Jeder Coding-Agent, der einen eigenen oder OpenAI-kompatiblen Anbieter erlaubt, kann sie nutzen: OpenCode, Hermes Agent, Cline, Aider, pi, n8n und andere.
 
-## Drei Werte
+## Drei Schritte
 
-Unter „Verbindung“ stehen die drei Werte, die jeder Agent braucht, jeweils mit „Kopieren“:
+Öffne links „Agenten“ oder klick auf der Seite eines Modells auf „Agent verbinden …“.
 
-- **Adresse:** auf diesem Mac `http://127.0.0.1:7635/v1`. Ist das lokale Netzwerk freigegeben, steht dort zusätzlich die Adresse für andere Rechner.
-- **API-Key:** dein ModLight-Schlüssel. Ohne ihn lehnt ModLight jede Anfrage ab.
-- **Modell:** der Name, den du beim Anlegen vergeben hast.
+1. **Agent wählen:** OpenCode, pi, Claude Code, Codex oder „Anderer Agent“.
+2. **Modell wählen.** Läuft der Agent nicht auf diesem Mac, gib auch an, wo: auf einem anderen Rechner in deinem Netz oder irgendwo über ModLight Cloud.
+3. **Fertigen Text kopieren.** Adresse, Schlüssel und Modellname stehen schon darin, und ModLight sagt, in welche Datei er gehört.
 
-![Die Ansicht „Verbindung“](screenshots/de/connection.png)
+![Die Seite „Agenten“](screenshots/de/connection.png)
 
-Wähle im Agenten einen eigenen bzw. OpenAI-kompatiblen Anbieter und trage die drei Werte ein. „Verbindung testen“ zeigt, ob ModLight antwortet.
-
-## Konfigurationsdateien für Fortgeschrittene
-
-Manche Agenten erwarten eine Datei statt einer Eingabemaske. Unter „Konfigurationsdateien für Fortgeschrittene“ erzeugt ModLight sie fertig:
+„Verbindung testen“ zeigt, ob ModLight antwortet.
 
 - **OpenCode:** `~/.config/opencode/opencode.json`. Das Modell heißt dort `modlight/<Name>` und wird mit `/models` gewählt.
 - **pi:** `~/.pi/agent/models.json`. Das Modell wird mit `/model` gewählt.
-- **Claude Code** und **Codex:** ein Befehl bzw. eine Funktion für das Terminal, siehe „Claude Code und Codex“.
-- **Umgebungsvariablen:** `OPENAI_BASE_URL` und `OPENAI_API_KEY`, etwa für Aider.
+- **Claude Code** und **Codex:** ein Befehl oder eine Funktion für das Terminal, siehe „Claude Code und Codex“.
 
-Steht in der Datei schon etwas, übernimm nur den Eintrag unter `providers`. Die Dateien enthalten deinen ModLight-Schlüssel. Lege sie deshalb in deinem Benutzerordner ab und nie in einem Projekt-Repository.
+Steht in der Datei schon etwas, übernimm nur den Eintrag unter `providers`. Der Text enthält deinen ModLight-Schlüssel. Er gehört deshalb in deinen Benutzerordner und nie in ein Projekt-Repository.
+
+## Anderer Agent
+
+„Anderer Agent“ zeigt die drei Werte, die jeder Agent braucht, jeweils mit „Kopieren“. Wähle im Agenten einen eigenen oder OpenAI-kompatiblen Anbieter und trag sie ein:
+
+- **Adresse:** auf diesem Mac `http://127.0.0.1:7635/v1`.
+- **Schlüssel:** dein ModLight-Schlüssel. Ohne ihn lehnt ModLight jede Anfrage ab.
+- **Modell:** der Name, den du beim Anlegen vergeben hast.
+
+„Als Umgebungsvariablen“ zeigt dasselbe als `OPENAI_BASE_URL` und `OPENAI_API_KEY`, etwa für Aider.
+
+## Schlüssel
+
+Unten auf der Seite „Agenten“ stehen die Schlüssel: einer für diesen Mac und für jeden ModLight-Server so viele, wie du anlegst. „Neu erstellen …“ ersetzt den Schlüssel dieses Macs; der alte gilt sofort nicht mehr.
 
 ## Hermes Agent
 

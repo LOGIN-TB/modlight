@@ -5,7 +5,7 @@ Anthropic's Claude Code and OpenAI's Codex run in the terminal. Both can use a m
 ## Before you start
 
 - The model needs tool calls, or the agent cannot edit files or run commands. ModLight shows this during the check.
-- Both agents send long instructions. Set at least 128,000 tokens of context, better 200,000. With less, ModLight warns next to the configuration.
+- Both agents send long instructions. Set at least 128,000 tokens of context, better 200,000. With less, ModLight warns above the finished text.
 - Start the model in ModLight first. A new pod takes longer than the agents wait.
 
 ## Models from Venice
@@ -20,7 +20,7 @@ Install in Terminal:
 curl -fsSL https://claude.ai/install.sh | bash
 ```
 
-Under "Connection" → "Configuration files for experts" → "Claude Code" there is a ready command with your address, key and model name. It starts Claude Code with ModLight once. In its own box below is the same setting as a function `claude-modlight` for the file `~/.zshrc`. Then open a new terminal and start with `claude-modlight`. The plain `claude` command keeps your usual login. Each box has its own Copy button that copies exactly that part.
+Under "Agents", choose "Claude Code". There is a ready command with your address, key and model name. It starts Claude Code with ModLight once. In its own box below is the same setting as a function `claude-modlight` for the file `~/.zshrc`. Then open a new terminal and start with `claude-modlight`. The plain `claude` command keeps your usual login. Each box has its own Copy button that copies exactly that part.
 
 Good to know: Anthropic does not officially support other models in Claude Code. It works through the Anthropic-compatible interface, but web search and some newer features do not.
 
@@ -32,6 +32,6 @@ Install in Terminal (needs Node.js):
 npm install -g @openai/codex
 ```
 
-Under "Codex" there are two parts, each in its own box to copy: a provider `modlight` for the file `~/.codex/config.toml` and a function `codex-modlight` for `~/.zshrc`. "Open Folder in Finder" shows the `.codex` folder. Then start with `codex-modlight`. The plain `codex` command stays as it was.
+Under "Agents", choose "Codex". There are two parts, each in its own box to copy: a provider `modlight` for the file `~/.codex/config.toml` and a function `codex-modlight` for `~/.zshrc`. "Open Folder in Finder" shows the `.codex` folder. Then start with `codex-modlight`. The plain `codex` command stays as it was.
 
-These configurations contain your ModLight key. Keep them in your home folder, never in a project repository.
+These texts contain your ModLight key. Keep them in your home folder, never in a project repository.

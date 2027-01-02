@@ -26,7 +26,7 @@ The speed is an estimate from the card's memory bandwidth, and usually below wha
 
 Free cards are scarce at RunPod and change within seconds. If your card is taken when you start, ModLight tries the next ones from the suggestion list, as long as they hold the configured context. The model then shows which card it got, and in orange when it costs more than yours.
 
-A replacement may cost at most 50 % more than your card; set this under Settings → Providers → RunPod → "Another card may cost more by" (for a server, in its Server Settings). Above that ModLight books nothing:
+A replacement may cost at most 50 % more than your card; set this under "Devices" at the device → RunPod → "Another card may cost more by". Above that ModLight books nothing:
 
 - **Started by hand:** the start window says your card is taken and lists the free, pricier cards with their price and how much more they cost. Start on one of them, or let ModLight wait.
 - **Waiting:** ModLight tries every 30 seconds until the run's end for a card within the price and then starts by itself. The model's page shows "Waiting for a Card" and the cheapest free card, which you can still choose. "Stop Waiting" ends it.
@@ -46,7 +46,7 @@ If a long context does not fit on one card, ModLight suggests 2, 4 or 8 cards in
 
 ## Usage
 
-While a model runs, its page shows what the pod is doing under "Usage":
+While a model runs, "Technical details" on its page shows what the pod is doing:
 - **Rings** for GPU load, graphics memory in use (VRAM), CPU, memory and disks, one set per card when there are several. Memory and disks turn orange from 85 % and red from 95 %.
 - **Tiles with the engine's figures:**
   - **Writing** and **Reading:** tokens per second while answering and while reading the prompt, over the latest requests. Between requests the last value stays.
@@ -62,7 +62,7 @@ Pods created by an earlier ModLight version report no usage, also when they are 
 
 ## On several Macs
 
-A model belongs to the Mac you added it on. ModLight also keeps each model in your RunPod account, out of sight and free of charge. A second Mac with the same RunPod key therefore lists all of the first Mac's models, running and stopped, under "From other Macs" in the overview. It looks every minute, or at once with the arrow next to the heading.
+A model belongs to the Mac you added it on. ModLight also keeps each model in your RunPod account, out of sight and free of charge. A second Mac with the same RunPod key therefore lists all of the first Mac's models, running and stopped, under "From other Macs" on the "Models" page. It looks every minute, or at once with the arrow next to the heading.
 
 "Start…" moves a stopped model to this Mac and then asks how long it should run. "Take Over" moves it without starting it. From then on this Mac starts, stops and bills it, and your agents connect to it.
 

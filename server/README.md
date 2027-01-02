@@ -151,7 +151,7 @@ Tokens are stored as SHA-256 hashes. A wrong key costs one second, so guessing i
 | `LOG_LEVEL` | `info` | |
 
 Everything else (limits, safety stop, default location, time zone for the spend ledger) is set in
-the app under **Server Settings**.
+the app: limits under **Costs**, the rest on the server's page under **Devices**.
 
 ## Develop
 

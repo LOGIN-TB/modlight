@@ -23,17 +23,17 @@ When you add a model, its prices are shown beside it, per 1 million tokens in an
 
 ## Entering the token in ModLight
 
-Enter the token under Settings → Providers → Hetzner, or during setup with "Set Up Hetzner". ModLight checks it right away by asking Hetzner for its models. The token is kept in this Mac's keychain and only ever sent to Hetzner.
+Enter the token under Devices → This Mac → Hetzner, or during setup with "Set Up Hetzner". ModLight checks it right away by asking Hetzner for its models. The token is kept in this Mac's keychain and only ever sent to Hetzner.
 
 ![The Hetzner token step](screenshots/en/setup-hetzner.png)
 
 ## Monthly limit and use
 
-Hetzner reports no balance. So that ModLight can still show what is left, enter the same monthly limit under Settings → Providers → Hetzner that you set for the token in the Hetzner Console. ModLight counts each request at Hetzner's prices and shows what was used this month and what is left, there, under Costs and in the overview. From 80 % it turns orange, at the limit red.
+Hetzner reports no balance. So that ModLight can still show what is left, enter the same monthly limit under Devices → This Mac → Hetzner that you set for the token in the Hetzner Console. ModLight counts each request at Hetzner's prices and shows what was used this month and what is left, there and under "Costs". From 80 % it turns orange, at the limit red.
 
 If you also use the same token outside ModLight, that use is missing from ModLight's count. The Hetzner Console is authoritative.
 
-![Hetzner in Settings](screenshots/en/settings-hetzner.png)
+![Hetzner under Devices → This Mac](screenshots/en/settings-hetzner.png)
 
 ## Adding a Hetzner model
 
@@ -48,10 +48,10 @@ The model needs no start. It costs nothing until an agent uses it.
 
 ## Costs in euros
 
-Hetzner bills in euros, RunPod and Venice in US dollars. ModLight books each request into the shared spending limits at the European Central Bank's daily rate and keeps the exact sum in euros beside it for the token's monthly limit. Choose the currency ModLight shows amounts in under Settings → General.
+Hetzner bills in euros, RunPod and Venice in US dollars. ModLight books each request into the shared spending limits at the European Central Bank's daily rate and keeps the exact sum in euros beside it for the token's monthly limit. Choose the currency ModLight shows amounts in under "Settings".
 
 ## When Hetzner refuses
 
-- **Invalid token or unknown model (error 401):** Hetzner also answers 401 when the model name is wrong. Model names are case-sensitive. Check the token under Settings → Providers → Hetzner, or create a new one in the Console.
+- **Invalid token or unknown model (error 401):** Hetzner also answers 401 when the model name is wrong. Model names are case-sensitive. Check the token under Devices → This Mac → Hetzner, or create a new one in the Console.
 - **Monthly limit reached:** the token's limit in the Hetzner Console is used up. Raise it there, or wait for the next month.
 - **Too many requests:** Hetzner allows 100 requests a minute per model. ModLight passes the refusal on to the agent as error 429; most agents then wait a moment and try again.

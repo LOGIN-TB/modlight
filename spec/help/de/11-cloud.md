@@ -6,15 +6,15 @@ Mit ModLight Cloud ist ein ModLight-Server von überall unter einer eigenen Adre
 
 Der Server baut einen WireGuard-Tunnel zu modlight.cloud auf. Anfragen an seine Adresse kommen dort per https an und gehen durch den Tunnel zum Server. Der Tunnel nimmt nur Verbindungen zum Server selbst an. Andere Geräte in deinem Netz erreicht er nicht, und der Server braucht dafür keine zusätzlichen Rechte in Docker.
 
-Agenten nutzen weiter die Zugangsschlüssel, die du in ModLight anlegst. Geprüft wird der Schlüssel auf deinem Server, nicht bei modlight.cloud.
+Agenten nutzen weiter die Schlüssel, die du in ModLight anlegst. Geprüft wird der Schlüssel auf deinem Server, nicht bei modlight.cloud.
 
 ## Eine Adresse, ein Gerät
 
-Alles dazu steht in der App links unter „ModLight Cloud“: dieser Mac und jeder Server, den du in ModLight eingetragen hast, jeweils mit Adresse und Status. Eine Adresse gehört immer zu genau einem Gerät. Du kannst sie jederzeit auf ein anderes umziehen.
+In der App steht das auf der Seite jedes Geräts: Öffne „Geräte“, wähle diesen Mac oder einen Server und schau unter „Von überall (ModLight Cloud)“. Dort stehen Adresse und Status. Eine Adresse gehört immer zu genau einem Gerät. Du kannst sie jederzeit auf ein anderes umziehen.
 
 ## Verbinden
 
-1. Öffne in ModLight links „ModLight Cloud“ und klick beim Gerät auf „Mit ModLight Cloud verbinden …“. Der Browser öffnet modlight.ai.
+1. Öffne in ModLight unter „Geräte“ das Gerät und klick auf „Mit ModLight Cloud verbinden …“. Der Browser öffnet modlight.ai.
 2. Melde dich dort an oder leg ein Konto an. Hast du noch kein Abo, buchst du es an dieser Stelle.
 3. Die Seite zeigt den Namen des Geräts und einen Vergleichscode. Steht in ModLight derselbe Code, klick auf „Verbinden“. Hast du mehrere Adressen, wählst du vorher eine aus.
 4. Geh zurück zu ModLight. Nach etwa einer halben Minute steht dort die Adresse mit dem Status „Verbunden“.
@@ -25,7 +25,7 @@ Erreicht ModLight einen Server gerade nicht, zeigt es nach dem Bestätigen einen
 
 ## Umziehen
 
-Klick beim verbundenen Gerät auf „Auf anderes Gerät umziehen“ und wähl das neue. Bestätige im Browser. Das bisherige Gerät wird dabei von selbst getrennt, du musst es vorher nicht trennen. Ist das neue Gerät nicht in dieser App, verbinde es dort und wähl im Browser dieselbe Adresse.
+Klick auf der Seite des verbundenen Geräts auf „Auf anderes Gerät umziehen“ und wähl das neue. Bestätige im Browser. Das bisherige Gerät wird dabei von selbst getrennt, du musst es vorher nicht trennen. Ist das neue Gerät nicht in dieser App, verbinde es dort und wähl im Browser dieselbe Adresse.
 
 Agenten nutzen danach weiter dieselbe Adresse, brauchen aber einen Schlüssel des neuen Geräts.
 
@@ -33,7 +33,7 @@ Agenten nutzen danach weiter dieselbe Adresse, brauchen aber einen Schlüssel de
 
 „Trennen …“ beendet den Tunnel und löscht die Tunnel-Schlüssel des Geräts. Die Adresse bleibt deine und ist frei. Mit „Mit ModLight Cloud verbinden …“ verbindest du dasselbe oder ein anderes Gerät wieder mit ihr.
 
-Kennt ModLight einen Server nur unter seiner Cloud-Adresse, erreicht die App ihn nach dem Trennen nicht mehr. Sie fragt deshalb vorher nach seiner eigenen Adresse, etwa `http://localhost:7636` oder `http://192.168.1.20:8080`. Du kannst sie jederzeit unter „ModLight Cloud“ oder in den Server-Einstellungen bei „Adresse“ eintragen. Die Kopplung bleibt bestehen.
+Kennt ModLight einen Server nur unter seiner Cloud-Adresse, erreicht die App ihn nach dem Trennen nicht mehr. Sie fragt deshalb vorher nach seiner eigenen Adresse, etwa `http://localhost:7636` oder `http://192.168.1.20:8080`. Du kannst sie jederzeit auf der Seite des Servers unter „Erweitert“ eintragen. Die Kopplung bleibt bestehen.
 
 ## Mit einem Code verbinden
 
@@ -49,7 +49,7 @@ Beim Installer stellst du den Code davor: `curl -fsSL https://raw.githubusercont
 
 ## Agenten über die Cloud verbinden
 
-Unter „Verbindung“ des Servers wählst du bei „Agenten verbinden sich“ die Option „Von überall (ModLight Cloud)“. Adresse und Konfigurationsdateien nutzen dann die Cloud-Adresse, für OpenCode und Codex etwa `https://blue-falcon.modlight.cloud/v1`. Claude Code nimmt die Adresse ohne `/v1`.
+Wähle unter „Agenten“ das Modell und bei „Der Agent läuft“ die Option „Irgendwo (ModLight Cloud)“. Im fertigen Text steht dann die Cloud-Adresse, für OpenCode und Codex etwa `https://blue-falcon.modlight.cloud/v1`. Claude Code nimmt die Adresse ohne `/v1`.
 
 Die App selbst nutzt zuerst die eigene Adresse des Servers. Antwortet er dort nicht, etwa unterwegs, nimmt sie von selbst die Cloud-Adresse.
 
@@ -57,14 +57,14 @@ Die App selbst nutzt zuerst die eigene Adresse des Servers. Antwortet er dort ni
 
 Ab Version 0.17 kann ModLight auf dem Mac selbst eine Adresse bekommen, ohne Server. Das ist ausgeschaltet, bis du den Mac verbindest.
 
-1. Öffne links „ModLight Cloud“. Klick unter „Dieser Mac“ auf „Mit ModLight Cloud verbinden …“ und bestätige im Browser wie bei einem Server. Ein Aktivierungscode geht auch.
-2. Unter „Verbindung“ steht danach „Von überall (ModLight Cloud)“ mit der Adresse und einem eigenen Schlüssel. Trag beides beim Agenten außerhalb dieses Macs ein. Der ModLight-Schlüssel für diesen Mac wird dort nicht angenommen.
+1. Öffne Geräte → Dieser Mac, klick auf „Mit ModLight Cloud verbinden …“ und bestätige im Browser wie bei einem Server. Ein Aktivierungscode geht auch.
+2. Unter „Agenten“ gibt es danach bei „Der Agent läuft“ die Option „Irgendwo (ModLight Cloud)“. Im fertigen Text stehen die Adresse und ein eigener Schlüssel für den Agenten außerhalb dieses Macs. Der ModLight-Schlüssel für diesen Mac wird dort nicht angenommen.
 
 Erreichbar sind nur die Modelle dieses Macs. Einstellungen, deine ModLight-Server und andere Geräte in deinem Netz sind es nicht.
 
-- **Pods starten:** „Anfragen von überall dürfen Pods starten“ ist zuerst aus. Ein gestoppter Pod bleibt dann gestoppt, bis du ihn am Mac startest. API-Modelle antworten in beiden Fällen. Deine Ausgabenlimits gelten für alle Anfragen zusammen.
+- **Modelle starten:** „Ein Agent von überall darf ein gestopptes Modell starten“ ist zuerst aus. Ein gestopptes Modell bleibt dann gestoppt, bis du es am Mac startest. Fertige Modelle bei Venice und Hetzner antworten in beiden Fällen. Deine Ausgabenlimits gelten für alle Anfragen zusammen.
 - **Ausschalten:** „Von überall erreichbar“ beendet den Tunnel und behält die Adresse für später.
-- **Neuer Schlüssel:** „Neuen Schlüssel erstellen …“ ersetzt den Schlüssel für den Zugriff von überall, etwa wenn ein Laptop verloren ging.
+- **Neuer Schlüssel:** „Neu erstellen …“ unter „Agenten“ ersetzt den Schlüssel für den Zugriff von überall, etwa wenn ein Laptop verloren ging.
 
 Dieser Mac antwortet nur, solange er wach ist und ModLight läuft. Sollen Modelle rund um die Uhr erreichbar sein, verbinde einen ModLight-Server in Docker. Im Abo zählt der Mac wie ein Server.
 

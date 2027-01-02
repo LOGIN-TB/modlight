@@ -1,6 +1,6 @@
 # Hetzner
 
-Hetzner bietet über seine Inference API fertige Sprachmodelle an, ähnlich wie Venice. Die Modelle laufen in Hetzners Rechenzentren in der EU, Anfragen und Antworten werden nicht gespeichert. Abgerechnet wird pro Token in Euro. Für den Agenten ändert sich nichts: gleiche Adresse, gleicher Key, und das Modell heißt so, wie du es in ModLight nennst.
+Hetzner bietet über seine Inference API fertige Sprachmodelle an, ähnlich wie Venice. Die Modelle laufen in Hetzners Rechenzentren in der EU, Anfragen und Antworten werden nicht gespeichert. Abgerechnet wird pro Token in Euro. Für den Agenten ändert sich nichts: gleiche Adresse, gleicher Schlüssel, und das Modell heißt so, wie du es in ModLight nennst.
 
 ## Die Modelle
 
@@ -23,17 +23,17 @@ Die Preise stehen beim Hinzufügen neben jedem Modell, pro 1 Million Token Einga
 
 ## Den Token in ModLight eintragen
 
-Trag den Token unter Einstellungen → Anbieter → Hetzner ein, oder gleich bei der Einrichtung über „Hetzner einrichten“. ModLight prüft ihn sofort, indem es Hetzner nach den verfügbaren Modellen fragt. Der Token liegt im Schlüsselbund dieses Macs und geht nur an Hetzner.
+Trag den Token unter Geräte → Dieser Mac → Hetzner ein, oder gleich bei der Einrichtung über „Hetzner einrichten“. ModLight prüft ihn sofort, indem es Hetzner nach den verfügbaren Modellen fragt. Der Token liegt im Schlüsselbund dieses Macs und geht nur an Hetzner.
 
 ![Der Schritt zum Hetzner-Token](screenshots/de/setup-hetzner.png)
 
 ## Monatslimit und Verbrauch
 
-Hetzner meldet kein Guthaben. Damit ModLight trotzdem zeigt, was noch übrig ist, trägst du unter Einstellungen → Anbieter → Hetzner dasselbe Monatslimit ein, das du beim Token in der Hetzner Console gesetzt hast. ModLight zählt jede Anfrage zu Hetzners Preisen mit und zeigt dort, unter „Kosten“ und in der Übersicht, was diesen Monat verbraucht und was übrig ist. Ab 80 % wird die Anzeige orange, am Limit rot.
+Hetzner meldet kein Guthaben. Damit ModLight trotzdem zeigt, was noch übrig ist, trägst du unter Geräte → Dieser Mac → Hetzner dasselbe Monatslimit ein, das du beim Token in der Hetzner Console gesetzt hast. ModLight zählt jede Anfrage zu Hetzners Preisen mit und zeigt dort und unter „Kosten“, was diesen Monat verbraucht und was übrig ist. Ab 80 % wird die Anzeige orange, am Limit rot.
 
 Nutzt du denselben Token auch außerhalb von ModLight, fehlt dieser Verbrauch in ModLights Zählung. Maßgeblich ist, was die Hetzner Console zeigt.
 
-![Hetzner in den Einstellungen](screenshots/de/settings-hetzner.png)
+![Hetzner unter Geräte → Dieser Mac](screenshots/de/settings-hetzner.png)
 
 ## Ein Hetzner-Modell hinzufügen
 
@@ -48,10 +48,10 @@ Starten musst du das Modell nicht. Es kostet nichts, bis ein Agent es nutzt.
 
 ## Kosten in Euro
 
-Hetzner rechnet in Euro ab, RunPod und Venice in US-Dollar. ModLight bucht jede Anfrage zum Tageskurs der Europäischen Zentralbank in die gemeinsamen Ausgabelimits und führt daneben die genaue Summe in Euro für das Monatslimit des Tokens. In welcher Währung ModLight Beträge zeigt, wählst du unter Einstellungen → Allgemein.
+Hetzner rechnet in Euro ab, RunPod und Venice in US-Dollar. ModLight bucht jede Anfrage zum Tageskurs der Europäischen Zentralbank in die gemeinsamen Ausgabenlimits und führt daneben die genaue Summe in Euro für das Monatslimit des Tokens. In welcher Währung ModLight Beträge zeigt, wählst du unter „Einstellungen“.
 
 ## Wenn Hetzner ablehnt
 
-- **Token ungültig oder Modell unbekannt (Fehler 401):** Hetzner antwortet mit 401 auch dann, wenn der Modellname nicht stimmt. Modellnamen unterscheiden Groß- und Kleinschreibung. Prüfe den Token unter Einstellungen → Anbieter → Hetzner oder lege in der Console einen neuen an.
+- **Token ungültig oder Modell unbekannt (Fehler 401):** Hetzner antwortet mit 401 auch dann, wenn der Modellname nicht stimmt. Modellnamen unterscheiden Groß- und Kleinschreibung. Prüfe den Token unter Geräte → Dieser Mac → Hetzner oder lege in der Console einen neuen an.
 - **Monatslimit erreicht:** Das Limit des Tokens in der Hetzner Console ist ausgeschöpft. Hebe es dort an oder warte bis zum nächsten Monat.
 - **Zu viele Anfragen:** Hetzner erlaubt 100 Anfragen pro Minute und Modell. ModLight gibt die Ablehnung als Fehler 429 an den Agenten weiter; die meisten Agenten warten dann kurz und versuchen es noch einmal.

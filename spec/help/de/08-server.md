@@ -1,6 +1,6 @@
 # Server
 
-Ein ModLight-Server hält deine Modelle für Agenten erreichbar, auch wenn dieser Mac aus ist, etwa für n8n, einen Agenten auf einem anderen Rechner oder ein Team. Er läuft als ein Container auf einem VPS, einem NAS oder mit Coolify. ModLight auf dem Mac steuert ihn: Modelle anlegen, starten, Limits setzen, Zugangsschlüssel vergeben. Laufen muss die App dafür nicht.
+Ein ModLight-Server hält deine Modelle für Agenten erreichbar, auch wenn dieser Mac aus ist, etwa für n8n, einen Agenten auf einem anderen Rechner oder ein Team. Er läuft als ein Container auf einem VPS, einem NAS oder mit Coolify. ModLight auf dem Mac steuert ihn: Modelle anlegen, starten, Limits setzen, Schlüssel vergeben. Laufen muss die App dafür nicht.
 
 ![Ein Server in der Übersicht](screenshots/de/overview-server.png)
 
@@ -18,7 +18,7 @@ Alternativ steht unter „Server hinzufügen …“ → „Wie richte ich einen 
 
 Die Adresse nimmt der Kasten aus der Domain, die Coolify dem Dienst gibt, oder aus `PUBLIC_URL` bei einem eigenen Reverse Proxy. Ist `HOST_IP` auf die Adresse des Rechners im lokalen Netz gesetzt, steht auch die lokale Adresse dort. Einmal fragt er die öffentliche IP des Servers ab, als Hilfe beim Einrichten einer Domain; `PUBLIC_IP_LOOKUP=false` schaltet das ab.
 
-**Port.** Der Server ist auf Port 7636 seines Rechners erreichbar, den kein verbreiteter Dienst benutzt. Ist 7636 belegt, nimmt der Befehl den nächsten freien Port, und der Kasten zeigt ihn an. Mit `MODLIGHT_PORT=7700` vor `sh` bestimmst du ihn selbst. Server, die vor Version 0.17 installiert wurden, bleiben auf Port 8080. Zum Umziehen rufst du den Befehl in ihrem Ordner mit `MODLIGHT_PORT=7636` vor `sh` auf und änderst danach die Adresse in ModLight unter „Server-Einstellungen“. Hinter einer Domain oder ModLight Cloud ändert sich nichts.
+**Port.** Der Server ist auf Port 7636 seines Rechners erreichbar, den kein verbreiteter Dienst benutzt. Ist 7636 belegt, nimmt der Befehl den nächsten freien Port, und der Kasten zeigt ihn an. Mit `MODLIGHT_PORT=7700` vor `sh` bestimmst du ihn selbst. Server, die vor Version 0.17 installiert wurden, bleiben auf Port 8080. Zum Umziehen rufst du den Befehl in ihrem Ordner mit `MODLIGHT_PORT=7636` vor `sh` auf und änderst danach die Adresse in ModLight unter „Geräte“ auf der Seite des Servers bei „Erweitert“. Hinter einer Domain oder ModLight Cloud ändert sich nichts.
 
 **Sprache.** Was der Server in seinem Container ausgibt, erscheint auf Deutsch oder Englisch. `MODLIGHT_LANG=de` oder `en` im Befehl oder in der Compose-Datei legt das fest. Ohne diese Angabe richtet er sich nach der App, die mit ihm gekoppelt ist; bis dahin ist der Kasten englisch, mit einer Zeile dazu, wie er auf Deutsch erscheint. `docker exec <container> modlight-info de` (oder `en`) zeigt den Kasten in dieser Sprache und merkt sie sich.
 
@@ -28,29 +28,29 @@ Ohne öffentliche IP-Adresse, Domain oder offenen Port gibt ModLight Cloud (sieh
 
 ## Koppeln
 
-In der Seitenleiste unter „ModLight“ → „Server hinzufügen …“ gibst du die Adresse und den Kopplungscode ein. Danach erscheint der Server als eigener Abschnitt in der Seitenleiste. Wer nur einen Server nutzt, wählt im Willkommensbildschirm „Ich nutze einen ModLight-Server …“; dieser Mac braucht dann keinen eigenen RunPod-Schlüssel.
+Klick unter „Geräte“ auf „Server hinzufügen …“ und gib die Adresse und den Kopplungscode ein. Danach hat der Server unter „Geräte“ eine eigene Seite, und seine Modelle stehen unter „Modelle“ bei denen dieses Macs. Wer nur einen Server nutzt, wählt im Willkommensbildschirm „Ich nutze einen ModLight-Server …“; dieser Mac braucht dann keinen eigenen RunPod-Schlüssel.
 
-Direkt nach dem Koppeln bietet ModLight an, die Einrichtung dieses Macs mitzunehmen: die Schlüssel für RunPod, Venice und Hetzner und den Hugging-Face-Token, Währung, Ausgabenlimits und Regeln sowie Modelle mit ihren Pods. Ein Modell zieht mit Pod und behaltener Festplatte um, es wird also nichts neu geladen, und ein laufendes läuft weiter. Danach verlässt es diesen Mac. Dasselbe gibt es unter „Server-Einstellungen“ → „Von diesem Mac übernehmen …“ und für ein einzelnes Modell in seinem Kontextmenü unter „An Server übergeben“.
+Direkt nach dem Koppeln bietet ModLight an, die Einrichtung dieses Macs mitzunehmen: die Schlüssel für RunPod, Venice und Hetzner und den Hugging-Face-Token, Währung, Ausgabenlimits und Regeln sowie Modelle mit ihren Pods. Ein Modell zieht mit Pod und behaltener Festplatte um, es wird also nichts neu geladen, und ein laufendes läuft weiter. Danach verlässt es diesen Mac. Dasselbe gibt es auf der Seite des Servers unter „Einrichtung dieses Macs übernehmen“ und für ein einzelnes Modell in seinem Kontextmenü unter „An Server übergeben“.
 
 ![Von diesem Mac übernehmen](screenshots/de/server-transfer.png)
 
-Der Server bezahlt seine Pods mit dem RunPod-API-Schlüssel und seine API-Modelle mit den Schlüsseln für Venice und Hetzner. Sie liegen verschlüsselt auf dem Server, ModLight auf dem Mac liest sie nie zurück. Unter „Server-Einstellungen“ stehen dieselben Anbieter wie in den Einstellungen des Macs; über „Einrichten …“ oder „Details …“ trägst du dort einen Schlüssel ein und stellst bei RunPod Notbremse, Standard-Standort und Aufpreis für Ersatzkarten ein. Darunter wählst du Währung und Limits pro Tag und Monat des Servers.
+Der Server bezahlt seine Pods mit einem eigenen RunPod-Schlüssel und seine fertigen Modelle mit den Schlüsseln für Venice und Hetzner. Sie liegen verschlüsselt auf dem Server, ModLight auf dem Mac liest sie nie zurück. Die Seite des Servers unter „Geräte“ ist aufgebaut wie die dieses Macs und zeigt dieselben Anbieter; über „Einrichten …“ oder „Details …“ trägst du dort einen Schlüssel ein und stellst bei RunPod Notbremse, Standard-Standort und Aufpreis für Ersatzkarten ein. Darunter stehen seine Regeln. Währung und Limits pro Tag und Monat stellst du unter „Kosten“ ein.
 
-![Server-Einstellungen](screenshots/de/server-settings.png)
+![Die Seite des Servers unter „Geräte“](screenshots/de/server-settings.png)
 
 ## Modelle auf dem Server
 
-„Modell hinzufügen …“ im Abschnitt des Servers führt durch dieselben Schritte wie auf dem Mac. Die Kartenliste kommt dabei vom Server. Starten, Stoppen und Verlängern funktionieren wie gewohnt. Im Modell steht „Läuft auf“ mit dem Namen des Servers.
+„Modell hinzufügen …“ unter „Modelle“ fragt zuerst „Läuft auf“. Wähle dort den Server; die weiteren Schritte sind dieselben wie für den Mac, und die Kartenliste kommt vom Server. Starten, Stoppen und Verlängern funktionieren wie gewohnt. Im Modell steht „Läuft auf“ mit dem Namen des Servers.
 
 ## Agenten verbinden
 
 Agenten, die ein Modell über diesen Mac genutzt haben, verbinden sich nach dem Umzug mit dem Server.
 
-Agenten sprechen mit dem Server über einen eigenen Zugangsschlüssel, nicht über den Schlüssel dieses Macs. Unter „Verbindung“ im Abschnitt des Servers legst du mit „Neuer Zugangsschlüssel …“ einen an, am besten einen pro Agent oder Rechner. Ein Schlüssel lässt sich auf einzelne Modelle beschränken. Der Schlüssel wird nur direkt nach dem Anlegen angezeigt. Kopiere ihn dann, der Server speichert nur einen Fingerabdruck.
+Agenten sprechen mit dem Server über einen eigenen Schlüssel, nicht über den dieses Macs. Wähle unter „Agenten“ ein Modell auf dem Server und dann „Schlüssel erstellen …“, am besten einen pro Agent oder Rechner. Ein Schlüssel lässt sich auf einzelne Modelle beschränken. Der Schlüssel wird nur direkt nach dem Anlegen angezeigt. Kopiere ihn dann, der Server speichert nur einen Fingerabdruck.
 
-Mit dem neuen Schlüssel enthalten die Konfigurationsdateien unter „Konfigurationsdateien für Fortgeschrittene“ alles Nötige. Die Funktionen heißen nach dem Server, bei einem Server „Office“ etwa `claude-modlight-office`. So stehen sie neben denen für diesen Mac.
+Der fertige Text darunter enthält dann den neuen Schlüssel. Die Funktionen heißen nach dem Server, bei einem Server „Office“ etwa `claude-modlight-office`. So stehen sie neben denen für diesen Mac.
 
-![Verbindung zu einem Server](screenshots/de/server-connection.png)
+![Einen Agenten mit einem Server verbinden](screenshots/de/server-connection.png)
 
 ## Wenn der Mac aus ist
 
@@ -58,4 +58,4 @@ Der Server stoppt Pods nach denselben Regeln wie der Mac: am Ende von „Läuft 
 
 Fällt der Server aus, stoppt sich jeder seiner Pods nach der eingestellten Zeit selbst (Standard 15 Minuten). Der Server fasst nur Pods an, die er selbst angelegt hat. Pods dieses Macs und andere Pods in deinem RunPod-Konto bleiben unberührt.
 
-Beendest du ModLight auf dem Mac, laufen die Modelle auf dem Server weiter. „Server entfernen …“ in den Server-Einstellungen lässt ModLight den Server vergessen. Die Modelle dort laufen nach den Regeln des Servers weiter.
+Beendest du ModLight auf dem Mac, laufen die Modelle auf dem Server weiter. „Entfernen …“ auf der Seite des Servers lässt ModLight den Server vergessen. Die Modelle dort laufen nach den Regeln des Servers weiter.

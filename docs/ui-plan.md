@@ -1,6 +1,6 @@
-# Vorschlag: ModLight nach Aufgaben statt nach Geräten
+# ModLight nach Aufgaben statt nach Geräten
 
-Stand 2. Januar 2027. Vorschlag zur Abstimmung, noch nichts davon ist gebaut.
+Stand 2. Januar 2027. Von Holger freigegeben und für Version 0.17.0 umgebaut. „Heute“ meint in diesem Text den Stand davor.
 
 ## Warum es unübersichtlich wurde
 
@@ -64,7 +64,7 @@ Jedes Gerät hat dieselbe Seite, ob Mac oder Server:
 
 ## Reihenfolge
 
-Jeder Schritt ist für sich lauffähig und ein eigener Pull Request:
+Alle Schritte kommen in einem Pull Request, weil die Oberfläche nur als Ganzes sinnvoll zu testen ist:
 
 1. Seitenleiste und „Modelle“ als gemeinsame Liste
 2. „Geräte“ mit einer Seite je Gerät, ModLight Cloud darin

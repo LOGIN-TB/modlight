@@ -1,6 +1,6 @@
 # Venice
 
-Venice.ai ist ein zweiter Anbieter neben RunPod. Statt eine Grafikkarte zu mieten und ein Modell darauf zu laden, wählst du ein fertiges Modell aus dem Katalog von Venice. Es antwortet sofort, einen Pod gibt es nicht. Bezahlt wird pro Token, also nur für das, was dein Agent tatsächlich schickt und bekommt. Für den Agenten ändert sich nichts: gleiche Adresse, gleicher Key, und das Modell heißt so, wie du es in ModLight nennst.
+Venice.ai ist ein zweiter Anbieter neben RunPod. Statt eine Grafikkarte zu mieten und ein Modell darauf zu laden, wählst du ein fertiges Modell aus dem Katalog von Venice. Es antwortet sofort, einen Pod gibt es nicht. Bezahlt wird pro Token, also nur für das, was dein Agent tatsächlich schickt und bekommt. Für den Agenten ändert sich nichts: gleiche Adresse, gleicher Schlüssel, und das Modell heißt so, wie du es in ModLight nennst.
 
 ![Ein Venice-Modell in ModLight](screenshots/de/venice-model.png)
 
@@ -25,18 +25,18 @@ Venice kennt mehrere Arten von Guthaben:
 
 Venice zieht in dieser Reihenfolge ab: zuerst DIEM, dann verdientes Guthaben, dann Abo-Guthaben, zuletzt USD. Ist alles aufgebraucht, lehnt Venice Anfragen mit dem Fehler 402 ab.
 
-## API-Key anlegen
+## Schlüssel anlegen
 
 - Öffne https://venice.ai/settings/api und klicke auf „Generate New API Key“.
 - Als Typ genügt „Inference Only“. Einen Admin-Key braucht ModLight nicht.
 - Wenn du willst, gibst du ein Ablaufdatum und ein Tageslimit in USD oder DIEM an. Venice lehnt dann alles ab, was darüber hinausgeht, unabhängig von ModLight.
-- Kopiere den Key. Venice zeigt ihn nur dieses eine Mal. Er beginnt mit `VENICE_INFERENCE_KEY_`.
+- Kopiere den Schlüssel. Venice zeigt ihn nur dieses eine Mal. Er beginnt mit `VENICE_INFERENCE_KEY_`.
 
-## Den Key in ModLight eintragen
+## Den Schlüssel in ModLight eintragen
 
-Füge den Key unter Einstellungen → Anbieter → Venice ein, oder gleich bei der Einrichtung, wenn ModLight dort nach Venice fragt. ModLight prüft ihn sofort und zeigt dein Guthaben und deinen Tarif bei Venice. Der Key liegt im Schlüsselbund dieses Macs und geht nur an Venice.
+Füge den Schlüssel unter Geräte → Dieser Mac → Venice ein, oder gleich bei der Einrichtung, wenn ModLight dort nach Venice fragt. ModLight prüft ihn sofort und zeigt dein Guthaben und deinen Tarif bei Venice. Der Schlüssel liegt im Schlüsselbund dieses Macs und geht nur an Venice.
 
-![Der Schritt zum Venice-Key](screenshots/de/setup-venice.png)
+![Der Schritt zum Venice-Schlüssel](screenshots/de/setup-venice.png)
 
 ## Ein Venice-Modell hinzufügen
 
@@ -60,7 +60,7 @@ Schickt dein Agent Code, der nicht nach außen soll, bleib bei „Privat“.
 
 ## Benutzen
 
-Ein Venice-Modell erreichst du wie jedes andere Modell in ModLight: über die Adresse und den Schlüssel unter „Verbindung“ und den Namen, den du vergeben hast. Das funktioniert mit OpenCode, Codex, Claude Code und jedem Programm, das mit OpenAI spricht. Für Claude Code übersetzt ModLight zwischen der Anthropic-Schnittstelle und der von Venice. Eine bestehende Konfiguration musst du nicht ändern, nur den Modellnamen.
+Ein Venice-Modell erreichst du wie jedes andere Modell in ModLight: unter „Agenten“, mit dem Namen, den du vergeben hast. Das funktioniert mit OpenCode, Codex, Claude Code und jedem Programm, das mit OpenAI spricht. Für Claude Code übersetzt ModLight zwischen der Anthropic-Schnittstelle und der von Venice. Eine bestehende Konfiguration musst du nicht ändern, nur den Modellnamen.
 
 ## Kosten und Limits
 
@@ -83,10 +83,10 @@ Venice verteilt Anfragen aber auf mehrere Rechner, und ohne Hinweis landet die n
 
 Das Guthaben bei Venice fragt ModLight regelmäßig ab. Der Knopf zum Aktualisieren in der Symbolleiste (⌘R) fragt sofort.
 
-Die Ausgabenlimits unter Einstellungen → Kosten & Limits (oder unter „Kosten“) gelten für Pods und alle API-Modelle zusammen. Ist ein Limit erreicht, schickt ModLight bis zum nächsten Tag oder Monat keine Anfragen mehr an Venice. Das Tageslimit am Key selbst (siehe oben) wirkt zusätzlich, direkt bei Venice.
+Die Ausgabenlimits unter „Kosten“ gelten für Pods und alle fertigen Modelle zusammen. Ist ein Limit erreicht, schickt ModLight bis zum nächsten Tag oder Monat keine Anfragen mehr an Venice. Das Tageslimit am Schlüssel selbst (siehe oben) wirkt zusätzlich, direkt bei Venice.
 
 ### Wenn Venice ablehnt
 
 - **Kein Guthaben (Fehler 402):** Lade bei Venice auf. Nutzt du nur DIEM, kommt das Guthaben am nächsten Tag zurück.
-- **Limit des Keys erreicht:** Das Tageslimit in USD oder DIEM, das du beim Key eingestellt hast, ist ausgeschöpft. Hebe es auf https://venice.ai/settings/api an oder warte bis zum nächsten Tag.
-- **Key abgelaufen oder ungültig:** Lege bei Venice einen neuen Key an und trage ihn unter Einstellungen → Anbieter → Venice ein.
+- **Limit des Keys erreicht:** Das Tageslimit in USD oder DIEM, das du beim Schlüssel eingestellt hast, ist ausgeschöpft. Hebe es auf https://venice.ai/settings/api an oder warte bis zum nächsten Tag.
+- **Schlüssel abgelaufen oder ungültig:** Lege bei Venice einen neuen Schlüssel an und trage ihn unter Geräte → Dieser Mac → Venice ein.

@@ -34,13 +34,13 @@ Venice deducts in this order: DIEM first, then earned credit, then plan credit, 
 
 ## Adding the key to ModLight
 
-Paste the key under Settings → Providers → Venice, or during setup when ModLight asks about Venice. ModLight checks it right away and shows your Venice balance and plan. The key is kept in this Mac's keychain and only sent to Venice.
+Paste the key under Devices → This Mac → Venice, or during setup when ModLight asks about Venice. ModLight checks it right away and shows your Venice balance and plan. The key is kept in this Mac's keychain and only sent to Venice.
 
 ![The Venice key step](screenshots/en/setup-venice.png)
 
 ## Adding a Venice model
 
-- Click "Add Model…" and choose "Ready model at Venice · per token" at the top of the sheet.
+- Click "Add Model…" and choose "Venice · per token" at the top of the sheet.
 - Search the catalog by name. Filters narrow the list: by privacy (see below) and by abilities such as tool calls, vision, reasoning and code. Coding agents need tool calls.
 - Each model shows its price per 1 million tokens for input and output, and its context length.
 - Give it a name. Your agent asks for the model by this name.
@@ -60,13 +60,12 @@ If your agent sends code that must not leave your hands, stay with "Private".
 
 ## Using it
 
-You reach a Venice model like any other model in ModLight: with the address and key under "Connection" and the name you gave it. This works with OpenCode, Codex, Claude Code and any program that speaks to OpenAI. For Claude Code, ModLight translates between the Anthropic interface and Venice's. You don't have to change an existing configuration, only the model name.
+You reach a Venice model like any other model in ModLight: under "Agents", with the name you gave it. This works with OpenCode, Codex, Claude Code and any program that speaks to OpenAI. For Claude Code, ModLight translates between the Anthropic interface and Venice's. You don't have to change an existing configuration, only the model name.
 
 ## Costs and limits
 
-A Venice model's page shows live what it does and costs:
+A Venice model's page shows what it costs today and this month. "Technical details" adds live:
 
-- **Cost today** and, while an agent works, the cost per hour right now.
 - **Cache hits:** the share of input that came from Venice's cache. Green from 60 %, orange below, red under 30 %.
 - **Writing** and **first token:** how fast answers come, each next to the median Venice measures for everyone on this model.
 - **Avg. context:** how much conversation an agent sends per request.
@@ -83,10 +82,10 @@ Venice spreads requests over several machines, though, and without a hint the ne
 
 ModLight checks your Venice balance regularly. The refresh button in the toolbar (⌘R) checks right away.
 
-The spending limits under Settings → Costs & Limits (or under Costs) cover pods and all API models together. At a limit, ModLight sends no more requests to Venice until the next day or month. A daily limit on the key itself (see above) applies on top, directly at Venice.
+The spending limits under "Costs" cover pods and all ready models together. At a limit, ModLight sends no more requests to Venice until the next day or month. A daily limit on the key itself (see above) applies on top, directly at Venice.
 
 ### When Venice refuses
 
 - **No credit (error 402):** top up at Venice. If you only use DIEM, the credit comes back the next day.
 - **Key limit reached:** the daily USD or DIEM limit you set on the key is used up. Raise it at https://venice.ai/settings/api or wait until the next day.
-- **Key expired or invalid:** create a new key at Venice and enter it under Settings → Providers → Venice.
+- **Key expired or invalid:** create a new key at Venice and enter it under Devices → This Mac → Venice.

@@ -26,7 +26,7 @@ Das Tempo ist eine Schätzung aus der Speicherbandbreite der Karte. Sie liegt me
 
 Freie Karten sind bei RunPod knapp und wechseln innerhalb von Sekunden. Ist deine Karte beim Start vergeben, probiert ModLight die nächsten aus der Vorschlagsliste, sofern sie den eingestellten Kontext fassen. Danach steht im Modell, welche Karte es geworden ist, in Orange, wenn sie mehr kostet als deine.
 
-Ein Ersatz darf höchstens 50 % mehr kosten als deine Karte; einstellbar unter Einstellungen → Anbieter → RunPod → „Andere Karte darf mehr kosten“ (für einen Server in seinen Server-Einstellungen). Darüber bucht ModLight nichts:
+Ein Ersatz darf höchstens 50 % mehr kosten als deine Karte; einstellbar unter „Geräte“ beim Gerät → RunPod → „Andere Karte darf mehr kosten“. Darüber bucht ModLight nichts:
 
 - **Von Hand gestartet:** Das Start-Fenster sagt, dass deine Karte belegt ist, und listet die freien, teureren Karten mit Preis und Aufschlag. Starte auf einer davon oder lass ModLight warten.
 - **Warten:** ModLight versucht es bis zum Ende des Laufs alle 30 Sekunden mit Karten im Preisrahmen und startet dann von selbst. Die Seite des Modells zeigt „Wartet auf eine Karte“ und die günstigste freie Karte, die du weiterhin wählen kannst. „Warten beenden“ bricht ab.
@@ -62,7 +62,7 @@ Pods, die eine frühere ModLight-Version angelegt hat, melden keine Auslastung, 
 
 ## Auf mehreren Macs
 
-Ein Modell gehört dem Mac, auf dem du es angelegt hast. ModLight legt jedes Modell zusätzlich in deinem RunPod-Konto ab, unsichtbar und kostenlos. Ein zweiter Mac mit demselben RunPod-Key zeigt deshalb in der Übersicht unter „Von anderen Macs“ alle Modelle des ersten, laufende und gestoppte. Er sucht jede Minute danach, sofort mit dem Pfeil neben der Überschrift.
+Ein Modell gehört dem Mac, auf dem du es angelegt hast. ModLight legt jedes Modell zusätzlich in deinem RunPod-Konto ab, unsichtbar und kostenlos. Ein zweiter Mac mit demselben RunPod-Schlüssel zeigt deshalb unter „Modelle“ bei „Von anderen Macs“ alle Modelle des ersten, laufende und gestoppte. Er sucht jede Minute danach, sofort mit dem Pfeil neben der Überschrift.
 
 „Starten …“ holt ein gestopptes Modell auf diesen Mac und fragt dann, wie lange es laufen soll. „Übernehmen“ holt es, ohne es zu starten. Ab dann startet, stoppt und berechnet es dieser Mac, und deine Agenten verbinden sich mit ihm.
 
