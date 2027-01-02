@@ -82,6 +82,8 @@ struct GPUSuggestionTests {
     @Test func bundledEnginesAreTheSpecsAndComplete() throws {
         let spec = try Data(contentsOf: Spec.root.appendingPathComponent("data/engines.json"))
         #expect(spec == PodPlan.resource("engines", "json"), "copy spec/data/engines.json to Sources/ModlightEngine/Resources/engines.json")
+        let codex = try Data(contentsOf: Spec.root.appendingPathComponent("data/codex-instructions.md"))
+        #expect(codex == PodPlan.resource("codex-instructions", "md"), "copy spec/data/codex-instructions.md to Sources/ModlightEngine/Resources/codex-instructions.md")
         let catalog = EngineCatalog.bundled
         #expect(catalog.models.allSatisfy { catalog.engine($0.engine) != nil } && Set(catalog.models.map(\.engine)) == [.strata, .basalt])
     }

@@ -97,7 +97,7 @@ private func close(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 1e-9 }
 struct SpecCaseTests {
     static let all = Spec.load(["scheduler.json", "scheduler-modlight.json", "capacity.json", "kv-profile.json", "gguf.json",
                                 "gpu-suggest.json", "engines.json", "pod-plan.json", "hosting.json", "gateway.json", "price-guard.json",
-                                "api-provider.json", "anthropic-bridge.json", "api-telemetry.json", "currency.json", "feedback.json"])
+                                "api-provider.json", "anthropic-bridge.json", "api-telemetry.json", "currency.json", "feedback.json", "codex-models.json"])
 
     @Test("every spec file was found and parsed")
     func specIsReadable() {
@@ -151,6 +151,10 @@ struct SpecCaseTests {
             #expect(close(got.headroomGib, expected.headroomGib))
             expected.headroomGib = got.headroomGib
             #expect(got == expected)
+        case "codexModels":
+            struct I: Decodable { var models: [ModlightModel] }
+            let got = CodexModels.entries(try d.decode(I.self, from: c.input).models)
+            #expect((got as NSArray) == (try JSONSerialization.jsonObject(with: c.expected) as? NSArray))
         case "gpuSupports":
             struct I: Decodable { var gpuId: String }
             let i = try d.decode(I.self, from: c.input)

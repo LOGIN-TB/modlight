@@ -155,6 +155,14 @@ struct GatewayFlowTests {
         list.setValue("Bearer gw-test", forHTTPHeaderField: "Authorization")
         let (listData, _) = try await URLSession.shared.data(for: list)
         #expect(String(decoding: listData, as: UTF8.self).contains(#""id":"qwen-test""#))
+        #expect(!String(decoding: listData, as: UTF8.self).contains(#""models""#), "only Codex gets its own list")
+
+        // Codex names its version and gets the same models in its own format.
+        list.url = URL(string: "\(base)/v1/models?client_version=0.180.0")!
+        let (codexData, _) = try await URLSession.shared.data(for: list)
+        let codex = try #require((try JSONSerialization.jsonObject(with: codexData) as? [String: Any])?["models"] as? [[String: Any]])
+        #expect(codex.map { $0["slug"] as? String } == ["qwen-test"])
+        #expect((codex.first?["base_instructions"] as? String)?.isEmpty == false)
 
         // A chat request wakes the pod, waits for the engine, and streams the answer through.
         var chat = URLRequest(url: URL(string: "\(base)/v1/chat/completions")!)

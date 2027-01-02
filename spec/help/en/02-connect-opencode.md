@@ -1,12 +1,12 @@
 # Connect Your Agent
 
-ModLight provides an OpenAI-compatible address. Any coding agent that accepts a custom or OpenAI-compatible provider can use it: OpenCode, Hermes Agent, Cline, Aider, pi, n8n and others.
+ModLight provides an OpenAI-compatible address. Any coding agent that accepts a custom or OpenAI-compatible provider can use it: OpenCode, Hermes, OpenClaw, Cline, Aider, pi, n8n and others.
 
 ## Three steps
 
 Open "Agents" on the left, or click "Connect Agent…" on a model's page.
 
-1. **Choose your agent:** OpenCode, pi, Claude Code, Codex or "Another agent".
+1. **Choose your agent:** OpenCode, pi, Claude Code, Codex, Hermes, OpenClaw or "Another agent".
 2. **Choose the model.** If the agent does not run on this Mac, also say where: on another computer in your network, or anywhere with ModLight Cloud.
 3. **Copy the finished text.** Address, key and model name are already in it, and ModLight says which file it belongs in. The key stays covered until you click "Show"; "Copy" always takes the real one.
 
@@ -17,6 +17,7 @@ Open "Agents" on the left, or click "Connect Agent…" on a model's page.
 - **OpenCode:** `~/.config/opencode/opencode.json`. The model is called `modlight/<name>` there and is picked with `/models`.
 - **pi:** `~/.pi/agent/models.json`. The model is picked with `/model`.
 - **Claude Code** and **Codex:** a command or function for Terminal, see "Claude Code and Codex".
+- **Hermes** and **OpenClaw:** two commands for Terminal, see below.
 
 If the file already has content, take over only the entry under `providers`. The text contains your ModLight key, so keep it in your home folder, never in a project repository.
 
@@ -38,19 +39,24 @@ For a model on a server, the agent signs in with one of that server's keys. You 
 
 ModLight keeps the keys you create here in this Mac's keychain, so it can show them again later. The server itself stores only a fingerprint. An older key, or one from another Mac, you enter once with "Enter Key…"; ModLight checks it with the server and then remembers it. If you no longer have it, create a new one. Revoking a key also removes it from the keychain.
 
-## Hermes Agent
+## Switching between models
 
-Hermes Agent by Nous Research has no file from ModLight yet; it asks for the three values itself. Run `hermes model`, choose "Custom endpoint" and enter the address, the key and the model name. Or write them into `~/.hermes/config.yaml`:
+The finished text hands over not only the chosen model, but every model the key may use. In the agent you then switch with `/model`, in OpenCode with `/models`. Step 2 lists them under "Also available in the agent".
 
-```
-model:
-  provider: custom
-  base_url: http://127.0.0.1:7635/v1
-  api_key: <your ModLight key>
-  default: <model name>
-```
+- **Hermes** and **Codex** ask ModLight for the models themselves. A model you add later turns up by itself. On a server, Codex needs version 0.20 or later for this.
+- For **OpenCode, pi, Claude Code** and **OpenClaw** the list is in the text. After adding a model, copy it again.
 
-On a server, use its address with `/v1` instead.
+If you pick a stopped model on your own graphics card, ModLight starts it with the first request. From then on it costs money.
+
+If an agent should see only some models, create a key for it that is limited to them. This works for models on a server.
+
+## Hermes
+
+Choose "Hermes" and copy the first box into a terminal on the computer Hermes runs on. It adds ModLight as a provider; Hermes keeps the key in its `.env` file. The second box makes the chosen model the default. Then start a new chat. Hermes needs at least 64,000 tokens of context.
+
+## OpenClaw
+
+Choose "OpenClaw" and copy the first box into a terminal on the computer OpenClaw runs on. It adds ModLight to `~/.openclaw/openclaw.json` and leaves everything else as it is. The second box makes the chosen model the default.
 
 ## What happens on the first request
 

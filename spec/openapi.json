@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Modlight server",
-    "version": "0.19.0",
+    "version": "0.20.0",
     "description": "Gateway for agents (/v1, client tokens) and control API for Modlight apps (/admin, device tokens from pairing). Plain HTTP; run it behind a reverse proxy with TLS.",
     "license": {
       "name": "MIT"
@@ -2213,7 +2213,7 @@
             "clientApiKey": []
           }
         ],
-        "summary": "Models this key may use (OpenAI and Anthropic fields)",
+        "summary": "Models this key may use (OpenAI and Anthropic fields; with `client_version` also `models` in the format of Codex)",
         "responses": {
           "200": {
             "description": "List",

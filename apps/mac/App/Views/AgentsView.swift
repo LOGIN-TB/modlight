@@ -3,7 +3,7 @@ import SwiftUI
 
 /// The agents ModLight writes ready texts for, and every other one that takes an address and a key.
 enum CodingAgent: String, CaseIterable, Identifiable {
-    case openCode, pi, claudeCode, codex, other
+    case openCode, pi, claudeCode, codex, hermes, openClaw, other
     var id: String { rawValue }
 
     var name: String {
@@ -12,6 +12,8 @@ enum CodingAgent: String, CaseIterable, Identifiable {
         case .pi: "pi"
         case .claudeCode: "Claude Code"
         case .codex: "Codex"
+        case .hermes: "Hermes"
+        case .openClaw: "OpenClaw"
         case .other: String(localized: "Another agent")
         }
     }
@@ -110,7 +112,8 @@ struct AgentsView: View {
         var configs: AgentConfigs
         if let server {
             configs = AgentConfigs(key: key ?? "", models: server.models.filter { accessKey?.allows($0.id) ?? true },
-                                   provider: AgentConfigs.providerID(forServerNamed: server.entry.name), label: "ModLight · \(server.entry.name)")
+                                   provider: AgentConfigs.providerID(forServerNamed: server.entry.name), label: "ModLight · \(server.entry.name)",
+                                   listsModelsForCodex: model.supportsCodexModels(source))
         } else {
             configs = chosenReach == .anywhere ? model.cloudAgentConfigs : model.localAgentConfigs
         }
@@ -195,6 +198,7 @@ struct AgentsView: View {
                     Text("Start it before the first use: that takes 10–25 minutes, longer than an agent waits.")
                 }
             }
+            otherModels
             ForEach(instructions?.warnings ?? [], id: \.self) { warning in
                 Label(warning, systemImage: "exclamationmark.triangle").font(.callout).foregroundStyle(.orange)
                     .fixedSize(horizontal: false, vertical: true)
@@ -202,6 +206,39 @@ struct AgentsView: View {
         } header: {
             Text("2. Choose the model")
         }
+    }
+
+    /// Which models the agent gets besides the chosen one, and how to switch to them there.
+    @ViewBuilder private var otherModels: some View {
+        if let instructions, !instructions.otherModels.isEmpty || !instructions.leftOut.isEmpty {
+            LabeledContent {
+                Text(instructions.otherModels.isEmpty ? String(localized: "None") : instructions.otherModels.map(\.name).joined(separator: ", "))
+                    .multilineTextAlignment(.trailing)
+            } label: {
+                Text("Also available in the agent")
+                Text(otherModelsHints(instructions).joined(separator: "\n"))
+            }
+        }
+        if agent == .codex, !configs.listsModelsForCodex, configs.models.count > 1, let server {
+            Label("Codex gets only this model for now. Update the server \(server.entry.name) to 0.20 or later, then it gets all of them.", systemImage: "info.circle")
+                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    private func otherModelsHints(_ instructions: AgentInstructions) -> [String] {
+        let others = instructions.otherModels
+        var hints = [instructions.switchHint]
+        if others.contains(where: \.isPod) {
+            hints.append(String(localized: "A stopped model starts with its first request and costs money from then on."))
+        }
+        let context = configs.claudeCodeContext
+        if agent == .claudeCode, configs.claudeCodeModels.contains(where: { $0.contextTokens != context }) {
+            hints.append(String(localized: "Claude Code uses the same context for all of them, that of the smallest: \(Format.tokens(context)) tokens."))
+        }
+        if !instructions.leftOut.isEmpty {
+            hints.append(String(localized: "Left out, because \(agent.name) cannot work with them: \(instructions.leftOut.map(\.name).joined(separator: ", "))"))
+        }
+        return hints
     }
 
     private func title(of reach: Reach) -> String {
@@ -442,6 +479,8 @@ struct AgentInstructions {
     var installCommand: String? {
         switch agent {
         case .openCode, .pi, .other: nil
+        case .hermes: "curl -fsSL https://hermes-agent.nousresearch.com/install.sh | bash"
+        case .openClaw: "curl -fsSL https://openclaw.ai/install.sh | bash"
         case .claudeCode: "curl -fsSL https://claude.ai/install.sh | bash"
         case .codex: "npm install -g @openai/codex"
         }
@@ -453,19 +492,51 @@ struct AgentInstructions {
         case .pi: Links.pi
         case .claudeCode: Links.claudeCodeGateway
         case .codex: Links.codexConfig
+        case .hermes: Links.hermes
+        case .openClaw: Links.openClaw
         case .other: nil
         }
     }
 
+    /// What the agent can switch to besides the chosen model.
+    var otherModels: [ModlightModel] {
+        switch agent {
+        case .claudeCode: Array(configs.claudeCodeModels.dropFirst())
+        case .codex: configs.listsModelsForCodex ? Array(configs.models.dropFirst()) : []
+        case .openCode, .pi, .hermes, .openClaw, .other: Array(configs.models.dropFirst())
+        }
+    }
+
+    /// Claude Code gets no model it cannot work with.
+    var leftOut: [ModlightModel] {
+        guard agent == .claudeCode else { return [] }
+        let listed = Set(configs.claudeCodeModels.map(\.id))
+        return configs.models.filter { !listed.contains($0.id) }
+    }
+
+    /// How to switch, and whether a model added later turns up by itself.
+    var switchHint: String {
+        switch agent {
+        case .openCode: String(localized: "Switch there with \("/models"). After adding a model in ModLight, copy the text again.")
+        case .claudeCode: String(localized: "Switch there with \("/model") and the S key. The Enter key would also make the model the default of your normal Claude Code. After adding a model in ModLight, copy the text again.")
+        case .pi, .openClaw: String(localized: "Switch there with \("/model"). After adding a model in ModLight, copy the text again.")
+        case .codex, .hermes: String(localized: "Switch there with \("/model"). Models you add in ModLight later turn up by themselves.")
+        case .other: String(localized: "If your agent has a model list, they turn up there.")
+        }
+    }
+
     var warnings: [String] {
-        guard agent == .claudeCode || agent == .codex else { return [] }
+        guard let item = agentModel, agent != .other, agent != .openCode, agent != .pi else { return [] }
         var list: [String] = []
-        if let item = agentModel, item.contextTokens < AgentConfigs.claudeCodeMinimumContext {
+        if agent == .claudeCode || agent == .codex, item.contextTokens < AgentConfigs.claudeCodeMinimumContext {
             list.append(item.isPod
                 ? String(localized: "\(item.name) is set to \(Format.tokens(item.contextTokens)) tokens. These agents send long instructions and need at least 128k, better 200k: choose more context under Edit.")
                 : String(localized: "\(item.name) takes at most \(Format.tokens(item.contextTokens)) tokens at \(item.provider.displayName). These agents send long instructions and need at least 128k, better 200k: choose a model with more context."))
         }
-        if let item = agentModel, !item.supportsTools {
+        if agent == .hermes, item.contextTokens < AgentConfigs.hermesMinimumContext {
+            list.append(String(localized: "\(item.name) has \(Format.tokens(item.contextTokens)) tokens of context. Hermes needs at least 64k and refuses it."))
+        }
+        if !item.supportsTools {
             list.append(String(localized: "\(item.name) has no tool calls, so the agent cannot edit files or run commands with it."))
         }
         if agent == .claudeCode {
@@ -491,17 +562,31 @@ struct AgentInstructions {
         case .claudeCode:
             [ConfigSnippet(id: "claude-once", title: String(localized: "Once, in a terminal"),
                            hint: String(localized: "Starts Claude Code with ModLight in this terminal. Plain claude keeps your normal login."),
-                           content: configs.claudeCodeOnce(baseURL: baseURL, model: agentModel)),
+                           content: configs.claudeCodeOnce(baseURL: baseURL)),
              ConfigSnippet(id: "claude-function", title: String(localized: "Permanently as \(claudeFunction)"),
                            hint: String(localized: "Add to ~/.zshrc and open a new terminal; from then on \(claudeFunction) starts Claude Code with ModLight."),
-                           content: configs.claudeCodeFunction(baseURL: baseURL, model: agentModel))]
+                           content: configs.claudeCodeFunction(baseURL: baseURL))]
         case .codex:
-            [ConfigSnippet(id: "codex-provider", title: String(localized: "1. Provider for ~/.codex/config.toml"),
-                           hint: String(localized: "Add at the end of the file. Your default provider stays as it is."),
-                           content: configs.codexProvider(baseURL: baseURL), folder: ".codex"),
+            [ConfigSnippet(id: "codex-profile", title: String(localized: "1. New file ~/.codex/\(configs.provider).config.toml"),
+                           hint: String(localized: "Create the file with this text. Your config.toml stays as it is."),
+                           content: configs.codexProfile(baseURL: baseURL), folder: ".codex"),
              ConfigSnippet(id: "codex-function", title: String(localized: "2. Function \(codexFunction) for ~/.zshrc"),
                            hint: String(localized: "Add to ~/.zshrc and open a new terminal, then start Codex with \(codexFunction). Plain codex keeps your normal setup."),
-                           content: configs.codexFunction(model: agentModel))]
+                           content: configs.codexFunction())]
+        case .hermes:
+            [ConfigSnippet(id: "hermes-provider", title: String(localized: "1. Add ModLight to Hermes"),
+                           hint: String(localized: "Run this in a terminal on the computer Hermes runs on, then start a new chat. Your other providers stay as they are."),
+                           content: configs.hermesProvider(baseURL: baseURL)),
+             ConfigSnippet(id: "hermes-default", title: String(localized: "2. Start with this model"),
+                           hint: String(localized: "Makes it the default in Hermes. Without this, pick it in a chat with /model."),
+                           content: configs.hermesDefault())]
+        case .openClaw:
+            [ConfigSnippet(id: "openclaw-provider", title: String(localized: "1. Add ModLight to OpenClaw"),
+                           hint: String(localized: "Run this in a terminal on the computer OpenClaw runs on. Your other providers stay as they are."),
+                           content: configs.openClawProvider(baseURL: baseURL)),
+             ConfigSnippet(id: "openclaw-default", title: String(localized: "2. Start with this model"),
+                           hint: String(localized: "Makes it the default in OpenClaw. Without this, pick it in a chat with /model."),
+                           content: configs.openClawDefault())]
         case .other:
             [ConfigSnippet(id: "environment", title: String(localized: "Environment variables"),
                            hint: String(localized: "For tools that read OpenAI's environment variables, such as Aider: add these lines to ~/.zshrc or run them before the tool."),

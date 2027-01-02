@@ -89,6 +89,9 @@ enum Snapshots {
         showTechnicalDetails(false)
         render("agents", size: CGSize(width: 760, height: 1000), into: folder) { AgentsView(agent: .openCode).environment(model) }
         render("agents-claude", size: CGSize(width: 760, height: 1200), into: folder) { AgentsView(agent: .claudeCode).environment(model) }
+        render("agents-codex", size: CGSize(width: 760, height: 1100), into: folder) { AgentsView(agent: .codex).environment(model) }
+        render("agents-hermes", size: CGSize(width: 760, height: 1000), into: folder) { AgentsView(agent: .hermes).environment(model) }
+        render("agents-openclaw", size: CGSize(width: 760, height: 1000), into: folder) { AgentsView(agent: .openClaw).environment(model) }
         render("agents-other", size: CGSize(width: 760, height: 760), into: folder) { AgentsView(agent: .other).environment(model) }
         render("costs", size: CGSize(width: 900, height: 1250), into: folder) { CostsView().environment(model) }
         render("start", size: CGSize(width: 460, height: 520), into: folder) { StartSheet(model: running).environment(model) }

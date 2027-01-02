@@ -5,6 +5,7 @@ import type { Identity, TokenStore } from '../auth/tokens.ts'
 import type { PodManager } from '../pods/manager.ts'
 import type { StateStore } from '../store/state.ts'
 import { errorBody, failure, GatewayFailure, systemMessagesAsReminders } from './shape.ts'
+import { codexCatalog } from './codexModels.ts'
 import * as bridge from './anthropicBridge.ts'
 import { type APIUsage, providerFailure, providerName, rewriteForProvider, supportsPath, usageFrom } from '../providers/api.ts'
 import { hasContent, rateLimitFromHeaders } from '../providers/telemetry.ts'
@@ -91,7 +92,7 @@ export async function registerGateway(app: FastifyInstance, deps: Deps): Promise
       deps.manager.clientSeen()
     })
 
-    scope.get('/v1/models', async (request) => {
+    scope.get<{ Querystring: { client_version?: string } }>('/v1/models', async (request) => {
       const models = deps.store.models().filter((m) => allowed(request.client, m.id))
       // OpenAI's fields, plus Anthropic's `type` and `display_name` for Claude Code's model list.
       const data = models.map((m) => {
@@ -102,7 +103,9 @@ export async function registerGateway(app: FastifyInstance, deps: Deps): Promise
           max_model_len: m.contextTokens, context_length: m.contextTokens,
         }
       })
-      return { object: 'list', data, has_more: false, ...(data.length ? { first_id: data[0]!.id, last_id: data.at(-1)!.id } : {}) }
+      return { object: 'list', data, has_more: false, ...(data.length ? { first_id: data[0]!.id, last_id: data.at(-1)!.id } : {}),
+        // Only Codex sends its version; it reads `models` and nothing else.
+        ...(request.query.client_version === undefined ? {} : { models: codexCatalog(models) }) }
     })
 
     for (const path of FORWARDED_PATHS) {
