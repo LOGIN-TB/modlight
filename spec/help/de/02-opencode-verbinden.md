@@ -34,7 +34,7 @@ Steht in der Datei schon etwas, übernimm nur den Eintrag unter `providers`. Der
 
 Unten auf der Seite „Agenten“ stehen die Schlüssel: einer für diesen Mac und für jeden ModLight-Server so viele, wie du anlegst. „Neu erstellen …“ ersetzt den Schlüssel dieses Macs; der alte gilt sofort nicht mehr.
 
-Liegt das Modell auf einem Server, wählst du in Schritt 3 unter „Schlüssel“, welchen der Agent benutzt. Gibt es noch keinen, legt „Schlüssel erstellen“ einen an, etwa „Claude Code auf Studio-Mac“, und setzt ihn gleich in den Text ein.
+Liegt das Modell auf einem Server, meldet sich der Agent mit einem Schlüssel dieses Servers an. Welchen er benutzt, wählst du in Schritt 3, bei einem Server „Office“ unter „Schlüssel für Office“. Dort steht der Name des Schlüssels, nicht das Gerät, über das Anfragen laufen. Gibt es noch keinen, legt „Schlüssel erstellen“ einen an, benennt ihn nach dem Agenten, etwa „Claude Code“, und setzt ihn gleich in den Text ein. Bei „Anderer Agent“ gibst du den Namen selbst ein.
 
 Schlüssel, die du hier erstellst, merkt sich ModLight im Schlüsselbund dieses Macs und kann sie deshalb später wieder anzeigen. Der Server selbst speichert nur einen Fingerabdruck. Einen älteren Schlüssel oder einen von einem anderen Mac trägst du einmal mit „Schlüssel eingeben …“ ein. ModLight prüft ihn beim Server und merkt ihn sich dann. Weißt du ihn nicht mehr, erstelle einen neuen. Widerrufst du einen Schlüssel, verschwindet er auch aus dem Schlüsselbund.
 

@@ -225,6 +225,8 @@ enum Snapshots {
             render("server-add", size: CGSize(width: 560, height: 720), into: folder) { AddServerSheet(expandedHelp: true).environment(model) }
             model.agentModelID = sample.0.models.first?.id
             render("agents-server", size: CGSize(width: 760, height: 860), into: folder) { AgentsView(agent: .openCode).environment(model) }
+            render("agents-server-other", size: CGSize(width: 760, height: 860), into: folder) { AgentsView(agent: .other).environment(model) }
+            render("key-new", size: CGSize(width: 480, height: 320), into: folder) { NewAccessKeySheet(server: server) { _ in }.environment(model) }
             server.showForSnapshots(sample.0, tokens: sample.1)
             if let busy = sample.0.models.first, let scheduled = sample.0.models.last {
                 render("schedule-server", size: CGSize(width: 560, height: 700), into: folder) { ScheduleSheet(item: busy).environment(model) }
@@ -235,6 +237,7 @@ enum Snapshots {
             render("agents-server-unknown", size: CGSize(width: 760, height: 860), into: folder) { AgentsView(agent: .claudeCode).environment(model) }
             server.showForSnapshots(sample.0, tokens: [])
             render("agents-server-first", size: CGSize(width: 760, height: 860), into: folder) { AgentsView(agent: .codex).environment(model) }
+            render("agents-server-other-first", size: CGSize(width: 760, height: 860), into: folder) { AgentsView(agent: .other).environment(model) }
             render("key-enter", size: CGSize(width: 480, height: 320), into: folder) {
                 EnterAccessKeySheet(server: server, baseURL: "", expected: nil) { _ in }.environment(model)
             }

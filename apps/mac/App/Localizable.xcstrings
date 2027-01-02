@@ -551,22 +551,6 @@
         }
       }
     },
-    "%@ on %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@ auf %@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$@ on %2$@"
-          }
-        }
-      }
-    },
     "%@ per 1M tokens": {
       "localizations": {
         "de": {
@@ -2005,6 +1989,16 @@
         }
       }
     },
+    "Address, key and model name appear here once you have created it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse, Schlüssel und Modellname stehen hier, sobald du ihn erstellt hast."
+          }
+        }
+      }
+    },
     "Add…": {
       "localizations": {
         "de": {
@@ -3191,6 +3185,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schlüssel erstellen"
+          }
+        }
+      }
+    },
+    "Create Key…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel erstellen …"
           }
         }
       }
@@ -4645,6 +4649,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Schlüssel läuft ab"
+          }
+        }
+      }
+    },
+    "Key for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel für %@"
           }
         }
       }
@@ -6113,6 +6127,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nur %1$@ der Eingabe kamen aus dem Cache. ModLight schickt jetzt pro Agent einen Cache-Schlüssel mit; bei 70 %% hätte heute etwa %2$@ gekostet."
+          }
+        }
+      }
+    },
+    "Only a name, so you can tell your keys apart later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur ein Name, damit du deine Schlüssel später auseinanderhältst."
           }
         }
       }
@@ -8783,6 +8807,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Agent läuft"
+          }
+        }
+      }
+    },
+    "The agent signs in to %@ with it. Shown here is the key's name.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Damit meldet sich der Agent bei %@ an. Angezeigt wird der Name des Schlüssels."
           }
         }
       }
