@@ -33,6 +33,7 @@ enum Snapshots {
         _ = try? await store.update { $0 = sample }
         let model = AppModel(storeURL: storeURL, keychainService: service)
         await model.reloadState()
+        model.showGatewayForSnapshots()
         model.selection = model.state.models.first.map { .model($0.id) }
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 
@@ -56,31 +57,50 @@ enum Snapshots {
         }
         // Content views without the sidebar: its material does not render offscreen, and the help
         // pages are about the content anyway.
-        render("overview", size: CGSize(width: 820, height: 1100), into: folder) { NavigationStack { OverviewView() }.environment(model) }
+        render("overview", size: CGSize(width: 820, height: 760), into: folder) { NavigationStack { OverviewView() }.environment(model) }
+        // The first visit: nothing set up, then a provider connected.
+        let emptyService = service + ".empty"
+        let emptyURL = storeURL.deletingPathExtension().appendingPathExtension("empty.json")
+        let emptyKeychain = KeychainStore(service: emptyService)
+        defer {
+            for item in [KeychainStore.Item.gatewayKey, .runpodAPIKey] { try? emptyKeychain.delete(item) }
+            try? FileManager.default.removeItem(at: emptyURL)
+        }
+        for (name, key) in [("first-steps", nil), ("first-steps-provider", "rp-sample")] {
+            if let key { try? emptyKeychain.write(key, for: .runpodAPIKey) }
+            let empty = AppModel(storeURL: emptyURL, keychainService: emptyService)
+            await empty.reloadState()
+            render(name, size: CGSize(width: 760, height: 360), into: folder) { NavigationStack { OverviewView() }.environment(empty) }
+        }
+        // The whole window on a page of its own: the sidebar entry and the way back.
+        for (name, item) in [("window-overview", SidebarItem.overview), ("window-model", .model(running.id)), ("window-device", .device(.local))] {
+            model.selection = item
+            render(name, size: CGSize(width: 1080, height: 720), into: folder) { RootView().environment(model) }
+        }
         render("model-stopped", size: CGSize(width: 720, height: 640), into: folder) {
             NavigationStack { ModelDetailView(item: model.state.models[1]) }.environment(model)
         }
         render("other-macs", size: CGSize(width: 720, height: 560), into: folder) {
             Form { OtherMacsSection() }.formStyle(.grouped).environment(model)
         }
-        render("models", size: CGSize(width: 720, height: 1180), into: folder) { NavigationStack { ModelDetailView(item: running) }.environment(model) }
-        render("connection", size: CGSize(width: 720, height: 860), into: folder) { ConnectionView().environment(model) }
-        render("connection-claude", size: CGSize(width: 720, height: 1240), into: folder) {
-            ConnectionView(agent: .claudeCode, showFiles: true).environment(model)
-        }
-        render("connection-codex", size: CGSize(width: 720, height: 1000), into: folder) {
-            ConnectionView(agent: .codex, showFiles: true).environment(model)
-        }
+        render("models", size: CGSize(width: 720, height: 560), into: folder) { NavigationStack { ModelDetailView(item: running) }.environment(model) }
+        showTechnicalDetails(true)
+        render("models-details", size: CGSize(width: 720, height: 1480), into: folder) { NavigationStack { ModelDetailView(item: running) }.environment(model) }
+        showTechnicalDetails(false)
+        render("agents", size: CGSize(width: 760, height: 1000), into: folder) { AgentsView(agent: .openCode).environment(model) }
+        render("agents-claude", size: CGSize(width: 760, height: 1200), into: folder) { AgentsView(agent: .claudeCode).environment(model) }
+        render("agents-other", size: CGSize(width: 760, height: 760), into: folder) { AgentsView(agent: .other).environment(model) }
         render("costs", size: CGSize(width: 900, height: 1250), into: folder) { CostsView().environment(model) }
         render("start", size: CGSize(width: 460, height: 520), into: folder) { StartSheet(model: running).environment(model) }
         render("setup-key", size: CGSize(width: 600, height: 520), into: folder) {
             RunpodKeyStep(onDone: {}).environment(model).padding(24).frame(width: 600, height: 520)
         }
         render("menubar", size: CGSize(width: 300, height: 240), into: folder) { MenuBarView().environment(model) }
-        for tab in SettingsTab.allCases {
-            render("settings-\(tab.rawValue)", size: CGSize(width: 780, height: 560), into: folder) {
-                SettingsContent(initialTab: tab).environment(model)
-            }
+        render("settings", size: CGSize(width: 600, height: 620), into: folder) { GeneralSettings().environment(model) }
+        render("models-list", size: CGSize(width: 760, height: 760), into: folder) { NavigationStack { ModelListView() }.environment(model) }
+        render("devices", size: CGSize(width: 760, height: 360), into: folder) { NavigationStack { DeviceListView() }.environment(model) }
+        render("device-mac", size: CGSize(width: 760, height: 1020), into: folder) {
+            NavigationStack { DeviceView(source: .local, advanced: true) }.environment(model)
         }
         for (name, link) in [("mac-cloud", nil), ("mac-cloud-waiting", CloudLinkProgress.waiting(.sample))] {
             model.showCloudForSnapshots(CloudTunnelStatus(), link: link)
@@ -94,7 +114,7 @@ enum Snapshots {
         render("mac-cloud-connected", size: CGSize(width: 780, height: 520), into: folder) {
             Form { MacCloudSection() }.formStyle(.grouped).environment(model)
         }
-        render("connection-cloud", size: CGSize(width: 720, height: 980), into: folder) { ConnectionView().environment(model) }
+        render("agents-cloud", size: CGSize(width: 760, height: 1100), into: folder) { AgentsView(agent: .openCode, reach: .anywhere).environment(model) }
         _ = try? await model.manager.store.update { $0.cloud = nil }
         await model.reloadState()
         render("settings-hetzner", size: CGSize(width: 560, height: 620), into: folder) {
@@ -108,9 +128,14 @@ enum Snapshots {
         render("move", size: CGSize(width: 460, height: 360), into: folder) { MoveToApplicationsView() }
         // Venice: a ready model, the catalog to add from, the key step.
         if let venice = model.state.models.first(where: { !$0.isPod }) {
-            render("venice-model", size: CGSize(width: 900, height: 1500), into: folder) {
+            render("venice-model", size: CGSize(width: 900, height: 400), into: folder) {
                 NavigationStack { APIModelDetailView(item: venice) }.environment(model)
             }
+            showTechnicalDetails(true)
+            render("venice-model-details", size: CGSize(width: 900, height: 1620), into: folder) {
+                NavigationStack { APIModelDetailView(item: venice) }.environment(model)
+            }
+            showTechnicalDetails(false)
         }
         render("add-venice", size: CGSize(width: 760, height: 650), into: folder) { AddModelChooser(target: .local, initial: .api(.venice)).environment(model) }
         render("setup-venice", size: CGSize(width: 600, height: 520), into: folder) {
@@ -177,11 +202,17 @@ enum Snapshots {
         if let server = model.server(entry.id), let sample = sampleServer() {
             server.showForSnapshots(sample.0, tokens: sample.1)
             render("server-add", size: CGSize(width: 560, height: 720), into: folder) { AddServerSheet(expandedHelp: true).environment(model) }
-            render("server-connection", size: CGSize(width: 720, height: 860), into: folder) {
-                ServerConnectionView(serverID: entry.id).environment(model)
+            model.agentModelID = sample.0.models.first?.id
+            render("agents-server", size: CGSize(width: 760, height: 860), into: folder) { AgentsView(agent: .openCode).environment(model) }
+            model.agentModelID = nil
+            server.showCloudForSnapshots(CloudStatus(), link: nil)
+            render("device-server", size: CGSize(width: 760, height: 1180), into: folder) {
+                NavigationStack { DeviceView(source: .server(entry.id)) }.environment(model)
             }
-            render("server-settings", size: CGSize(width: 720, height: 1040), into: folder) {
-                ServerSettingsView(serverID: entry.id).environment(model)
+            render("models-list-server", size: CGSize(width: 760, height: 860), into: folder) { NavigationStack { ModelListView() }.environment(model) }
+            render("devices-server", size: CGSize(width: 760, height: 420), into: folder) { NavigationStack { DeviceListView() }.environment(model) }
+            render("add-model-server", size: CGSize(width: 760, height: 720), into: folder) {
+                AddModelChooser(target: .server(entry.id), initial: .pod).environment(model)
             }
             // ModLight Cloud: this Mac and a server side by side, connected, moved and lost.
             let held = CloudStatus(activated: true, url: "https://wise-lynx.modlight.cloud", status: .active, tunnel: .connected, activatedAt: .distantPast)
@@ -189,20 +220,19 @@ enum Snapshots {
             model.showCloudForSnapshots(CloudTunnelStatus(state: .connected, lastHandshakeAt: .now))
             await model.reloadState()
             server.showCloudForSnapshots(held, link: nil)
-            render("cloud-page", size: CGSize(width: 760, height: 900), into: folder) { CloudView().environment(model) }
-            render("server-settings-cloud", size: CGSize(width: 720, height: 420), into: folder) { ServerSettingsView(serverID: entry.id).environment(model) }
+            render("cloud-page", size: CGSize(width: 760, height: 900), into: folder) { cloudSections(entry.id).environment(model) }
             var moved = held
             moved.url = "https://blue-falcon.modlight.cloud"
             server.showCloudForSnapshots(moved, link: nil)
-            render("cloud-page-moved", size: CGSize(width: 760, height: 900), into: folder) { CloudView().environment(model) }
+            render("cloud-page-moved", size: CGSize(width: 760, height: 900), into: folder) { cloudSections(entry.id).environment(model) }
             _ = try? await model.manager.store.update { $0.cloud = nil; $0.servers[0].baseURL = URL(string: "https://wise-lynx.modlight.cloud")! }
             await model.reloadState()
             server.showCloudForSnapshots(held, link: nil)
-            render("cloud-page-only", size: CGSize(width: 760, height: 760), into: folder) { CloudView().environment(model) }
+            render("cloud-page-only", size: CGSize(width: 760, height: 760), into: folder) { cloudSections(entry.id).environment(model) }
             server.showCloudForSnapshots(held, link: nil, status: .noDevice)
-            render("cloud-page-lost", size: CGSize(width: 760, height: 760), into: folder) { CloudView().environment(model) }
+            render("cloud-page-lost", size: CGSize(width: 760, height: 760), into: folder) { cloudSections(entry.id).environment(model) }
             server.showCloudForSnapshots(held, link: .onServer(code: "MLC-7K3MQ-2XD4P-9TRWB-5"), status: .noDevice)
-            render("cloud-page-command", size: CGSize(width: 760, height: 860), into: folder) { CloudView().environment(model) }
+            render("cloud-page-command", size: CGSize(width: 760, height: 860), into: folder) { cloudSections(entry.id).environment(model) }
             render("server-address", size: CGSize(width: 480, height: 300), into: folder) { ServerAddressSheet(serverID: entry.id).environment(model) }
             _ = try? await model.manager.store.update { $0.servers = [entry] }
             await model.reloadState()
@@ -214,8 +244,8 @@ enum Snapshots {
                 }
             }
             server.showForSnapshots(sample.0, tokens: sample.1)
-            render("overview-server", size: CGSize(width: 720, height: 1180), into: folder) { NavigationStack { OverviewView() }.environment(model) }
-            render("server-costs", size: CGSize(width: 720, height: 760), into: folder) { CostsView(source: .server(entry.id)).environment(model) }
+            render("overview-server", size: CGSize(width: 820, height: 760), into: folder) { NavigationStack { OverviewView() }.environment(model) }
+            render("costs-server", size: CGSize(width: 900, height: 1400), into: folder) { CostsView().environment(model) }
             if let remote = sample.0.models.first {
                 model.sampleTelemetry?[remote.id] = sampleTelemetry(gpu: "NVIDIA RTX A6000", memoryGB: 48, cards: 2)
                 render("server-model", size: CGSize(width: 720, height: 1180), into: folder) {
@@ -233,6 +263,22 @@ enum Snapshots {
         }
     }
 
+    /// Folds the technical details open or shut, as a launch argument would: nothing is saved.
+    private static func showTechnicalDetails(_ on: Bool) {
+        var arguments = UserDefaults.standard.volatileDomain(forName: UserDefaults.argumentDomain)
+        arguments["technicalDetails"] = on
+        UserDefaults.standard.setVolatileDomain(arguments, forName: UserDefaults.argumentDomain)
+    }
+
+    /// The cloud part of this Mac's and a server's page, one below the other.
+    private static func cloudSections(_ server: UUID) -> some View {
+        Form {
+            MacCloudSection()
+            ServerCloudSection(serverID: server)
+        }
+        .formStyle(.grouped)
+    }
+
     /// A server with one running model, as `/admin/state` reports it.
     private static func sampleServer(fresh: Bool = false) -> (ServerSnapshot, [ClientToken])? {
         let started = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-25 * 60))
@@ -240,7 +286,7 @@ enum Snapshots {
         let last = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-90))
         let today = ModlightState.dayKey(.now)
         let json = """
-        {"version":"0.10.1","serverTime":"\(started)",
+        {"version":"0.17.0","serverTime":"\(started)",
          "models":[{"id":"6F1D2C1E-4E57-4D7B-9A57-7E3E1C1E0001","name":"coder-office","repoId":"Qwen/Qwen3-Coder-30B-A3B-Instruct-AWQ",
            "format":"awq","weightBytes":17400000000,"nativeContextTokens":262144,"toolCallParser":"qwen3_xml","contextTokens":131072,
            "concurrency":2,"goal":"balanced","preferredGPU":{"gpuId":"NVIDIA RTX A6000","cloud":"SECURE","count":2},"preferredGPUName":"2 × RTX A6000",

@@ -2,55 +2,23 @@ import AppKit
 import ModlightEngine
 import SwiftUI
 
-/// ModLight Cloud in one place: every device of this app, the address it has, and how to connect,
-/// move or disconnect it. An address belongs to one device at a time; that is the one rule to know.
-struct CloudView: View {
-    @Environment(AppModel.self) private var model
-
+/// "From anywhere" on a device's page: what it is in one line, the rest behind the info button.
+struct CloudSectionHeader: View {
     var body: some View {
-        Form {
-            Section {
-                Text("An address under modlight.cloud makes a device reachable from anywhere, without an open port. Each address belongs to one device at a time and can move to another whenever you like.")
-                    .fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    Link(destination: CloudLinkClient.portal) { Label("Your Addresses and Subscription", systemImage: "arrow.up.forward.square") }
-                    Spacer()
-                    Link(destination: URL(string: "https://modlight.ai/cloud")!) { Label("About ModLight Cloud", systemImage: "arrow.up.forward.square") }
-                }
+        HStack(spacing: 6) {
+            Text("From anywhere (ModLight Cloud)")
+            InfoButton("An address under modlight.cloud makes a device reachable from anywhere, without an open port. Each address belongs to one device at a time and can move to another whenever you like.")
+            Spacer()
+            Menu {
+                Link("Your Addresses and Subscription", destination: CloudLinkClient.portal)
+                Link("About ModLight Cloud", destination: URL(string: "https://modlight.ai/cloud")!)
+            } label: {
+                Text("Account")
             }
-            MacCloudSection()
-            ForEach(model.servers) { ServerCloudSection(serverID: $0.id) }
+            .menuStyle(.button).buttonStyle(.borderless)
+            .fixedSize()
+            .font(.callout)
         }
-        .formStyle(.grouped)
-        .navigationTitle("ModLight Cloud")
-    }
-}
-
-/// One line in the settings of this Mac or a server, leading to the page above.
-struct CloudSummaryRow: View {
-    @Environment(AppModel.self) private var model
-    let source: Source
-
-    var body: some View {
-        HStack {
-            LabeledContent("ModLight Cloud") { Text(summary).foregroundStyle(.secondary) }
-            Button("Open") { model.selection = .cloud }
-        }
-    }
-
-    private var summary: String {
-        if let other = model.cloudMovedTo(source) { return String(localized: "Address moved to \(model.name(of: other))") }
-        let status: CloudStatus.Subscription?
-        switch source {
-        case .local: status = model.state.cloud?.status
-        case .server(let id):
-            guard let server = model.server(id), server.status == .online else { return String(localized: "Unknown: the server is not reachable") }
-            status = server.snapshot?.cloud?.status
-        }
-        guard let status, status == .active || status == .grace, let host = model.lastKnownCloudHost(source) else {
-            return String(localized: "Not connected")
-        }
-        return host
     }
 }
 
@@ -219,7 +187,7 @@ struct CloudMoveMenu: View {
             Button("OK") {}
             Button("Open Your Account") { NSWorkspace.shared.open(CloudLinkClient.portal) }
         } message: {
-            Text("Connect the other device and choose \(host) in the browser: on another Mac in ModLight under ModLight Cloud, on a server with the command from your account. This device is disconnected by itself; you need not disconnect it first.")
+            Text("Connect the other device and choose \(host) in the browser: on another Mac in ModLight under Devices → This Mac, on a server with the command from your account. This device is disconnected by itself; you need not disconnect it first.")
         }
     }
 }
@@ -229,7 +197,6 @@ struct MacCloudSection: View {
     @Environment(AppModel.self) private var model
     @State private var copied: String?
     @State private var confirmingDisconnect = false
-    @State private var confirmingNewKey = false
     @State private var disconnecting = false
 
     var body: some View {
@@ -245,14 +212,8 @@ struct MacCloudSection: View {
                 Toggle(isOn: Binding(
                     get: { model.state.settings.cloudMayStartPods },
                     set: { on in Task { await model.updateSettings { $0.cloudMayStartPods = on } } })) {
-                    Text("Requests from anywhere may start pods")
-                    Text("Off: a stopped pod stays stopped until you start it here. API models answer either way. Your spending limits always apply.")
-                }
-                LabeledContent("Key for agents") {
-                    HStack {
-                        Button("Show") { model.selection = .connection }
-                        Button("Create New Key…") { confirmingNewKey = true }
-                    }
+                    Text("An agent from anywhere may start a stopped model")
+                    Text("Off: it stays stopped until you start it here. Your spending limits always apply.")
                 }
                 if model.cloudLink != nil { connect }
                 HStack {
@@ -273,9 +234,9 @@ struct MacCloudSection: View {
                 connect
             }
         } header: {
-            Label("This Mac", systemImage: "desktopcomputer")
+            CloudSectionHeader()
         } footer: {
-            Text("Reachable only while this Mac is awake and ModLight is running. For models that should answer around the clock, connect a ModLight server instead.")
+            Text("Works while this Mac is awake and ModLight is running.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .confirmationDialog("Disconnect this Mac from ModLight Cloud?", isPresented: $confirmingDisconnect) {
@@ -285,11 +246,6 @@ struct MacCloudSection: View {
             }
         } message: {
             Text("This Mac is no longer reachable from anywhere, and the key for it is deleted. The address stays yours and is free for any device; you can connect this Mac again at any time. To move the address, you need not disconnect.")
-        }
-        .confirmationDialog("Create a new key for access from anywhere?", isPresented: $confirmingNewKey) {
-            Button("Create New Key", role: .destructive) { model.newCloudGatewayKey() }
-        } message: {
-            Text("The current one stops working at once. The ModLight key for this Mac stays as it is.")
         }
     }
 
@@ -345,7 +301,7 @@ struct ServerCloudSection: View {
                 }
                 if let message { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
             } header: {
-                Label(server.entry.name, systemImage: "server.rack")
+                CloudSectionHeader()
             }
             .sheet(isPresented: $changingAddress) { ServerAddressSheet(serverID: serverID) }
             .confirmationDialog("Disconnect \(server.entry.name) from ModLight Cloud?", isPresented: $confirmingDisconnect) {

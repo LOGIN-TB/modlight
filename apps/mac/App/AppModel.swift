@@ -4,21 +4,6 @@ import Observation
 import ModlightEngine
 import ServiceManagement
 
-/// What the sidebar shows: each model, then the app's own areas.
-enum SidebarItem: Hashable {
-    case overview
-    case model(UUID)
-    case connection
-    case costs
-    case settings
-    /// ModLight Cloud: every device of this app and its address.
-    case cloud
-    /// Server mode: one server's connection, costs and settings.
-    case serverConnection(UUID)
-    case serverCosts(UUID)
-    case serverSettings(UUID)
-}
-
 /// The app's state and actions, shared by every window and the menu bar.
 @MainActor
 @Observable
@@ -101,6 +86,10 @@ final class AppModel {
     /// The Modlight servers this app controls, in the order the user added them.
     var servers: [ServerMirror] = []
     var selection: SidebarItem?
+    /// The device whose models the list shows; nil for all.
+    var modelFilter: Source?
+    /// The model chosen on the Agents page.
+    var agentModelID: UUID?
     /// Set by any view that has SwiftUI's openWindow action, so the Dock and the menu bar can
     /// bring the main window back after it was closed.
     var openMainWindow: (() -> Void)?
@@ -239,15 +228,6 @@ final class AppModel {
         if selection == nil || !isValid(selection) { selection = .overview }
     }
 
-    private func isValid(_ item: SidebarItem?) -> Bool {
-        switch item {
-        case .model(let id): return model(id) != nil || servers.contains { $0.snapshot == nil }
-        case .serverConnection(let id), .serverCosts(let id), .serverSettings(let id): return server(id) != nil
-        case nil: return false
-        default: return true
-        }
-    }
-
     /// Opens the start sheet for a model added with "Add and Start…".
     func addSheetDismissed() {
         guard let id = startAfterAdding else { return }
@@ -269,6 +249,9 @@ final class AppModel {
     }
 
     // MARK: Gateway
+
+    /// For the help snapshots: the connection works, without opening a port.
+    func showGatewayForSnapshots() { gatewayStatus = .running }
 
     var gatewayPort: Int { state.settings.gatewayPort }
     var localBaseURL: String { "http://127.0.0.1:\(gatewayPort)/v1" }
@@ -558,7 +541,7 @@ final class AppModel {
                 try await server.client(keychain).remove(model.id)
                 await server.refresh(keychain)
             }
-            if selection == .model(model.id) { selection = .overview }
+            if selection == .model(model.id) { selection = .models }
         } catch {
             actionError = Describe.error(error)
         }

@@ -467,6 +467,14 @@ extension AppModel {
         }
     }
 
+    /// Starting fails only for want of a key here, not because a server is out of reach.
+    func needsRunpodKey(_ source: Source) -> Bool {
+        switch source {
+        case .local: !hasRunpodKey
+        case .server(let id): server(id)?.snapshot?.settings.hasRunpodKey == false
+        }
+    }
+
     func canStart(_ model: ModlightModel) -> Bool { model.isPod && canStart(in: source(of: model.id)) && run(model.id).managedBy == nil }
 
     /// A model can be added here: pods need RunPod, API models their provider's key.
@@ -548,7 +556,7 @@ extension AppModel {
     }
 
     var allKeptDisks: [KeptDisk] {
-        ([Source.local] + servers.map { Source.server($0.id) }).flatMap { keptDisks(in: $0) }
+        sources.flatMap { keptDisks(in: $0) }
     }
 
     var totalCostPerHour: Double { state.costPerHour + servers.compactMap(\.snapshot?.costPerHour).reduce(0, +) }
@@ -642,9 +650,8 @@ extension AppModel {
         cancelCloudLink(id)
         try? keychain.delete(.serverToken(id))
         _ = try? await manager.store.update { $0.servers.removeAll { $0.id == id } }
-        if case .serverConnection(id) = selection { selection = .overview }
-        if case .serverCosts(id) = selection { selection = .overview }
-        if case .serverSettings(id) = selection { selection = .overview }
+        if selection == .device(.server(id)) { selection = .devices }
+        if modelFilter == .server(id) { modelFilter = nil }
         await reloadState()
     }
 

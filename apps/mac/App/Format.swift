@@ -128,11 +128,11 @@ enum Describe {
         case let e as ModlightError:
             switch e {
             case .missingRunpodKey:
-                return String(localized: "Add your RunPod API key first (ModLight → Settings → Providers → RunPod).")
+                return String(localized: "Add your RunPod key first (ModLight → Devices → This Mac).")
             case .limitReached(let which):
                 return which == "monthly-limit"
-                    ? String(localized: "The monthly spending limit is reached. Raise it in Settings → Costs & Limits to start again.")
-                    : String(localized: "Today's spending limit is reached. Raise it in Settings → Costs & Limits or start again tomorrow.")
+                    ? String(localized: "The monthly spending limit is reached. Raise it under Costs to start again.")
+                    : String(localized: "Today's spending limit is reached. Raise it under Costs or start again tomorrow.")
             case .noCapacity(let tried):
                 return String(localized: "RunPod has no free card right now (tried: \(tried.joined(separator: ", "))). Try again in a few minutes, or choose \"Fast\" for more card types.")
             case .noSuitableCard:
@@ -141,7 +141,7 @@ enum Describe {
                 return String(localized: "There is no model named \(name).")
             case .runpod(let status, let message):
                 return status == 401
-                    ? String(localized: "RunPod did not accept the API key. Check it in Settings → Providers → RunPod.")
+                    ? String(localized: "RunPod did not accept the key. Check it under Devices → This Mac.")
                     : String(localized: "RunPod refused: \(message)")
             case .notReadyInTime:
                 return String(localized: "The model is still loading. A new pod can take up to 25 minutes; resuming one takes about a minute.")
@@ -163,7 +163,7 @@ enum Describe {
             case .modelLookup(let message):
                 return String(localized: "Hugging Face could not describe the model, so it cannot be taken over yet: \(message)")
             case .missingProviderKey(let provider):
-                return String(localized: "Add your \(provider.keyName) first (ModLight → Settings → Providers → \(provider.displayName)).")
+                return String(localized: "Add your \(provider.keyName) first (ModLight → Devices → This Mac).")
             case .provider(let failure):
                 return failure.message
             case .unsupportedPath(let path, let provider):
@@ -199,7 +199,7 @@ enum Describe {
         case .unreachable(let message):
             String(localized: "The server does not answer: \(message)")
         case .notPaired:
-            String(localized: "The server no longer accepts this Mac. Pair it again under Server Settings.")
+            String(localized: "The server no longer accepts this Mac. Remove it under Devices and add it again with a new code.")
         // What a server says about ModLight Cloud, in the language of this app.
         case .refused(_, _, "invalid_code"): cloudError(.invalidCode)
         case .refused(_, _, "subscription_inactive"): cloudError(.subscriptionInactive)
@@ -222,8 +222,8 @@ enum Describe {
         case "pairing_none": String(localized: "No pairing code is open on the server. Make one there with modlight-code, or in an app that is already paired.")
         case "name_taken": String(localized: "The server already has a model with this name. Rename one of them first.")
         case "model_not_found": String(localized: "The server no longer has this model.")
-        case "setup_incomplete": String(localized: "The server has no key for this provider yet. Add it in the server's settings.")
-        case "spend_limit": String(localized: "The server's spending limit is reached. Raise it in the server's settings to start again.")
+        case "setup_incomplete": String(localized: "The server has no key for this provider yet. Add it under Devices.")
+        case "spend_limit": String(localized: "The server's spending limit is reached. Raise it under Costs to start again.")
         case "no_capacity": String(localized: "RunPod has no free card for this model right now. Try again in a few minutes.")
         case "no_suitable_card": String(localized: "No RunPod card can hold this model with its context. Choose a smaller context or a 4-bit variant.")
         case "host_busy": String(localized: "The card on the machine of this model's pod is taken right now. The disk with the model is kept, and the server keeps trying for half an hour. You can also start on a new card.")

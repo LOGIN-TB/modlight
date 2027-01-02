@@ -82,12 +82,14 @@ enum PhaseText {
     }
 }
 
-/// One model: its state, what it costs, what it is, and the actions for it in the toolbar.
+/// One model: its state, what it costs, what it is, and the actions for it.
 struct ModelDetailView: View {
     @Environment(AppModel.self) private var model
     let item: ModlightModel
     @State private var confirmingDelete = false
     @State private var showingEngineLog = false
+    /// Usage, hardware and the model's data, folded away until asked for; kept across models.
+    @AppStorage("technicalDetails") private var showsDetails = false
     /// A pricier card the user is about to approve while the model waits for one within its price.
     @State private var pricierStart: PricedChoice?
 
@@ -112,7 +114,19 @@ struct ModelDetailView: View {
                     }
                 }
                 .padding(.vertical, 4)
-                ModelActions(item: item, run: run, prominent: true)
+                HStack {
+                    ModelActions(item: item, run: run, prominent: true)
+                    Spacer()
+                    Button { model.connectAgent(to: item) } label: { Label("Connect Agent…", systemImage: "terminal") }.controlSize(.large)
+                }
+                if isIdle, !model.canStart(item), model.needsRunpodKey(source) {
+                    HStack(spacing: 10) {
+                        Label("Your own GPU needs a RunPod key on this device.", systemImage: "key").foregroundStyle(.orange)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: 0)
+                        Button("Add Key…") { model.selection = .device(source) }
+                    }
+                }
                 if let waiting = run.waitingForCard {
                     HStack(spacing: 10) {
                         ProgressView().controlSize(.small)
@@ -185,43 +199,37 @@ struct ModelDetailView: View {
             }
             }
 
-            if run.managedBy == nil, run.podStatus == .running, run.phase == .ready || run.phase == .loading {
-                UsageSection(item: item, run: run)
-            }
-
-            Section("GPU and costs") {
-                LabeledContent("GPU", value: run.gpuName ?? gpuLabel)
+            Section("Costs") {
                 if let price = run.pricePerHour ?? item.expectedPricePerHour {
-                    LabeledContent("Price", value: Describe.price(gpu: price, storage: run.storagePerHour ?? PodPlan.storagePerHour(for: item)))
+                    LabeledContent("While it runs", value: Describe.price(gpu: price, storage: run.storagePerHour ?? PodPlan.storagePerHour(for: item)))
                 }
-                if case .server = source {
-                    LabeledContent("Runs on", value: model.name(of: source))
-                }
-                LabeledContent("Where", value: Describe.hosting(item.hosting(default: model.defaultHosting(in: source))))
-                if let end = run.runUntil, !isIdle {
-                    LabeledContent("Runs until", value: Format.time(end))
-                }
-                if let center = run.dataCenterId, !isIdle {
-                    LabeledContent("Data center", value: center)
+                LabeledContent("While stopped") {
+                    if let gb = model.keptDiskGB(item) { Text("\(Format.keptDisk(gb: gb)) for the kept disk") } else { Text("nothing") }
                 }
                 LabeledContent("Stops when idle for", value: "\(item.schedule.idleStopMinutes) min")
-                LabeledContent("Keep model on disk") {
-                    if let gb = model.keptDiskGB(item) {
-                        Text("On · \(Format.keptDisk(gb: gb)) while stopped")
-                    } else {
-                        Text("Off · nothing billed while stopped")
-                    }
-                }
+                if let end = run.runUntil, !isIdle { LabeledContent("Runs until", value: Format.time(end)) }
+                if !model.servers.isEmpty { LabeledContent("Runs on", value: model.name(of: source)) }
             }
 
-            Section("Model") {
-                LabeledContent("Hugging Face", value: item.repoId)
-                LabeledContent("Name for agents", value: item.name)
-                    .textSelection(.enabled)
-                LabeledContent("Weights", value: "\(Format.gigabytes(item.weightBytes)) · \(item.format.rawValue.uppercased())\(item.quant.map { " \($0)" } ?? "")")
-                LabeledContent("Engine", value: item.engine == .vllm ? "vLLM" : "llama.cpp")
-                LabeledContent("Context", value: String(localized: "\(Format.tokens(item.contextTokens)) tokens"))
-                LabeledContent("Tool calls", value: item.toolCallParser != nil ? String(localized: "Supported") : String(localized: "Not supported by this model"))
+            TechnicalDetailsToggle(isOn: $showsDetails)
+            if showsDetails {
+                if run.managedBy == nil, run.podStatus == .running, run.phase == .ready || run.phase == .loading {
+                    UsageSection(item: item, run: run)
+                }
+                Section("GPU") {
+                    LabeledContent("GPU", value: run.gpuName ?? gpuLabel)
+                    LabeledContent("Where", value: Describe.hosting(item.hosting(default: model.defaultHosting(in: source))))
+                    if let center = run.dataCenterId, !isIdle { LabeledContent("Data center", value: center) }
+                }
+                Section("Model") {
+                    LabeledContent("Hugging Face", value: item.repoId)
+                    LabeledContent("Name for agents", value: item.name)
+                        .textSelection(.enabled)
+                    LabeledContent("Weights", value: "\(Format.gigabytes(item.weightBytes)) · \(item.format.rawValue.uppercased())\(item.quant.map { " \($0)" } ?? "")")
+                    LabeledContent("Engine", value: item.engine == .vllm ? "vLLM" : "llama.cpp")
+                    LabeledContent("Context", value: String(localized: "\(Format.tokens(item.contextTokens)) tokens"))
+                    LabeledContent("Tool calls", value: item.toolCallParser != nil ? String(localized: "Supported") : String(localized: "Not supported by this model"))
+                }
             }
 
             Section {
@@ -239,7 +247,6 @@ struct ModelDetailView: View {
         }
         .formStyle(.grouped)
         .navigationTitle(item.name)
-        .toolbar { toolbar }
         .confirmationDialog("Delete \(item.name)?", isPresented: $confirmingDelete) {
             Button("Delete", role: .destructive) { Task { await model.remove(item) } }
         } message: {
@@ -289,47 +296,28 @@ struct ModelDetailView: View {
             return run.gpuName
         }
     }
+}
 
-    /// One prominent action at the trailing end, as the HIG asks: Start, or Stop while running.
-    @ToolbarContentBuilder private var toolbar: some ToolbarContent {
-        if run.managedBy != nil {
-            ToolbarItem(placement: .primaryAction) {
-                Button { Task { await model.takeBack(item) } } label: { Label("Take Back", systemImage: "arrow.uturn.backward") }
-                    .buttonStyle(.glassProminent)
-                    .help("Manage this model on this Mac again")
+/// The line that unfolds a model's technical details.
+struct TechnicalDetailsToggle: View {
+    @Binding var isOn: Bool
+
+    var body: some View {
+        Button { withAnimation { isOn.toggle() } } label: {
+            HStack {
+                Text("Technical details").font(.headline)
+                Spacer()
+                Image(systemName: "chevron.right").rotationEffect(.degrees(isOn ? 90 : 0)).foregroundStyle(.secondary).accessibilityHidden(true)
             }
-        } else if run.phase == .loading || run.phase == .ready {
-            ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    Button("1 Hour") { Task { await model.extend(item, by: 3600) } }
-                    Button("2 Hours") { Task { await model.extend(item, by: 7200) } }
-                    Button("4 Hours") { Task { await model.extend(item, by: 4 * 3600) } }
-                } label: {
-                    Label("Extend", systemImage: "clock.arrow.circlepath")
-                }
-                .disabled(run.runUntil == nil)
-                .help("Run longer before it stops")
-            }
-            ToolbarSpacer(.fixed, placement: .primaryAction)
-            ToolbarItem(placement: .primaryAction) {
-                Button { Task { await model.stop(item) } } label: { Label("Stop", systemImage: "stop.fill") }
-                    .buttonStyle(.glassProminent)
-                    .help("Stop now")
-            }
-        } else if run.phase == .creating || run.phase == .stopping {
-            ToolbarItem(placement: .primaryAction) { ProgressView().controlSize(.small) }
-        } else {
-            ToolbarItem(placement: .primaryAction) {
-                Button { model.startingModel = item } label: { Label("Start…", systemImage: "play.fill") }
-                    .buttonStyle(.glassProminent)
-                    .help("Start this model for a set time")
-            }
+            .contentShape(Rectangle())
         }
+        .buttonStyle(.plain)
+        .accessibilityValue(isOn ? Text("Shown") : Text("Hidden"))
     }
 }
 
-/// Start, or Stop and Extend, in the content: the toolbar's action is easy to miss on a first
-/// visit, so the model's status says what to do next right where the user looks.
+/// Start, or Stop and Extend, next to the model's status, where the user looks. Only here and in
+/// the menu bar: the same button again in the toolbar would only raise the question which one to use.
 struct ModelActions: View {
     @Environment(AppModel.self) private var model
     let item: ModlightModel
@@ -349,7 +337,7 @@ struct ModelActions: View {
                     .buttonStyle(.borderedProminent)
                     .controlSize(prominent ? .large : .regular)
                     .disabled(!model.canStart(item))
-                if prominent {
+                if prominent, model.canStart(item) {
                     Text("You choose how long it runs when you start it.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
