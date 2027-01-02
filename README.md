@@ -115,6 +115,8 @@ code, then **Add Server…** in the app.
 Without a public IP or open port, the optional ModLight Cloud subscription makes a server reachable
 from anywhere at `https://<name>.modlight.cloud` through a tunnel the server opens itself
 ([server/README.md](server/README.md#modlight-cloud)).
+It also works for the Mac app itself, while the Mac is awake: off by default, with a key of its own,
+and requests from outside start no pods unless you allow it.
 
 **Hosting per model:** anywhere, EU only, or EU and EEA, optionally Secure Cloud only. RunPod treats
 regions as a preference, so ModLight checks where each pod landed and deletes it if it is outside.
@@ -187,6 +189,7 @@ regions as a preference, so ModLight checks where each pod landed and deletes it
 ```bash
 brew install xcodegen
 cd apps/mac/ModlightEngine && swift test
+../../../tools/wireproxy.sh  # the tunnel program for ModLight Cloud, pinned by checksum
 cd .. && xcodegen generate && open Modlight.xcodeproj
 ```
 
