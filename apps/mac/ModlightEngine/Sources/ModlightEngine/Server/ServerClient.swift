@@ -465,8 +465,16 @@ public struct ServerClient: Sendable {
 
     public func save(_ model: ModlightModel) async throws(ServerError) {
         let data: Data
-        do { data = try Self.encoder.encode(model) } catch { throw .unexpected("\(error)") }
+        do { data = try Self.saved(model) } catch { throw .unexpected("\(error)") }
         _ = try await call("PUT", "/admin/models/\(model.id.uuidString)", rawBody: data)
+    }
+
+    /// "Automatic" goes as an explicit null: the server keeps the engine when an older app leaves it out.
+    static func saved(_ model: ModlightModel) throws -> Data {
+        let data = try encoder.encode(model)
+        guard model.engineChoice == nil, var object = try JSONSerialization.jsonObject(with: data) as? [String: Any] else { return data }
+        object["engineChoice"] = NSNull()
+        return try JSONSerialization.data(withJSONObject: object)
     }
 
     /// Hands a model from this Mac to the server, with its pod and the pod's key when it has one:

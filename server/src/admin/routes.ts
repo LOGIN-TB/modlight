@@ -203,6 +203,8 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
     admin.put<{ Params: { id: string } }>('/admin/models/:id', async (request, reply) => {
       const model = modlightModel.parse(request.body)
       if (model.id.toLowerCase() !== request.params.id.toLowerCase()) return problem(reply, 400, 'The id in the path and the body differ.', 'invalid_request')
+      // An app before 0.19 does not know the engine choice and leaves it out; a newer one sends null for "Automatic".
+      if (!('engineChoice' in (request.body as object))) model.engineChoice = store.model(model.id)?.engineChoice ?? null
       manager.save(model)
       audit(deps.db, actor(request), 'model saved', model.name)
       return store.model(model.id)

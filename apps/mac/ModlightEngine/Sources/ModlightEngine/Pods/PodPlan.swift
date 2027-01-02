@@ -64,6 +64,11 @@ public enum PodPlan {
         return made != bootName(of: model.engine)
     }
 
+    /// The same from the app's own record, for prices shown before RunPod is asked.
+    public static func isForOtherEngine(_ run: ModelRun, than model: ModlightModel) -> Bool {
+        run.podId != nil && (run.engine ?? bootName(of: model.format == .gguf ? .llamaCpp : .vllm)) != bootName(of: model.engine)
+    }
+
     public static func request(for model: ModlightModel, podKey: String, huggingFaceToken: String?,
                                runUntil: Date?, heartbeatMinutes: Int, dataCenterIds: [String]? = nil,
                                owner: String? = nil) -> CreatePodRequest {

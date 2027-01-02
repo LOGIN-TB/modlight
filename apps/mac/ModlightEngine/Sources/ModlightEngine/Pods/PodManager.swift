@@ -216,7 +216,8 @@ public actor PodManager {
     }
 
     private func performStart(_ id: UUID, until runUntil: Date?, manual: Bool, newPod: Bool,
-                              maxPricePerHour: Double?, retrying: WaitingForCard?, windowEnd: Date?) async throws {
+                              maxPricePerHour: Double?, retrying: WaitingForCard?, windowEnd: Date?,
+                              otherEngine: Bool = false) async throws {
         let state = await store.current()
         guard let model = state.models.first(where: { $0.id == id }) else { throw ModlightError.unknownModel(id.uuidString) }
         // An API model is always ready: there is nothing to start.
@@ -257,7 +258,8 @@ public actor PodManager {
                 }
                 if PodPlan.isForOtherEngine(pod.env, than: model) {
                     return try await performStart(id, until: runUntil, manual: manual, newPod: true,
-                                                  maxPricePerHour: maxPricePerHour, retrying: retrying, windowEnd: windowEnd)
+                                                  maxPricePerHour: maxPricePerHour, retrying: retrying, windowEnd: windowEnd,
+                                                  otherEngine: true)
                 }
                 try await updateRun(id) { $0.phase = .creating; $0.lastReason = nil; $0.lastMessage = nil }
                 // Resume with this version's start script and watchdog, not the ones it was made with.
@@ -301,7 +303,7 @@ public actor PodManager {
         do {
             try await createPod(id, model: model, state: state, client: client, podKey: podKey, owner: owner,
                                 runUntil: runUntil, manual: manual, maxPricePerHour: maxPricePerHour, retrying: retrying,
-                                windowEnd: windowEnd)
+                                windowEnd: windowEnd, otherEngine: otherEngine)
         } catch {
             // No new pod came of it: a replaced pod is the model's pod again.
             try? await putBackReplacedPod(id)
@@ -314,7 +316,7 @@ public actor PodManager {
 
     private func createPod(_ id: UUID, model: ModlightModel, state: ModlightState, client: RunpodClient, podKey: String,
                            owner: String?, runUntil: Date?, manual: Bool, maxPricePerHour: Double?,
-                           retrying: WaitingForCard?, windowEnd: Date?) async throws {
+                           retrying: WaitingForCard?, windowEnd: Date?, otherEngine: Bool) async throws {
         try await updateRun(id) { $0.phase = .creating; $0.lastReason = nil; $0.lastMessage = nil; $0.fellBackFrom = nil }
         var priced: PriceGuard?
         var offered: [PricedChoice] = []
@@ -342,6 +344,7 @@ public actor PodManager {
             let name = names[created.choice.gpuId] ?? created.choice.gpuId
             try await updateRun(id) {
                 $0.podId = created.pod.id
+                $0.engine = PodPlan.bootName(of: model.engine)
                 $0.gpu = created.choice
                 $0.gpuName = created.choice.count > 1 ? "\(created.choice.count) × \(name)" : name
                 $0.pricePerHour = price
@@ -359,8 +362,9 @@ public actor PodManager {
             let tried = error.attempts.map(\.choice.gpuId)
             // Nothing booked. Without a replaced pod to put back, keep trying within the price,
             // until the run's end (half an hour for a woken one, the window's end for the schedule),
-            // as for a busy machine.
-            let canWait = await store.current().run(id).replacing == nil
+            // as for a busy machine. An old pod of another engine is no way back, so that start waits too.
+            let replaces = await store.current().run(id).replacing != nil
+            let canWait = otherEngine || !replaces
             if let ceiling = priced?.ceiling, !offered.isEmpty || retrying != nil || model.otherCards != nil || windowEnd != nil {
                 let onlyOwn = maxPricePerHour == nil && model.otherCards?.allowed == false
                 let reason = onlyOwn ? "card-busy" : offered.isEmpty ? "no-capacity" : "card-too-expensive"
@@ -632,6 +636,7 @@ public actor PodManager {
         run.lastReason = "taken-over"
         if let podId = current.podId, current.hasPod {
             run.podId = podId
+            run.engine = PodPlan.bootName(of: model.engine)
             run.podStatus = current.status
             run.phase = current.isRunning ? .loading : .stopped
             run.gpu = model.preferredGPU
@@ -684,6 +689,7 @@ public actor PodManager {
             do {
                 let pod = try await client.pod(id: podId)
                 status = pod.status
+                run.engine = pod.env?["MODLIGHT_ENGINE"] ?? run.engine
                 try await client.rename(pod: podId, to: PodOwner.podName(model: model.name, owner: mine))
             } catch let e as RunpodError where e.isNotFound {
                 run.podId = nil
@@ -959,7 +965,7 @@ public actor PodManager {
         let t = now()
         for (id, run) in state.runs {
             guard let waiting = run.waitingForCard else { continue }
-            if run.podId == nil, waiting.maxPricePerHour != nil {
+            if waiting.maxPricePerHour != nil {
                 await retryAffordableStart(id, run: run, waiting: waiting, state: state, at: t)
                 continue
             }
@@ -971,6 +977,13 @@ public actor PodManager {
             if let last = waiting.lastTryAt, t.timeIntervalSince(last) < cardRetryInterval { continue }
             guard let client = try? client() else { return }
             do {
+                // The model may have been given another engine while it waited; `start` then builds a new pod.
+                if let model = state.models.first(where: { $0.id == id }),
+                   PodPlan.isForOtherEngine(try await client.pod(id: podId).env, than: model) {
+                    try await start(id, until: waiting.runUntil, manual: waiting.manual, newPod: false, maxPricePerHour: nil,
+                                    retrying: waiting, windowEnd: waiting.scheduled == true ? waiting.until : nil)
+                    continue
+                }
                 let pod = try await client.perform(.start, onPod: podId)
                 try? await updateRun(id) { $0.lastReason = nil }
                 try? await markStarted(id, pod: pod, runUntil: waiting.runUntil, manual: waiting.manual, resumed: true,

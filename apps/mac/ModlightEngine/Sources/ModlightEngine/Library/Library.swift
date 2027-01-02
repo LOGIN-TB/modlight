@@ -184,6 +184,8 @@ public enum RunPhase: String, Codable, Sendable {
 /// when it may run).
 public struct ModelRun: Codable, Sendable, Equatable {
     public var podId: String?
+    /// The engine the pod was made with, as in `MODLIGHT_ENGINE` (0.19). Nil: the usual one for the model's format.
+    public var engine: String?
     public var gpu: GPUChoice?
     public var gpuName: String?
     public var pricePerHour: Double?
@@ -295,6 +297,7 @@ public struct PricedChoice: Codable, Sendable, Equatable, Hashable {
 /// The parts of a run that belong to its pod, so a replaced pod can be put back.
 public struct ReplacedPod: Codable, Sendable, Equatable {
     public var podId: String
+    public var engine: String?
     public var gpu: GPUChoice?
     public var gpuName: String?
     public var pricePerHour: Double?
@@ -305,14 +308,14 @@ public struct ReplacedPod: Codable, Sendable, Equatable {
     public var hosting: HostingPolicy?
 
     public init(of run: ModelRun, podId: String) {
-        self.podId = podId; gpu = run.gpu; gpuName = run.gpuName; pricePerHour = run.pricePerHour
+        self.podId = podId; engine = run.engine; gpu = run.gpu; gpuName = run.gpuName; pricePerHour = run.pricePerHour
         persistentGB = run.persistentGB; containerGB = run.containerGB; storagePerHour = run.storagePerHour
         dataCenterId = run.dataCenterId; hosting = run.hosting
     }
 
     /// Puts this pod back as the run's pod, stopped.
     public func restore(into run: inout ModelRun) {
-        run.podId = podId; run.gpu = gpu; run.gpuName = gpuName; run.pricePerHour = pricePerHour
+        run.podId = podId; run.engine = engine; run.gpu = gpu; run.gpuName = gpuName; run.pricePerHour = pricePerHour
         run.persistentGB = persistentGB; run.containerGB = containerGB; run.storagePerHour = storagePerHour
         run.dataCenterId = dataCenterId; run.hosting = hosting
         run.podStatus = .exited; run.engineReady = false; run.replacing = nil

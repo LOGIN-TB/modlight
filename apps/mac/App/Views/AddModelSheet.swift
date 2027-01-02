@@ -375,10 +375,16 @@ struct AddModelSheet: View {
         switch result.change {
         case .unchanged:
             selectionNote = nil
+        case .moreCards where info.engine.isExperimental:
+            selectionNote = String(localized: "\(info.engine.title) uses one card; the selection follows.")
         case .moreCards(_, let to):
             selectionNote = String(localized: "Your card needs \(to.count) of itself for \(Format.tokens(context)) tokens; the selection follows.")
         case .replaced(let card):
             userPicked = false
+            guard CardSupport.runsEngineImage(card.gpuId, engine: info.engine) else {
+                selectionNote = String(localized: "\(info.engine.title) does not run on your card, so the suggestion is selected.")
+                break
+            }
             let soldOut = GPUSuggestion.options(for: info, catalog: catalog, goal: goal, context: context, hosting: hosting, includeUnavailable: true)
                 .contains { $0.choice == card }
             selectionNote = soldOut ? String(localized: "Your card is taken right now, so the suggestion is selected.")

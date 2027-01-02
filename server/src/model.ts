@@ -167,6 +167,8 @@ export type PricedChoice = z.infer<typeof pricedChoice>
 
 export const modelRun = z.object({
   podId: optional(z.string()),
+  /** The engine the pod was made with, as in `MODLIGHT_ENGINE` (0.19). Unset: the usual one for the model's format. */
+  engine: optional(z.string()),
   gpu: optional(gpuChoice),
   gpuName: optional(z.string()),
   pricePerHour: optional(z.number()),
@@ -219,6 +221,7 @@ export const modelRun = z.object({
   /** "Start on a New Card": the old pod, kept until the new one answers, put back if it fails. */
   replacing: optional(z.object({
     podId: z.string(),
+    engine: optional(z.string()),
     gpu: optional(gpuChoice),
     gpuName: optional(z.string()),
     pricePerHour: optional(z.number()),

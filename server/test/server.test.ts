@@ -544,6 +544,55 @@ describe('Modlight server', () => {
     assert.ok(runpod.pods.has(old))
   })
 
+  test('another engine chosen while the model waits for its machine: the old pod is replaced, not resumed', async () => {
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { keepDisk: true }))
+    await admin('POST', `/admin/models/${MODEL_ID}/start`, {})
+    await admin('POST', `/admin/models/${MODEL_ID}/stop`)
+    const old = s.store.run(MODEL_ID).podId!
+    runpod.pods.get(old)!.env = { ...runpod.pods.get(old)!.env, MODLIGHT_ENGINE: 'strata' }
+    const until = new Date(Date.now() + 3_600_000).toISOString()
+    s.store.updateRun(MODEL_ID, (r) => { r.waitingForCard = { until, runUntil: until, manual: true } })
+    await s.manager.tick()
+    const run = s.store.run(MODEL_ID)
+    assert.notEqual(run.podId, old)
+    assert.equal(run.engine, 'vllm')
+    assert.notEqual(runpod.pods.get(old)!.status, 'RUNNING')
+  })
+
+  test('after a change of engine, a taken card is waited for although the old pod is kept', async () => {
+    const A6000 = { preferredGPU: { gpuId: 'NVIDIA RTX A6000', cloud: 'COMMUNITY', count: 2 }, otherCards: { allowed: false }, keepDisk: true }
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', A6000))
+    await admin('POST', `/admin/models/${MODEL_ID}/start`, {})
+    await admin('POST', `/admin/models/${MODEL_ID}/stop`)
+    const old = s.store.run(MODEL_ID).podId!
+    runpod.pods.get(old)!.env = { ...runpod.pods.get(old)!.env, MODLIGHT_ENGINE: 'strata' }
+    s.store.updateRun(MODEL_ID, (r) => { r.engine = 'strata' })
+    runpod.taken = new Set(['NVIDIA RTX A6000'])
+    assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, { until: new Date(Date.now() + 3_600_000).toISOString() })).statusCode, 503)
+    let run = s.store.run(MODEL_ID)
+    assert.equal(run.podId, old, 'the old pod is put back')
+    assert.equal(run.engine, 'strata')
+    assert.ok(run.waitingForCard)
+    await s.manager.tick()
+    assert.ok(s.store.run(MODEL_ID).waitingForCard, 'still taken: still waiting')
+    runpod.taken = new Set()
+    await s.manager.tick()
+    run = s.store.run(MODEL_ID)
+    assert.notEqual(run.podId, old)
+    assert.equal(run.waitingForCard ?? null, null)
+    assert.equal(run.engine, 'vllm')
+  })
+
+  test('an app that does not know the engine choice leaves it alone; null means automatic', async () => {
+    const stored = () => s.store.model(MODEL_ID)?.engineChoice ?? null
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { engineChoice: 'strata' }))
+    assert.equal(stored(), 'strata')
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder'))
+    assert.equal(stored(), 'strata')
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { engineChoice: null }))
+    assert.equal(stored(), null)
+  })
+
   test('a stopped pod resumes with this version\'s start script and watchdog', async () => {
     await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { keepDisk: true }))
     assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, {})).statusCode, 200)

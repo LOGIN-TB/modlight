@@ -1,5 +1,5 @@
 {
-  "description": "Cards for the engine cases: with and without compute capability 12.0, which Basalt needs (B200 has 10.0). Prices are examples.",
+  "description": "Cards for the engine cases: with and without compute capability 12.0, which Basalt needs (B200 has 10.0, and the RTX 5000 Ada is no RTX 50). Prices are examples.",
   "gpus": [
     {
       "id": "NVIDIA GeForce RTX 4090",
@@ -40,6 +40,39 @@
       "price": {
         "secure": 0.99,
         "community": 0.69
+      },
+      "availability": "HIGH",
+      "maxCount": {
+        "secure": 8,
+        "community": 8
+      },
+      "cudaVersions": [
+        {
+          "version": "13.0",
+          "available": true
+        }
+      ],
+      "dataCenters": [
+        {
+          "id": "EU-RO-1",
+          "availability": "HIGH"
+        },
+        {
+          "id": "US-IL-1",
+          "availability": "HIGH"
+        }
+      ]
+    },
+    {
+      "id": "NVIDIA RTX 5000 Ada Generation",
+      "name": "RTX 5000 Ada",
+      "manufacturer": "NVIDIA",
+      "memory": 32,
+      "secure": true,
+      "community": true,
+      "price": {
+        "secure": 0.83,
+        "community": 0.49
       },
       "availability": "HIGH",
       "maxCount": {

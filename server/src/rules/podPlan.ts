@@ -27,7 +27,7 @@ export const imageFor = (engine: InferenceEngine): string => engineEntry(engine)
 export const minCudaVersion = (engine: InferenceEngine): string =>
   engineEntry(engine)?.minCudaVersion ?? (engine === 'vllm' ? '13.0' : '12.8')
 /** What boot.sh calls the engine. */
-const bootName = (engine: InferenceEngine): string => (engine === 'llamaCpp' ? 'llamacpp' : engine)
+export const bootName = (engine: InferenceEngine): string => (engine === 'llamaCpp' ? 'llamacpp' : engine)
 /** Where a kept disk is mounted. Strata and Basalt keep everything under /data. */
 const mountPath = (engine: InferenceEngine): string => (isExperimental(engine) ? '/data' : '/workspace')
 
