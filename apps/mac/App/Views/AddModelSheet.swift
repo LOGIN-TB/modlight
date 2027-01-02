@@ -92,7 +92,7 @@ struct AddModelSheet: View {
             Divider()
             footer
         }
-        .frame(width: 760, height: 600)
+        .frame(width: 760, height: step == .card && offersEngines ? 720 : 600)
         .task {
             if !hostingLoaded {
                 let fallback = model.defaultHosting(in: target)
@@ -482,7 +482,8 @@ struct AddModelSheet: View {
                 TableColumn("Memory") { o in Text("\(o.memoryGiB * o.choice.count) GB") }.width(70)
                 TableColumn("Cloud") { o in Text(o.choice.cloud == .secure ? "Secure" : "Community") }.width(84)
                 TableColumn("Price") { o in Text(Format.perHour(o.pricePerHour)) }.width(80)
-                TableColumn("Speed (est.)") { o in Text(Format.speed(o.estimatedTokensPerSecond)) }.width(100)
+                // The estimate is made for llama.cpp and vLLM.
+                TableColumn("Speed (est.)") { o in Text(Format.speed(info?.engine.isExperimental == true ? nil : o.estimatedTokensPerSecond)) }.width(100)
                 TableColumn("Where") { o in Text(o.dataCenters.isEmpty ? "–" : o.dataCenters.prefix(2).joined(separator: ", ")) }.width(110)
             }
             Text("Longer contexts need more memory, so they may need a larger card or several. Speeds are estimates from memory bandwidth. What happens when the chosen card is taken is up to you in the next step.")
