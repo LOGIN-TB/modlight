@@ -28,6 +28,9 @@ public actor MacCloud {
     /// Counts listeners, so a late word from an old one changes nothing.
     private var generation = 0
     private var port: Int?
+    /// Keeps macOS from slowing ModLight down in the background while it is reachable. The Mac may
+    /// still go to sleep.
+    private var awake: NSObjectProtocol?
     private var lastAttempt = Date.distantPast
     /// An activation or a disconnect is under way: `tick` waits with its report.
     private var changing = false
@@ -140,6 +143,7 @@ public actor MacCloud {
 
     private func startListener() {
         generation += 1
+        awake = awake ?? ProcessInfo.processInfo.beginActivity(options: .userInitiatedAllowingIdleSystemSleep, reason: "Reachable through ModLight Cloud")
         let mine = generation
         let keychain = keychain
         // Port 0: the system picks a free one. Only the tunnel needs to know it.
@@ -152,6 +156,8 @@ public actor MacCloud {
 
     private func stopListener() {
         generation += 1
+        awake.map(ProcessInfo.processInfo.endActivity)
+        awake = nil
         listener?.cancel()
         listener = nil
         port = nil

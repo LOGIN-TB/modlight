@@ -140,7 +140,7 @@ enum Describe {
                     : String(localized: "RunPod refused: \(message)")
             case .notReadyInTime:
                 return String(localized: "The model is still loading. A new pod can take up to 25 minutes; resuming one takes about a minute.")
-            case .wakeDisabled:
+            case .wakeDisabled, .wakeFromOutsideDisabled:
                 return String(localized: "The model is stopped. Start it in ModLight.")
             case .keychain(let message):
                 return String(localized: "ModLight could not use the keychain: \(message)")
@@ -202,11 +202,24 @@ enum Describe {
         }
     }
 
+    /// Activating this Mac.
+    static func cloudError(_ error: CloudError) -> String {
+        switch error {
+        case .invalidCode: String(localized: "This activation code is not valid. Copy it again from your account at modlight.ai.")
+        case .subscriptionInactive: String(localized: "The ModLight Cloud subscription is not active. Your account at modlight.ai shows why.")
+        case .rateLimited: String(localized: "Too many attempts from your connection just now. Please try again in 15 minutes.")
+        case .unauthorized: String(localized: "modlight.cloud does not know this Mac any more. Connect it again.")
+        case .unreachable: String(localized: "modlight.cloud does not answer. Check the internet connection and try again.")
+        case .badAnswer: String(localized: "modlight.cloud answered in a way this version does not understand. Update ModLight and try again.")
+        case .keychain: String(localized: "ModLight could not store the keys in the keychain. This Mac was not connected.")
+        }
+    }
+
     static func cloudLinkError(_ error: CloudLinkError) -> String {
         switch error {
         case .unreachable(let message): String(localized: "modlight.ai does not answer: \(message)")
         case .tooMany: String(localized: "Too many attempts from your connection just now. Please try again in 15 minutes.")
-        case .denied: String(localized: "You declined the connection in the browser. The server was not connected.")
+        case .denied: String(localized: "You declined the connection in the browser. Nothing was connected.")
         case .expired: String(localized: "The request was not confirmed within 15 minutes. Connect again to get a new one.")
         case .inactive: String(localized: "The ModLight Cloud subscription is not active. Your account at modlight.ai shows why.")
         case .refused(let status): String(localized: "modlight.ai did not accept the request (error \(status)). Please try again later.")

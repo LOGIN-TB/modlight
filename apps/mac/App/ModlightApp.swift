@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct ModlightApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @State private var model = AppModel()
+    @State private var model = AppModel(testData: UserDefaults.standard.string(forKey: "ModlightTestData"))
     @Environment(\.openWindow) private var openWindow
 
     private let updates = Updates.shared

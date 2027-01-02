@@ -35,6 +35,21 @@ Unter „Verbindung“ des Servers wählst du bei „Agenten verbinden sich“ d
 
 Mit „Diese Adresse in dieser App verwenden“ in den Server-Einstellungen erreicht auch dieser Mac den Server über ModLight Cloud, also auch unterwegs. Die Kopplung bleibt bestehen.
 
+## Diesen Mac verbinden
+
+Ab Version 0.17 kann ModLight auf dem Mac selbst eine Adresse bekommen, ohne Server. Das ist ausgeschaltet, bis du den Mac verbindest.
+
+1. Öffne Einstellungen → Netzwerk & Zugang. Klick unter „ModLight Cloud auf diesem Mac“ auf „Mit ModLight Cloud verbinden …“ und bestätige im Browser wie bei einem Server. Ein Aktivierungscode geht auch.
+2. Unter „Verbindung“ steht danach „Von überall (ModLight Cloud)“ mit der Adresse und einem eigenen Schlüssel. Trag beides beim Agenten außerhalb dieses Macs ein. Der ModLight-Schlüssel für diesen Mac wird dort nicht angenommen.
+
+Erreichbar sind nur die Modelle dieses Macs. Einstellungen, deine ModLight-Server und andere Geräte in deinem Netz sind es nicht.
+
+- **Pods starten:** „Anfragen von überall dürfen Pods starten“ ist zuerst aus. Ein gestoppter Pod bleibt dann gestoppt, bis du ihn am Mac startest. API-Modelle antworten in beiden Fällen. Deine Ausgabenlimits gelten für alle Anfragen zusammen.
+- **Ausschalten:** „Von überall erreichbar“ beendet den Tunnel und behält die Adresse für später.
+- **Neuer Schlüssel:** „Neuen Schlüssel erstellen …“ ersetzt den Schlüssel für den Zugriff von überall, etwa wenn ein Laptop verloren ging.
+
+Dieser Mac antwortet nur, solange er wach ist und ModLight läuft. Sollen Modelle rund um die Uhr erreichbar sein, verbinde einen ModLight-Server in Docker. Im Abo zählt der Mac wie ein Server: Eine Adresse gehört zu einem Gerät. Verbindest du den Mac mit der Adresse eines Servers, zieht die Adresse auf den Mac um.
+
 ## Abo und Trennen
 
 Der Server meldet sich alle sechs Stunden bei modlight.cloud. Ist eine Zahlung offen, funktioniert die Adresse noch einige Tage. Endet das Abo, funktioniert die Adresse nicht mehr. Der Server selbst und alles darauf läuft weiter und bleibt in deinem Netz erreichbar.
@@ -43,4 +58,4 @@ Ein Abo kann mehrere Server umfassen, jeder mit eigener Adresse und eigenem Akti
 
 ## Datenschutz
 
-Die Verbindung ist bis modlight.cloud per https verschlüsselt und von dort per WireGuard durch den Tunnel. Weil https bei modlight.cloud endet, laufen Anfragen dort kurz unverschlüsselt durch. modlight.cloud speichert ihren Inhalt nicht. Gespeichert werden die Adresse, die ModLight-Version und die Zeitpunkte der Meldungen. Verbindest du aus der App, bekommt modlight.ai den Namen des Servers für die Bestätigungsseite und vergisst ihn nach 15 Minuten. Wer keinen Dienst dazwischen möchte, nutzt weiter eine eigene Domain mit Reverse Proxy.
+Die Verbindung ist bis modlight.cloud per https verschlüsselt und von dort per WireGuard durch den Tunnel. Weil https bei modlight.cloud endet, laufen Anfragen dort kurz unverschlüsselt durch. modlight.cloud speichert ihren Inhalt nicht. Gespeichert werden die Adresse, die ModLight-Version und die Zeitpunkte der Meldungen. Verbindest du aus der App, bekommt modlight.ai den Namen des Servers oder des Macs für die Bestätigungsseite und vergisst ihn nach 15 Minuten. Wer keinen Dienst dazwischen möchte, nutzt weiter eine eigene Domain mit Reverse Proxy.

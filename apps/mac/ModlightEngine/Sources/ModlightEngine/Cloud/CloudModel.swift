@@ -114,6 +114,13 @@ public struct MacCloudState: Codable, Sendable, Equatable {
     /// The user's switch. Off: no tunnel and nothing listening for it; the address stays booked.
     public var enabled = true
 
+    /// For the help snapshots.
+    public static var sample: MacCloudState {
+        MacCloudState(instanceId: "sample", config: CloudConfig(hostname: "blue-falcon.modlight.cloud", address: "10.88.0.7/32",
+                                                                hub: CloudHub(endpoint: "hub.modlight.cloud:51820", publicKey: "")),
+                      activatedAt: .now, lastHeartbeatAt: .now)
+    }
+
     public var url: String { "https://\(config.hostname)" }
     /// The address agents use from anywhere, while the subscription carries it.
     public var gatewayURL: String? { status == .active || status == .grace ? url + "/v1" : nil }

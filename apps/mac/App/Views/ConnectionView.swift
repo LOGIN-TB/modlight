@@ -11,7 +11,10 @@ struct ConnectionView: View {
     @State private var copied: String?
     @State private var showFiles = false
     @State private var agent: Agent = .openCode
-    @State private var forNetwork = false
+    /// Who the configuration files are for.
+    private enum Reach { case mac, network, cloud }
+    @State private var reach = Reach.mac
+    @State private var showCloudKey = false
 
     init(agent: Agent = .openCode, showFiles: Bool = false) {
         _agent = State(initialValue: agent)
@@ -24,8 +27,13 @@ struct ConnectionView: View {
     }
 
     private var baseURL: String {
-        forNetwork ? (model.networkBaseURLs.first ?? model.localBaseURL) : model.localBaseURL
+        switch reach {
+        case .mac: model.localBaseURL
+        case .network: model.networkBaseURLs.first ?? model.localBaseURL
+        case .cloud: model.cloudBaseURL ?? model.localBaseURL
+        }
     }
+    private var configs: AgentConfigs { reach == .cloud && model.cloudBaseURL != nil ? model.cloudAgentConfigs : model.localAgentConfigs }
 
     var body: some View {
         Form {
@@ -63,13 +71,34 @@ struct ConnectionView: View {
                     .font(.caption).foregroundStyle(.secondary)
             }
 
+            if let address = model.cloudBaseURL {
+                Section {
+                    CopyRow(title: "Address", value: address, copied: $copied)
+                    HStack {
+                        LabeledContent("API key") {
+                            Text(showCloudKey ? (model.cloudGatewayKey ?? "") : String(repeating: "•", count: 24))
+                                .font(.body.monospaced())
+                                .textSelection(.enabled)
+                        }
+                        Button(showCloudKey ? "Hide" : "Show") { showCloudKey.toggle() }
+                        Button(copied == "cloudkey" ? "Copied" : "Copy") { Pasteboard.copy(model.cloudGatewayKey ?? ""); copied = "cloudkey" }
+                    }
+                } header: {
+                    Text("From anywhere (ModLight Cloud)")
+                } footer: {
+                    Text("For agents away from this Mac. This address takes only this key, and this key works only here. It answers while this Mac is awake and ModLight is running. A stopped pod starts for it only if you allow that under Settings → Network & Access.")
+                        .font(.caption).foregroundStyle(.secondary)
+                }
+            }
+
             Section {
                 DisclosureGroup("Configuration files for experts", isExpanded: $showFiles) {
-                    AgentConfigPanel(configs: model.localAgentConfigs, baseURL: baseURL, initialAgent: agent) {
-                        if !model.networkBaseURLs.isEmpty {
-                            Picker("For", selection: $forNetwork) {
-                                Text("This Mac").tag(false)
-                                Text("Another computer").tag(true)
+                    AgentConfigPanel(configs: configs, baseURL: baseURL, initialAgent: agent) {
+                        if !model.networkBaseURLs.isEmpty || model.cloudBaseURL != nil {
+                            Picker("For", selection: $reach) {
+                                Text("This Mac").tag(Reach.mac)
+                                if !model.networkBaseURLs.isEmpty { Text("Another computer").tag(Reach.network) }
+                                if model.cloudBaseURL != nil { Text("From anywhere").tag(Reach.cloud) }
                             }
                             .pickerStyle(.segmented)
                         }

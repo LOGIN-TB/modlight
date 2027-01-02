@@ -73,6 +73,7 @@ jobs:
       - name: Build (unsigned)
         working-directory: apps/mac
         run: |
+          ../../tools/wireproxy.sh
           xcodegen generate
           xcodebuild -project Modlight.xcodeproj -scheme Modlight -configuration Debug \
             -destination 'platform=macOS' CODE_SIGNING_ALLOWED=NO build | tail -5

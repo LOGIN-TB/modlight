@@ -91,27 +91,37 @@ extension AppModel {
     func connectCloud(_ id: UUID) {
         guard let server = server(id) else { return }
         server.cloudLinkTask?.cancel()
-        server.cloudLink = .starting
-        server.cloudLinkTask = Task {
+        server.cloudLinkTask = linkCloud(name: server.entry.name, progress: { server.cloudLink = $0 }) { [keychain] code in
+            _ = try await server.client(keychain).activateCloud(code: code)
+            await server.refresh(keychain)
+        }
+    }
+
+    /// The way through the browser, for a server and for this Mac: `activate` gets the code.
+    private func linkCloud(name: String, progress: @escaping @MainActor (CloudLinkProgress?) -> Void,
+                           activate: @escaping @MainActor (String) async throws -> Void) -> Task<Void, Never> {
+        progress(.starting)
+        return Task {
             do {
                 let portal = CloudLinkClient(base: Self.cloudPortal)
-                let link = try await portal.start(name: server.entry.name, locale: Bundle.main.preferredLocalizations.first)
+                let link = try await portal.start(name: name, locale: Bundle.main.preferredLocalizations.first)
                 guard !Task.isCancelled else { return }
-                server.cloudLink = .waiting(link)
+                progress(.waiting(link))
                 NSWorkspace.shared.open(link.url)
                 let code = try await portal.activationCode(for: link)
                 guard !Task.isCancelled else { return }
-                server.cloudLink = .activating
-                _ = try await server.client(keychain).activateCloud(code: code)
-                await server.refresh(keychain)
-                server.cloudLink = nil
+                progress(.activating)
+                try await activate(code)
+                progress(nil)
             } catch {
                 guard !Task.isCancelled else { return }
-                server.cloudLink = switch error {
-                case let error as CloudLinkError: .failed(Describe.cloudLinkError(error))
-                case let error as ServerError: .failed(Describe.serverError(error))
-                default: .failed(error.localizedDescription)
+                let reason = switch error {
+                case let error as CloudLinkError: Describe.cloudLinkError(error)
+                case let error as CloudError: Describe.cloudError(error)
+                case let error as ServerError: Describe.serverError(error)
+                default: error.localizedDescription
                 }
+                progress(.failed(reason))
             }
         }
     }
@@ -124,9 +134,60 @@ extension AppModel {
     }
 
     /// Another portal for tests: `-ModlightCloudPortal http://localhost:3000/account`.
-    private static var cloudPortal: URL {
-        UserDefaults.standard.string(forKey: "ModlightCloudPortal").flatMap(URL.init(string:)) ?? CloudLinkClient.portal
+    private static var cloudPortal: URL { testCloudPortal ?? CloudLinkClient.portal }
+    private static var testCloudPortal: URL? {
+        UserDefaults.standard.string(forKey: "ModlightCloudPortal").flatMap(URL.init(string:))
     }
+    /// The same app answers at modlight.cloud, so a test portal is the cloud's API too.
+    static var cloudAPI: URL { testCloudPortal ?? CloudClient.base }
+
+    // MARK: ModLight Cloud on this Mac
+
+    func connectMacCloud() {
+        cloudLinkTask?.cancel()
+        cloudLinkTask = linkCloud(name: Host.current().localizedName ?? "Mac", progress: { [weak self] in self?.cloudLink = $0 }) { [weak self] code in
+            try await self?.cloud.activate(code: code)
+            await self?.reloadState()
+        }
+    }
+
+    func cancelMacCloudLink() {
+        cloudLinkTask?.cancel()
+        cloudLinkTask = nil
+        cloudLink = nil
+    }
+
+    /// Activates with a typed code. Returns what went wrong.
+    func activateMacCloud(code: String) async -> String? {
+        do { try await cloud.activate(code: code) } catch { return Describe.cloudError(error) }
+        cancelMacCloudLink()
+        await reloadState()
+        return nil
+    }
+
+    func disconnectMacCloud() async {
+        cancelMacCloudLink()
+        await cloud.disconnect()
+        await reloadState()
+    }
+
+    func setCloudEnabled(_ on: Bool) async {
+        await cloud.setEnabled(on)
+        await reloadState()
+    }
+
+    func newCloudGatewayKey() {
+        Task {
+            try? await cloud.renewGatewayKey()
+            refreshSecrets()
+        }
+    }
+
+    /// The address agents use from anywhere, while this Mac is connected and switched on.
+    var cloudBaseURL: String? { state.cloud?.enabled == true ? state.cloud?.gatewayURL : nil }
+
+    /// Configurations for agents elsewhere: the same models, the key for access from anywhere.
+    var cloudAgentConfigs: AgentConfigs { AgentConfigs(key: cloudGatewayKey ?? "", models: state.models) }
 
     // MARK: Sources
 

@@ -522,24 +522,20 @@ struct ServerSettingsView: View {
 struct ServerCloudSection: View {
     @Environment(AppModel.self) private var model
     let serverID: UUID
-    @State private var code = ""
     @State private var working = false
     @State private var message: String?
     @State private var copied: String?
     @State private var confirmingDisconnect = false
-    @State private var enteringCode = false
 
     private var server: ServerMirror? { model.server(serverID) }
     private var cloud: CloudStatus? { server?.snapshot?.cloud }
-    private static let offer = URL(string: "https://modlight.ai/cloud")!
 
     var body: some View {
         if let server, server.snapshot != nil {
             Section {
                 if let cloud, cloud.activated {
                     if let url = cloud.url { CopyRow(title: "Address from anywhere", value: url, copied: $copied) }
-                    LabeledContent("Subscription") { Text(subscription(cloud.status)) }
-                    LabeledContent("Tunnel") { tunnel(cloud) }
+                    CloudStatusRows(status: cloud.status, tunnel: cloud.tunnel)
                     if let error = cloud.lastError, cloud.tunnel != .connected {
                         Text(error).font(.caption).foregroundStyle(.secondary)
                     }
@@ -580,87 +576,26 @@ struct ServerCloudSection: View {
         }
     }
 
-    @ViewBuilder private func connect(_ server: ServerMirror) -> some View {
-        switch server.cloudLink {
-        case .waiting(let link):
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(spacing: 8) {
-                    ProgressView().controlSize(.small)
-                    Text("Waiting for your confirmation in the browser…")
-                }
-                Text(verbatim: link.code).font(.title2.monospaced()).textSelection(.enabled)
-                    .accessibilityLabel("Comparison code \(link.code)")
-                Text("Sign in or create an account there. Confirm only if the page shows this same code.")
-                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-                HStack {
-                    Link(destination: link.url) { Label("Open Page Again", systemImage: "arrow.up.forward.square") }
-                    Spacer()
-                    Button("Cancel") { model.cancelCloudLink(serverID) }
-                }
-            }
-        case .activating:
-            HStack(spacing: 8) {
-                ProgressView().controlSize(.small)
-                Text("Confirmed. The server is connecting…")
-            }
-        case .starting, .failed, nil:
-            HStack {
-                Button("Connect to ModLight Cloud…") { model.connectCloud(serverID) }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(working || server.cloudLink == .starting || server.status != .online)
-                    .help("Opens modlight.ai in the browser. There you sign in, book if needed, and confirm. The server's name is shown there.")
-                Spacer()
-                Link(destination: Self.offer) { Label("About ModLight Cloud", systemImage: "arrow.up.forward.square") }
-            }
-            if case .failed(let reason) = server.cloudLink {
-                Label(reason, systemImage: "exclamationmark.triangle").foregroundStyle(.red)
-            }
-            DisclosureGroup("I have an activation code", isExpanded: $enteringCode) { codeField }
-        }
+    private func connect(_ server: ServerMirror) -> some View {
+        CloudConnectControls(
+            link: server.cloudLink, disabled: working || server.status != .online,
+            help: "Opens modlight.ai in the browser. There you sign in, book if needed, and confirm. The server's name is shown there.",
+            activating: "Confirmed. The server is connecting…",
+            connect: { model.connectCloud(serverID) }, cancel: { model.cancelCloudLink(serverID) },
+            activate: { await activate($0) })
     }
 
-    private var codeField: some View {
-        HStack {
-            TextField("Activation code", text: $code, prompt: Text(verbatim: "MLC-XXXXX-XXXXX-XXXXX-X"))
-                .font(.body.monospaced())
-                .onSubmit { Task { await activate() } }
-            Button(working ? "Activating…" : "Activate") { Task { await activate() } }
-                .disabled(working || code.trimmingCharacters(in: .whitespaces).isEmpty || server?.status != .online)
-        }
-    }
-
-    private func subscription(_ status: CloudStatus.Subscription?) -> LocalizedStringKey {
-        switch status {
-        case .active: "Active"
-        case .grace: "Payment due: still active for a few days"
-        case .expired: "Expired"
-        case .replaced: "Activated elsewhere: connect again to use it here"
-        case nil: "Unknown"
-        }
-    }
-
-    @ViewBuilder private func tunnel(_ cloud: CloudStatus) -> some View {
-        switch cloud.tunnel {
-        case .connected: Label("Connected", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-        case .connecting: Label("Connecting…", systemImage: "hourglass")
-        case .error: Label("Interrupted, retrying", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-        case .off: Text("Off").foregroundStyle(.secondary)
-        }
-    }
-
-    private func activate() async {
-        guard let server else { return }
-        working = true
-        defer { working = false }
+    private func activate(_ code: String) async -> String? {
+        guard let server else { return nil }
+        var problem: String?
         do {
             _ = try await server.client(model.keychain).activateCloud(code: code)
-            code = ""
-            message = nil
             model.cancelCloudLink(serverID)
         } catch {
-            message = Describe.serverError(error)
+            problem = Describe.serverError(error)
         }
         await model.refreshServer(serverID)
+        return problem
     }
 
     private func disconnect() async {

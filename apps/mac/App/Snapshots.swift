@@ -22,8 +22,9 @@ enum Snapshots {
         try? keychain.write("ml-SampleKeyForScreenshotsOnly", for: .gatewayKey)
         try? keychain.write("VENICE_INFERENCE_KEY_sample", for: .veniceAPIKey)
         try? keychain.write("hetzner-sample", for: .hetznerAPIKey)
+        try? keychain.write("ml-SampleKeyFromAnywhere", for: .cloudGatewayKey)
         defer {
-            for item in [KeychainStore.Item.runpodAPIKey, .gatewayKey, .veniceAPIKey, .hetznerAPIKey] { try? keychain.delete(item) }
+            for item in [KeychainStore.Item.runpodAPIKey, .gatewayKey, .veniceAPIKey, .hetznerAPIKey, .cloudGatewayKey] { try? keychain.delete(item) }
             try? FileManager.default.removeItem(at: storeURL)
         }
 
@@ -81,6 +82,21 @@ enum Snapshots {
                 SettingsContent(initialTab: tab).environment(model)
             }
         }
+        for (name, link) in [("mac-cloud", nil), ("mac-cloud-waiting", CloudLinkProgress.waiting(.sample))] {
+            model.showCloudForSnapshots(CloudTunnelStatus(), link: link)
+            render(name, size: CGSize(width: 780, height: 420), into: folder) {
+                Form { MacCloudSection() }.formStyle(.grouped).environment(model)
+            }
+        }
+        _ = try? await model.manager.store.update { $0.cloud = .sample }
+        model.showCloudForSnapshots(CloudTunnelStatus(state: .connected, lastHandshakeAt: .now))
+        await model.reloadState()
+        render("mac-cloud-connected", size: CGSize(width: 780, height: 520), into: folder) {
+            Form { MacCloudSection() }.formStyle(.grouped).environment(model)
+        }
+        render("connection-cloud", size: CGSize(width: 720, height: 980), into: folder) { ConnectionView().environment(model) }
+        _ = try? await model.manager.store.update { $0.cloud = nil }
+        await model.reloadState()
         render("settings-hetzner", size: CGSize(width: 560, height: 620), into: folder) {
             ProviderDetailView(entry: .provider(.hetzner), source: .local).environment(model)
         }

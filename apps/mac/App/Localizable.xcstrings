@@ -2539,6 +2539,16 @@
         }
       }
     },
+    "Confirmed. This Mac is connecting…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigt. Dieser Mac verbindet sich …"
+          }
+        }
+      }
+    },
     "Connect ModLight to a Provider": {
       "localizations": {
         "de": {
@@ -2919,6 +2929,16 @@
         }
       }
     },
+    "Create New Key…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuen Schlüssel erstellen …"
+          }
+        }
+      }
+    },
     "Create New ModLight Key…": {
       "localizations": {
         "de": {
@@ -2945,6 +2965,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Neuen ModLight-Key erstellen?"
+          }
+        }
+      }
+    },
+    "Create a new key for access from anywhere?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neuen Schlüssel für den Zugriff von überall erstellen?"
           }
         }
       }
@@ -3165,6 +3195,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Von ModLight Cloud trennen?"
+          }
+        }
+      }
+    },
+    "Disconnect this Mac from ModLight Cloud?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Mac von ModLight Cloud trennen?"
           }
         }
       }
@@ -3565,6 +3605,16 @@
         }
       }
     },
+    "For agents away from this Mac. This address takes only this key, and this key works only here. It answers while this Mac is awake and ModLight is running. A stopped pod starts for it only if you allow that under Settings → Network & Access.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für Agenten außerhalb dieses Macs. Diese Adresse nimmt nur diesen Schlüssel an, und der Schlüssel gilt nur hier. Sie antwortet, solange dieser Mac wach ist und ModLight läuft. Ein gestoppter Pod startet darüber nur, wenn du das unter Einstellungen → Netzwerk & Zugang erlaubst."
+          }
+        }
+      }
+    },
     "For tools that read OpenAI's environment variables, such as Aider: add these lines to ~/.zshrc or run them before the tool.": {
       "localizations": {
         "de": {
@@ -3641,6 +3691,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Von Hugging Face für einen Pod oder ein fertiges bei Venice oder Hetzner; ModLight zeigt den Preis."
+          }
+        }
+      }
+    },
+    "From anywhere": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von überall"
           }
         }
       }
@@ -4527,6 +4587,16 @@
         }
       }
     },
+    "ModLight Cloud on this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight Cloud auf diesem Mac"
+          }
+        }
+      }
+    },
     "ModLight Help": {
       "localizations": {
         "de": {
@@ -4543,6 +4613,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ModLight konnte nicht verschoben werden (%@). Zieh es stattdessen im Finder in den Programme-Ordner."
+          }
+        }
+      }
+    },
+    "ModLight could not store the keys in the keychain. This Mac was not connected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight konnte die Schlüssel nicht im Schlüsselbund speichern. Dieser Mac wurde nicht verbunden."
           }
         }
       }
@@ -5359,6 +5439,16 @@
         }
       }
     },
+    "Off: a stopped pod stays stopped until you start it here. API models answer either way. Your spending limits always apply.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus: Ein gestoppter Pod bleibt gestoppt, bis du ihn hier startest. API-Modelle antworten in beiden Fällen. Deine Ausgabenlimits gelten immer."
+          }
+        }
+      }
+    },
     "Off: an agent gets an error until you start the model in ModLight. Pods only; API models need no start.": {
       "localizations": {
         "de": {
@@ -5575,6 +5665,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "OpenCode"
+          }
+        }
+      }
+    },
+    "Opens modlight.ai in the browser. There you sign in, book if needed, and confirm. The name of this Mac is shown there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet modlight.ai im Browser. Dort meldest du dich an, buchst bei Bedarf und bestätigst. Der Name dieses Macs wird dort angezeigt."
           }
         }
       }
@@ -6095,12 +6195,42 @@
         }
       }
     },
+    "Reach the models on this Mac from anywhere at an address of its own under modlight.cloud, without an open port. ModLight opens the connection itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreiche die Modelle auf diesem Mac von überall unter einer eigenen Adresse bei modlight.cloud, ohne offenen Port. ModLight baut die Verbindung selbst auf."
+          }
+        }
+      }
+    },
     "Reach this server from anywhere at its own address under modlight.cloud, without a public IP address or an open port. The server opens the connection itself.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Erreiche diesen Server von überall unter einer eigenen Adresse bei modlight.cloud, ohne öffentliche IP-Adresse und ohne offenen Port. Der Server baut die Verbindung selbst auf."
+          }
+        }
+      }
+    },
+    "Reachable are only this Mac's models, with a key of their own. Settings, your ModLight servers and other devices in your network are not.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreichbar sind nur die Modelle dieses Macs, mit einem eigenen Schlüssel. Einstellungen, deine ModLight-Server und andere Geräte in deinem Netz sind es nicht."
+          }
+        }
+      }
+    },
+    "Reachable from anywhere": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von überall erreichbar"
           }
         }
       }
@@ -6377,6 +6507,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Anfragen"
+          }
+        }
+      }
+    },
+    "Requests from anywhere may start pods": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anfragen von überall dürfen Pods starten"
           }
         }
       }
@@ -7945,6 +8085,16 @@
         }
       }
     },
+    "The address under modlight.cloud stops working for this Mac, and its key is deleted. The subscription stays; you can connect again at any time.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse bei modlight.cloud funktioniert für diesen Mac nicht mehr, und ihr Schlüssel wird gelöscht. Das Abo bleibt bestehen; du kannst dich jederzeit wieder verbinden."
+          }
+        }
+      }
+    },
     "The address under modlight.cloud stops working for this server. The subscription stays; you can connect the server again at any time.": {
       "localizations": {
         "de": {
@@ -8027,6 +8177,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der bisherige Key funktioniert sofort nicht mehr. Trag den neuen in die Konfiguration jedes Agenten ein."
+          }
+        }
+      }
+    },
+    "The current one stops working at once. The ModLight key for this Mac stays as it is.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der bisherige gilt sofort nicht mehr. Der ModLight-Schlüssel für diesen Mac bleibt unverändert."
           }
         }
       }
@@ -8539,6 +8699,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieser Mac erreicht den Server dann über ModLight Cloud, auch unterwegs."
+          }
+        }
+      }
+    },
+    "This activation code is not valid. Copy it again from your account at modlight.ai.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Aktivierungscode ist ungültig. Kopiere ihn noch einmal aus deinem Konto auf modlight.ai."
           }
         }
       }
@@ -9233,6 +9403,16 @@
         }
       }
     },
+    "Works only while this Mac is awake and ModLight is running. For models that should answer around the clock, connect a ModLight server instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funktioniert nur, solange dieser Mac wach ist und ModLight läuft. Sollen Modelle rund um die Uhr antworten, verbinde stattdessen einen ModLight-Server."
+          }
+        }
+      }
+    },
     "Works.": {
       "localizations": {
         "de": {
@@ -9283,12 +9463,12 @@
         }
       }
     },
-    "You declined the connection in the browser. The server was not connected.": {
+    "You declined the connection in the browser. Nothing was connected.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Du hast die Verbindung im Browser abgelehnt. Der Server wurde nicht verbunden."
+            "value": "Du hast die Verbindung im Browser abgelehnt. Es wurde nichts verbunden."
           }
         }
       }
@@ -9536,6 +9716,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "modlight.ai antwortet nicht: %@"
+          }
+        }
+      }
+    },
+    "modlight.cloud answered in a way this version does not understand. Update ModLight and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Version versteht die Antwort von modlight.cloud nicht. Aktualisiere ModLight und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "modlight.cloud does not answer. Check the internet connection and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modlight.cloud antwortet nicht. Prüfe die Internetverbindung und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "modlight.cloud does not know this Mac any more. Connect it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modlight.cloud kennt diesen Mac nicht mehr. Verbinde ihn erneut."
           }
         }
       }

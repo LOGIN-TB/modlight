@@ -35,6 +35,21 @@ Under "Connection" of the server, "Agents connect" chooses "From anywhere (ModLi
 
 "Use This Address in This App" in the server's settings makes this Mac reach the server through ModLight Cloud too, also away from home. The pairing stays.
 
+## Connect this Mac
+
+From version 0.17, ModLight on the Mac can take an address itself, without a server. It is off until you connect it.
+
+1. Open Settings → Network & Access. Under "ModLight Cloud on this Mac", click "Connect to ModLight Cloud…" and confirm in the browser as for a server. An activation code works too.
+2. Under "Connection" you then find "From anywhere (ModLight Cloud)" with the address and a key of its own. Enter both in the agent away from this Mac. The ModLight key for this Mac is not accepted there.
+
+Only this Mac's models are reachable. Settings, your ModLight servers and other devices in your network are not.
+
+- **Starting pods:** "Requests from anywhere may start pods" is off at first. A stopped pod then stays stopped until you start it on the Mac. API models answer either way. Your spending limits apply to all requests together.
+- **Switch off:** "Reachable from anywhere" ends the tunnel and keeps the address for later.
+- **New key:** "Create New Key…" replaces the key for access from anywhere, for example after you lost a laptop.
+
+This Mac answers only while it is awake and ModLight is running. For models that should be reachable around the clock, connect a ModLight server in Docker. The Mac counts like a server in the subscription: one address belongs to one device, and connecting the Mac with a server's address moves the address to the Mac.
+
 ## Subscription and disconnect
 
 The server reports to modlight.cloud every six hours. If a payment is open, the address keeps working for a few more days. When the subscription ends, the address stops working; the server itself and everything on it keep running and stay reachable in your network.
@@ -43,4 +58,4 @@ One subscription can cover several servers, each with its own address and its ow
 
 ## Privacy
 
-The connection is encrypted with https up to modlight.cloud and from there with WireGuard through the tunnel. Because https ends at modlight.cloud, requests pass through it unencrypted for a moment. modlight.cloud does not store their content; it keeps the address, the ModLight version and the times of the reports. When you connect from the app, modlight.ai receives the server's name for the confirmation page and forgets it after 15 minutes. Who wants no service in between can keep using their own domain with a reverse proxy instead.
+The connection is encrypted with https up to modlight.cloud and from there with WireGuard through the tunnel. Because https ends at modlight.cloud, requests pass through it unencrypted for a moment. modlight.cloud does not store their content; it keeps the address, the ModLight version and the times of the reports. When you connect from the app, modlight.ai receives the name of the server or the Mac for the confirmation page and forgets it after 15 minutes. Who wants no service in between can keep using their own domain with a reverse proxy instead.

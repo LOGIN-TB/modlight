@@ -36,6 +36,12 @@ targets:
       - path: ../../spec/help
         type: folder
         buildPhase: resources
+      # WireGuard for ModLight Cloud, fetched by tools/wireproxy.sh. Signed with the app.
+      - path: Vendor/wireproxy
+        buildPhase:
+          copyFiles:
+            destination: executables
+        attributes: [CodeSignOnCopy]
     dependencies:
       - package: ModlightEngine
       - package: Sparkle

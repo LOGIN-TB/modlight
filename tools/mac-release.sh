@@ -49,6 +49,9 @@ if [[ "$skip" != 1 ]] && ! xcrun notarytool history --keychain-profile "$profile
   exit 2
 fi
 
+echo "==> Fetching wireproxy"
+"$root/tools/wireproxy.sh"
+
 echo "==> Generating the Xcode project"
 xcodegen generate --spec "$mac/project.yml" >/dev/null
 
