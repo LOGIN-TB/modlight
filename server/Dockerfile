@@ -31,15 +31,17 @@ COPY server/src ./server/src
 # The shared rules: GPU table, regions, the pod's start script and watchdog.
 COPY spec/data ./spec/data
 COPY spec/pod ./spec/pod
-# `docker exec <container> modlight-code`: a new pairing code; `modlight-info`: the connection box;
+# `docker exec <container> modlight-code`: a new pairing code; `modlight-info`: the connection box
+# (`modlight-info de` or `en` picks the language and keeps it);
 # `modlight-cloud <CODE> | status | disconnect`: ModLight Cloud.
-RUN printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/src/cli.ts new-code\n' > /usr/local/bin/modlight-code \
- && printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/src/cli.ts info\n' > /usr/local/bin/modlight-info \
+RUN printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/src/cli.ts new-code "$@"\n' > /usr/local/bin/modlight-code \
+ && printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/src/cli.ts info "$@"\n' > /usr/local/bin/modlight-info \
  && printf '#!/bin/sh\nexec node --disable-warning=ExperimentalWarning /app/server/src/cli.ts cloud "$@"\n' > /usr/local/bin/modlight-cloud \
  && chmod 755 /usr/local/bin/modlight-code /usr/local/bin/modlight-info /usr/local/bin/modlight-cloud
 RUN mkdir -p /data && chown -R node:node /data
 USER node
 VOLUME ["/data"]
+# Inside the container it stays 8080; docker-compose.yml publishes it as 7636 on the machine.
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
   CMD node -e "fetch('http://127.0.0.1:'+(process.env.PORT||8080)+'/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"

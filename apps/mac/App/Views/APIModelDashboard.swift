@@ -2,12 +2,13 @@ import Charts
 import ModlightEngine
 import SwiftUI
 
-/// An API model's page: is it in use right now, what it cost and why, how fast it answers, how
-/// close it is to its limits. Figures first, charts next, details folded away.
+/// An API model's page: whether it is ready, what it cost, and connecting an agent. How fast it
+/// answers, its cache and its limits are under "Technical details".
 struct APIModelDetailView: View {
     @Environment(AppModel.self) private var model
     let item: ModlightModel
     @State private var confirmingDelete = false
+    @AppStorage("technicalDetails") private var showsDetails = false
 
     private var source: Source { model.source(of: item.id) }
     private var spec: APIModelSpec? { item.api }
@@ -16,35 +17,46 @@ struct APIModelDetailView: View {
 
     var body: some View {
         let today = model.apiTotals(item.id, period: AppModel.todayKey)
+        let month = model.apiTotals(item.id, period: AppModel.monthKey)
         let live = model.apiSummary(item.id)
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
                 notices
-                tiles(today: today, live: live)
-                CardSection("What today's cost is for") {
-                    TokenMixBar(newInput: max(0, today.promptTokens - today.cachedTokens), cachedInput: today.cachedTokens,
-                                output: today.completionTokens,
-                                newInputUsd: price(\.input, max(0, today.promptTokens - today.cachedTokens)),
-                                cachedInputUsd: price(\.cacheRead, today.cachedTokens),
-                                outputUsd: price(\.output, today.completionTokens),
-                                hint: cacheHint(today), tint: tint)
-                } accessory: {
-                    InfoButton("An agent sends the whole conversation with every request, so input tokens dominate. Tokens the provider already has in its cache cost a fraction. ModLight sends a cache key per agent and system prompt so that requests land where the prefix is cached.")
+                MetricGrid(minimumTileWidth: 150) {
+                    costTile(today: today, live: live)
+                    MetricTile("This month", value: Format.smallMoney(month.usd), symbol: "calendar.badge.clock",
+                               caption: String(localized: "\(month.requests) requests"), tint: tint)
                 }
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .top, spacing: 16) {
-                        liveChart(live).frame(minWidth: 380)
-                        limits(live).frame(width: 280)
-                    }
-                    VStack(alignment: .leading, spacing: 16) {
-                        liveChart(live)
-                        limits(live)
-                    }
-                }
-                hourChart
-                details
                 agentsCard
+                TechnicalDetailsToggle(isOn: $showsDetails)
+                    .padding(.horizontal, 14).padding(.vertical, 10)
+                    .background(.background.secondary, in: .rect(cornerRadius: 12))
+                if showsDetails {
+                    tiles(today: today, live: live)
+                    CardSection("What today's cost is for") {
+                        TokenMixBar(newInput: max(0, today.promptTokens - today.cachedTokens), cachedInput: today.cachedTokens,
+                                    output: today.completionTokens,
+                                    newInputUsd: price(\.input, max(0, today.promptTokens - today.cachedTokens)),
+                                    cachedInputUsd: price(\.cacheRead, today.cachedTokens),
+                                    outputUsd: price(\.output, today.completionTokens),
+                                    hint: cacheHint(today), tint: tint)
+                    } accessory: {
+                        InfoButton("An agent sends the whole conversation with every request, so input tokens dominate. Tokens the provider already has in its cache cost a fraction. ModLight sends a cache key per agent and system prompt so that requests land where the prefix is cached.")
+                    }
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .top, spacing: 16) {
+                            liveChart(live).frame(minWidth: 380)
+                            limits(live).frame(width: 280)
+                        }
+                        VStack(alignment: .leading, spacing: 16) {
+                            liveChart(live)
+                            limits(live)
+                        }
+                    }
+                    hourChart
+                    details
+                }
             }
             .padding(20)
             .frame(maxWidth: 980, alignment: .leading)
@@ -97,8 +109,11 @@ struct APIModelDetailView: View {
 
     @ViewBuilder private var notices: some View {
         if !hasKey {
-            Label("Agents get an error until a \(item.provider.keyName) is added (Settings → Providers → \(item.provider.displayName)).", systemImage: "key.slash")
-                .foregroundStyle(.orange)
+            HStack {
+                Label("Agents get an error until a \(item.provider.keyName) is added.", systemImage: "key.slash").foregroundStyle(.orange)
+                Spacer()
+                Button("Add Key…") { model.selection = .device(source) }
+            }
         }
         if let removes = spec?.removesAt {
             Label("\(item.provider.displayName) retires this model on \(removes.formatted(date: .long, time: .omitted)). Add a successor before then.",
@@ -112,14 +127,17 @@ struct APIModelDetailView: View {
 
     // MARK: Tiles
 
+    private func costTile(today: APIUsageTotals, live: APITelemetrySummary) -> some View {
+        MetricTile("Cost today", value: Format.smallMoney(today.usd), symbol: "dollarsign.circle",
+                   caption: live.usdPerHour > 0 ? String(localized: "≈ \(Format.money(live.usdPerHour))/h now")
+                                                : String(localized: "\(today.requests) requests"),
+                   sparkline: live.minutes.map(\.usd), tint: tint)
+    }
+
     private func tiles(today: APIUsageTotals, live: APITelemetrySummary) -> some View {
         let published = model.performance(of: item)?.lastHour
         let todayCache = today.promptTokens > 0 ? Double(today.cachedTokens) / Double(today.promptTokens) : nil
         return MetricGrid(minimumTileWidth: 128) {
-            MetricTile("Cost today", value: Format.smallMoney(today.usd), symbol: "dollarsign.circle",
-                       caption: live.usdPerHour > 0 ? String(localized: "≈ \(Format.money(live.usdPerHour))/h now")
-                                                    : String(localized: "\(today.requests) requests"),
-                       sparkline: live.minutes.map(\.usd), tint: tint)
             MetricTile("Cache hits", value: todayCache.map(Self.percent) ?? "–", symbol: "arrow.triangle.2.circlepath",
                        caption: live.cacheShare.map { String(localized: "last 30 min: \(Self.percent($0))") } ?? String(localized: "share of input from the cache"),
                        sparkline: live.minutes.map { m in m.newInput + m.cachedInput > 0 ? Double(m.cachedInput) / Double(m.newInput + m.cachedInput) : 0 },
@@ -245,7 +263,7 @@ struct APIModelDetailView: View {
                 let spend = model.spend(in: source)
                 let split = model.spendSplitByDay(in: source)[AppModel.todayKey] ?? (0, 0)
                 MeterRow("Daily limit", value: spend.todayUsd, limit: spend.dailyLimitUsd,
-                         segments: [.init(String(localized: "Pods"), value: split.pods, color: .green),
+                         segments: [.init(String(localized: "Own GPU"), value: split.pods, color: .green),
                                     .init(item.provider.displayName, value: split.api, color: tint)])
                 if let account = model.account(item.provider, in: source) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -290,6 +308,7 @@ struct APIModelDetailView: View {
                 Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                     if let spec {
                         row(String(localized: "\(item.provider.displayName) model"), spec.providerModelId)
+                        row("Name for agents", item.name)
                         row("Price", APIText.prices(spec.pricing))
                         if let cached = spec.pricing.cacheRead { row("Cached input", String(localized: "\(Format.perMillion(cached, in: spec.pricing.priceCurrency)) per 1M tokens")) }
                         if let above = spec.pricing.extendedAboveTokens, let extended = spec.pricing.extended {
@@ -328,17 +347,11 @@ struct APIModelDetailView: View {
     }
 
     private var agentsCard: some View {
-        CardSection("For agents") {
-            HStack(alignment: .firstTextBaseline) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(item.name).font(.body.monospaced()).textSelection(.enabled)
-                    Text("Same address and key as every other model. Claude Code works too; ModLight translates its requests.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Button("Copy Name") { Pasteboard.copy(item.name) }
-                Button("Remove…", role: .destructive) { confirmingDelete = true }
-            }
+        HStack {
+            Button { model.connectAgent(to: item) } label: { Label("Connect Agent…", systemImage: "terminal") }
+                .buttonStyle(.borderedProminent).controlSize(.large)
+            Spacer()
+            Button("Remove…", role: .destructive) { confirmingDelete = true }
         }
     }
 }

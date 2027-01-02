@@ -251,6 +251,7 @@ describe('Modlight server', () => {
     const again = await s.app.inject({ method: 'POST', url: '/pair', payload: { code } })
     assert.equal(again.statusCode, 403)
     assert.match(again.json().error.message, /already been used/)
+    assert.deepEqual([wrong.json().error.code, again.json().error.code], ['pairing_wrong', 'pairing_used'])
 
     const client = await clientToken()
     const clientOnAdmin = await s.app.inject({ method: 'GET', url: '/admin/state', headers: { authorization: `Bearer ${client}` } })
@@ -267,6 +268,18 @@ describe('Modlight server', () => {
     const late = await s.app.inject({ method: 'POST', url: '/pair', payload: { code } })
     assert.equal(late.statusCode, 403)
     assert.match(late.json().error.message, /Too many/)
+    assert.equal(late.json().error.code, 'pairing_attempts')
+  })
+
+  test('the server speaks the language of the app that paired last', async () => {
+    assert.equal(s.settings.language(), null, 'this app named none')
+    const state = (language: string) => s.app.inject({ method: 'GET', url: '/admin/state', headers: { authorization: `Bearer ${device}`, 'accept-language': language } })
+    await state('de')
+    assert.equal(s.settings.language(), 'de', 'paired before the server kept one')
+    await state('en')
+    assert.equal(s.settings.language(), 'de', 'asking for the state does not switch it')
+    await s.app.inject({ method: 'POST', url: '/pair', headers: { 'accept-language': 'en' }, payload: { code: s.pairing.issue().code } })
+    assert.equal(s.settings.language(), 'en')
   })
 
   test('the state carries the RunPod balance, read in the background and kept a minute', async () => {

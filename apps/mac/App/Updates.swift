@@ -2,7 +2,7 @@ import Foundation
 import Observation
 import Sparkle
 
-/// Sparkle for the interface: "Check for Updates…" in the menu and in Settings → General.
+/// Sparkle for the interface: "Check for Updates…" in the menu and in Settings.
 @MainActor @Observable
 final class Updates {
     static let shared = Updates()

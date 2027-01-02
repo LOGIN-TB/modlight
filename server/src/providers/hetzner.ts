@@ -1,7 +1,8 @@
 // Hetzner's Inference API (https://docs.hetzner.com/de/ai/inference-api/overview/): a few ready models
 // in Hetzner's European data centers, billed per token in euros. Port of HetznerClient.swift; the
 // catalog parsing is held to spec/cases/api-provider.json. `GET /v1/models` only names the models,
-// so names, capabilities and prices come from spec/data/hetzner-models.json.
+// so names, capabilities and prices come from spec/data/hetzner-models.json, as published at modlight.ai
+// (price-list.ts) or as in the image.
 
 import { readFileSync } from 'node:fs'
 import { specPath } from '../spec.ts'
@@ -14,7 +15,7 @@ const num = (value: unknown): number | null => (typeof value === 'number' && Num
 
 let bundled: unknown
 /** spec/data/hetzner-models.json, read once. */
-export function hetznerCatalog(): unknown {
+export function bundledHetznerCatalog(): unknown {
   bundled ??= JSON.parse(readFileSync(specPath('data/hetzner-models.json'), 'utf8'))
   return bundled
 }
@@ -104,17 +105,22 @@ export class HetznerClient {
   private readonly apiKey: string | null
   private readonly baseURL: string
   private readonly fetcher: typeof fetch
+  private readonly prices: () => Promise<unknown>
 
-  constructor(apiKey: string | null, baseURL: string = HETZNER_BASE_URL, fetcher: typeof fetch = fetch) {
+  /** Without `prices`, only the price list of the image. */
+  constructor(apiKey: string | null, baseURL: string = HETZNER_BASE_URL, fetcher: typeof fetch = fetch,
+    prices: () => Promise<unknown> = async () => bundledHetznerCatalog()) {
+    this.prices = prices
     this.apiKey = apiKey
     this.baseURL = baseURL
     this.fetcher = fetcher
   }
 
-  /** What the token's project may use right now, or the bundled catalog without a token. A list that
-   * cannot be read is an error: the bundled one may be out of date. */
+  /** What the token's project may use right now, or every model of the price list without a token.
+   * Hetzner's own list not being readable is an error: the price list may name others. */
   async catalog(): Promise<APIModelOffer[]> {
-    return hetznerOffers(hetznerCatalog(), this.apiKey ? await this.get('/models') : null)
+    const [prices, served] = await Promise.all([this.prices(), this.apiKey ? this.get('/models') : null])
+    return hetznerOffers(prices, served)
   }
 
   /** Hetzner reports no balance; the manager counts spend against the limit set in Modlight. */

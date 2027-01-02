@@ -19,3 +19,5 @@ apps/mac/Modlight.xcodeproj/
 # Python
 __pycache__/
 *.pyc
+# The tunnel program, fetched by tools/wireproxy.sh
+apps/mac/Vendor/

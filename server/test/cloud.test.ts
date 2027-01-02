@@ -10,6 +10,7 @@ import { after, before, beforeEach, describe, test } from 'node:test'
 import { buildServer, type Server } from '../src/app.ts'
 import { CloudClient, CloudError, wireguardKeyPair } from '../src/cloud/client.ts'
 import { normalizeCode } from '../src/cloud/model.ts'
+import { CloudService } from '../src/cloud/service.ts'
 import { lastHandshake, Tunnel, wireproxyConfig } from '../src/cloud/tunnel.ts'
 import { connectionInfo } from '../src/connection-info.ts'
 import { sealer } from '../src/crypto.ts'
@@ -189,6 +190,50 @@ describe('admin routes', () => {
     assert.equal(s.cloud.state(), null)
     assert.equal(s.settings.secret('cloudInstanceToken'), null)
     assert.equal(s.settings.secret('cloudWireguardKey'), null)
+  })
+
+  test('another address: the one before is given back with its own token; the same address is not', async () => {
+    await admin('POST', '/admin/cloud/activate', { code: CODE })
+    const first = s.settings.secret('cloudInstanceToken')
+    await admin('POST', '/admin/cloud/activate', { code: CODE })
+    assert.equal(cloud.calls.at(-1)!.path, '/api/v1/activate')
+    const second = s.settings.secret('cloudInstanceToken')
+    assert.notEqual(first, second)
+    cloud.hostname = 'wise-lynx.modlight.cloud'
+    try {
+      assert.equal((await admin('POST', '/admin/cloud/activate', { code: CODE })).json().url, 'https://wise-lynx.modlight.cloud')
+    } finally { cloud.hostname = 'blue-falcon.modlight.cloud' }
+    assert.equal(cloud.calls.at(-1)!.path, '/api/v1/instance/disconnect')
+    assert.equal(cloud.calls.at(-1)!.authorization, `Bearer ${second}`)
+    assert.ok(s.cloud.state())
+  })
+
+  test('without a tunnel it asks after minutes, with one after six hours; the change waits for the answer', async () => {
+    let state: 'connected' | 'connecting' = 'connecting'
+    const done: string[] = []
+    const tunnel = { status: () => ({ state, lastHandshakeAt: null, error: null }), start: () => done.push('start'), stop: () => done.push('stop') } as unknown as Tunnel
+    let now = Date.parse('2027-01-02T10:00:00Z')
+    let later: (() => void) | null = null
+    const service = new CloudService({
+      db: s.db, settings: s.settings, store: s.store, client: new CloudClient(cloud.url), tunnel, port: 8080, version: '0.17.0',
+      now: () => new Date(now), afterReply: (change) => { later = change },
+    })
+    await service.activate(CODE, 'test')
+    assert.deepEqual(done, [], 'the answer first')
+    later!()
+    assert.deepEqual(done, ['start'])
+    const asked = () => cloud.calls.filter((call) => call.path === '/api/v1/instance/heartbeat').length
+    await service.tick()
+    assert.equal(asked(), 0)
+    now += 4 * 60_000
+    state = 'connected'
+    await service.tick()
+    assert.equal(asked(), 0)
+    state = 'connecting'
+    cloud.heartbeatStatus = 401
+    await service.tick()
+    assert.equal(asked(), 1)
+    assert.equal(service.state()?.status, 'replaced')
   })
 
   test('MODLIGHT_CLOUD_CODE activates once; after a disconnect a restart does not undo it', async () => {

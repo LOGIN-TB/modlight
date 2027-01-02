@@ -17,16 +17,31 @@ against each other.
 | `cases/anthropic-bridge.json` | Anthropic Messages ⇄ Chat Completions for per-token providers without `/messages` (Venice): the request, the response, the stream events, errors, the `count_tokens` estimate. 41 cases. | Written by hand (0.11.0); Swift and the server |
 | `cases/kv-profile.json`, `cases/gguf.json` | KV cache per token from `config.json` or a GGUF header; GGUF quantisations. | Planning, done in the app only (`status: swift`) |
 | `cases/telemetry.json` | What the pod's watchdog reads from `nvidia-smi` and the engine's `/metrics` (requests, KV cache, token rates). | Parsed in the pod only (`status: pod`), run by `tools/test_watchdog.py`; the app and the server store and show the result |
-| `cases/api-provider.json` | API providers (Venice, since 0.11): catalog entry → offer, cost of a request from its usage, the request rewrite, paths a provider serves, provider errors, the account. 42 cases. | Swift and the server |
+| `cases/api-provider.json` | API providers (Venice, since 0.11): catalog entry → offer, cost of a request from its usage, the request rewrite, paths a provider serves, provider errors, the account, which Hetzner price list counts. 71 cases. | Swift and the server |
 | `cases/feedback.json` | What is taken out of messages before they go into the diagnostics for feedback (addresses, keys, given names). 10 cases. | Written by hand (0.16.0); Swift and the server |
 | `fixtures/catalog.json` | A RunPod GPU catalog the card cases are computed against. | |
 | `fixtures/venice-models.json` | Five entries of Venice's text catalog, recorded from `GET /models?type=text` on 2026-11-26. | |
 | `data/gpus.json` | Memory bandwidth per card for the speed estimate. | Swift bundles a byte-identical copy (tested) |
 | `data/regions.json` | Region prefixes and RunPod storage prices. | The server reads it; Swift's constants are tested against it |
+| `data/hetzner-models.json` | Hetzner's models and prices. Published at `https://modlight.ai/data/hetzner-models.json`, see below. | Swift bundles a byte-identical copy (tested), the server image contains it; both prefer the published one |
 | `pod/boot.sh`, `pod/watchdog.py` | The pod's start script and dead-man switch. | The server sends these; Swift bundles byte-identical copies (tested) |
 | `schema/model.json` | The model both sides store (JSON Schema). | Generated from `server/src/model.ts` |
 | `openapi.json` | The server's gateway and control API. | Generated from the server; CI fails when stale |
 | `help/` | Help pages as Markdown, de and en, with screenshots. | Bundled into the Mac app |
+
+## A new Hetzner model or price
+
+Installed apps and servers read the published list within a day, so no release is needed:
+
+1. Change `data/hetzner-models.json` (prices from hetzner.com/ai/inference-api) and set `pricedAt` to
+   today. Copy it to `apps/mac/ModlightEngine/Sources/ModlightEngine/Resources/`.
+2. After the merge, deploy the website (`modlight-cloud`, `website/scripts/deploy.sh`), which copies it.
+
+A list that does not parse, has an entry without a price above 0, or is older than the one an app was
+shipped with is ignored (`hetznerPriceList` in `cases/api-provider.json`). The fields of an entry may
+only be added to: older apps read the same file. The portal compares the list with what Hetzner serves
+once a day and mails the admins about new and missing models. It cannot see a changed price, because
+Hetzner's API does not name prices.
 
 ## Rules for cases
 

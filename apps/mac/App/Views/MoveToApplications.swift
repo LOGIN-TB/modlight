@@ -8,11 +8,13 @@ enum MoveToApplications {
     static let declinedKey = "declinedMoveToApplications"
     static let destination = URL(fileURLWithPath: "/Applications/Modlight.app")
 
-    /// Not for development builds, not when already installed, not after "Not Now".
+    /// Not for development builds, not when already installed, not on test data, not after "Not Now".
     static var shouldOffer: Bool {
         let path = Bundle.main.bundlePath
         if path.hasPrefix("/Applications/") || path.contains("/DerivedData/") || path.contains("/build/") { return false }
         if Snapshots.requestedDirectory != nil { return false }
+        // A build on test data must never replace the installed ModLight.
+        if UserDefaults.standard.string(forKey: "ModlightTestData") != nil { return false }
         return !UserDefaults.standard.bool(forKey: declinedKey)
     }
 

@@ -2,6 +2,9 @@ import { generatePairingCode, safeEqual } from '../crypto.ts'
 import type { Db } from '../store/db.ts'
 import type { TokenStore } from './tokens.ts'
 
+/** Why a code was refused, so the app can say it in its own language. */
+export type PairingRefusal = 'pairing_none' | 'pairing_used' | 'pairing_attempts' | 'pairing_expired' | 'pairing_wrong'
+
 /**
  * First contact between an app and the server. The code is short enough to read off a container
  * log, which makes it the weakest secret here: single use, 30 minutes, five wrong guesses. It is
@@ -50,17 +53,17 @@ export class Pairing {
     return { code, expiresAt }
   }
 
-  redeem(presented: string, deviceName: string): { ok: true; token: string; id: string } | { ok: false; reason: string } {
+  redeem(presented: string, deviceName: string): { ok: true; token: string; id: string } | { ok: false; code: PairingRefusal; reason: string } {
     const row = this.row()
-    if (!row) return { ok: false, reason: 'No pairing code is open. Run modlight-code in the server\'s container, or create one in a paired app.' }
-    if (row.redeemed) return { ok: false, reason: 'This pairing code has already been used. Create a new one in a paired app, or run modlight-code in the server\'s container.' }
-    if (row.attempts >= Pairing.MAX_ATTEMPTS) return { ok: false, reason: 'Too many wrong attempts. Run modlight-code in the server\'s container for a new code.' }
-    if (Date.parse(row.expires_at) <= Date.now()) return { ok: false, reason: 'This pairing code has expired. Run modlight-code in the server\'s container for a new one.' }
+    if (!row) return { ok: false, code: 'pairing_none', reason: 'No pairing code is open. Run modlight-code in the server\'s container, or create one in a paired app.' }
+    if (row.redeemed) return { ok: false, code: 'pairing_used', reason: 'This pairing code has already been used. Create a new one in a paired app, or run modlight-code in the server\'s container.' }
+    if (row.attempts >= Pairing.MAX_ATTEMPTS) return { ok: false, code: 'pairing_attempts', reason: 'Too many wrong attempts. Run modlight-code in the server\'s container for a new code.' }
+    if (Date.parse(row.expires_at) <= Date.now()) return { ok: false, code: 'pairing_expired', reason: 'This pairing code has expired. Run modlight-code in the server\'s container for a new one.' }
 
     const normalise = (value: string): string => value.trim().toUpperCase().replace(/\s+/g, '')
     if (!safeEqual(normalise(presented), normalise(row.code))) {
       this.db.prepare('UPDATE pairing SET attempts = attempts + 1 WHERE id = 1').run()
-      return { ok: false, reason: 'Wrong pairing code.' }
+      return { ok: false, code: 'pairing_wrong', reason: 'Wrong pairing code.' }
     }
     // Burn the code before issuing: a code that survives its own redemption is an invitation.
     this.db.prepare('UPDATE pairing SET redeemed = 1 WHERE id = 1').run()

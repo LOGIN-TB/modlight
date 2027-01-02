@@ -4,7 +4,7 @@ import SwiftUI
 @main
 struct ModlightApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
-    @State private var model = AppModel()
+    @State private var model = AppModel(testData: UserDefaults.standard.string(forKey: "ModlightTestData"))
     @Environment(\.openWindow) private var openWindow
 
     private let updates = Updates.shared
@@ -25,17 +25,26 @@ struct ModlightApp: App {
                     .disabled(!updates.isAvailable || !updates.canCheck)
             }
             CommandGroup(replacing: .newItem) {
-                Button("New Model…") { model.addModel(to: .local) }
+                Button("New Model…") { model.addModel() }
                     .keyboardShortcut("n")
-                    .disabled(!model.hasAnyProvider)
+                    .disabled(!model.canAddAnywhere)
                 Button("Add Server…") { model.showingAddServer = true }
+            }
+            CommandGroup(before: .sidebar) {
+                Button("Overview") { model.selection = .overview }.keyboardShortcut("1")
+                Button("Models") { model.selection = .models }.keyboardShortcut("2")
+                Button("Agents") { model.selection = .agents }.keyboardShortcut("3")
+                Button("Costs") { model.selection = .costs }.keyboardShortcut("4")
+                Button("Devices") { model.selection = .devices }.keyboardShortcut("5")
+                Divider()
             }
             CommandMenu("Model") {
                 let selected = model.selectedModel
                 let phase = selected.map { model.run($0.id).phase } ?? .stopped
                 Button("Start…") { model.startingModel = selected }
-                    .keyboardShortcut("r")
-                    .disabled(selected == nil || phase != .stopped && phase != .failed)
+                    // ⌘R refreshes, as in the toolbar.
+                    .keyboardShortcut("r", modifiers: [.command, .shift])
+                    .disabled(selected.map { !model.canStart($0) } ?? true || phase != .stopped && phase != .failed)
                 Button("Stop") { if let selected { Task { await model.stop(selected) } } }
                     .keyboardShortcut(".")
                     .disabled(selected == nil || phase == .stopped || phase == .failed)
@@ -46,10 +55,14 @@ struct ModlightApp: App {
                 Button("Edit…") { model.editingModel = selected }
                     .disabled(selected == nil || (phase != .stopped && phase != .failed))
             }
-            CommandMenu("Connection") {
+            CommandMenu("Agent") {
+                Button("Connect Agent…") {
+                    if let selected = model.selectedModel { model.connectAgent(to: selected) } else { model.selection = .agents }
+                }
+                Divider()
                 Button("Copy Address") { Pasteboard.copy(model.localBaseURL) }
                     .keyboardShortcut("c", modifiers: [.command, .shift])
-                Button("Copy API Key") { Pasteboard.copy(model.gatewayKey ?? "") }
+                Button("Copy Key") { Pasteboard.copy(model.gatewayKey ?? "") }
                 Button("Copy OpenCode Configuration") { Pasteboard.copy(model.openCodeConfig(baseURL: model.localBaseURL)) }
             }
             CommandGroup(replacing: .help) {

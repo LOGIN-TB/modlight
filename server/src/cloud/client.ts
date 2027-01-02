@@ -74,10 +74,10 @@ export class CloudClient {
     switch (response.status) {
       case 400:
       case 401:
-        if (token) throw new CloudError('unauthorized', 'ModLight Cloud no longer knows this server: it was activated elsewhere or its code was renewed.')
-        throw new CloudError('invalid_code', 'This activation code is not valid. Copy it again from your account at modlight.cloud.')
+        if (token) throw new CloudError('unauthorized', 'ModLight Cloud no longer knows this server: it was disconnected in the account, or its address moved to another device.')
+        throw new CloudError('invalid_code', 'This activation code is not valid. Copy it again from your account at modlight.ai.')
       case 402:
-        throw new CloudError('subscription_inactive', 'The subscription behind this code is not active. Check it in your account at modlight.cloud.')
+        throw new CloudError('subscription_inactive', 'The subscription behind this code is not active. Check it in your account at modlight.ai.')
       case 404:
         if (token) throw new CloudError('unauthorized', 'ModLight Cloud no longer knows this server.')
         throw new CloudError('invalid_code', 'This activation code is not valid.')

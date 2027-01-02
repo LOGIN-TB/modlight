@@ -31,16 +31,6 @@
         }
       }
     },
-    "%@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%@"
-          }
-        }
-      }
-    },
     "%@ (%@) is taken. ModLight tries every 30 seconds until %@ for a card up to %@ and then starts by itself.": {
       "localizations": {
         "de": {
@@ -114,7 +104,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@-API-Key"
+            "value": "%@-Schlüssel"
           }
         }
       }
@@ -151,6 +141,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ allows %2$lld requests a minute per model."
+          }
+        }
+      }
+    },
+    "%@ cannot be reached.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ ist nicht erreichbar."
           }
         }
       }
@@ -197,6 +197,16 @@
         }
       }
     },
+    "%@ could not start.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ konnte nicht starten."
+          }
+        }
+      }
+    },
     "%@ credit": {
       "localizations": {
         "de": {
@@ -212,7 +222,17 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ hat diesen Key nicht angenommen."
+            "value": "%@ hat diesen Schlüssel nicht angenommen."
+          }
+        }
+      }
+    },
+    "%@ documentation": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokumentation zu %@"
           }
         }
       }
@@ -222,7 +242,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ nimmt diesen Key nicht an. Prüfe, ob er vollständig kopiert wurde, oder erstelle einen neuen."
+            "value": "%@ nimmt diesen Schlüssel nicht an. Prüfe, ob er vollständig kopiert wurde, oder erstelle einen neuen."
           }
         }
       }
@@ -269,6 +289,32 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ für die Festplatte"
+          }
+        }
+      }
+    },
+    "%@ for the kept disk": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ für die behaltene Festplatte"
+          }
+        }
+      }
+    },
+    "%@ has no %@ yet.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ hat noch keinen %2$@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ has no %2$@ yet."
           }
         }
       }
@@ -386,7 +432,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Modelle bei %@ bleiben in ModLight, antworten Agenten aber mit einem Fehler, bis wieder ein Key eingetragen ist."
+            "value": "Die Modelle bei %@ bleiben in ModLight, antworten Agenten aber mit einem Fehler, bis wieder ein Schlüssel eingetragen ist."
           }
         }
       }
@@ -403,6 +449,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ moved to %2$@"
+          }
+        }
+      }
+    },
+    "%@ no longer accepts this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ akzeptiert diesen Mac nicht mehr."
           }
         }
       }
@@ -505,6 +561,22 @@
         }
       }
     },
+    "%@ retires %@ on %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ stellt %2$@ am %3$@ ein."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ retires %2$@ on %3$@."
+          }
+        }
+      }
+    },
     "%@ retires this model on %@. Add a successor before then.": {
       "localizations": {
         "de": {
@@ -536,7 +608,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ wurde beim Ausgabelimit gestoppt"
+            "value": "%@ wurde beim Ausgabenlimit gestoppt"
           }
         }
       }
@@ -845,6 +917,26 @@
         }
       }
     },
+    "%@: a spending limit is nearly reached.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: Ein Ausgabenlimit ist fast erreicht."
+          }
+        }
+      }
+    },
+    "%@: a spending limit is reached, nothing starts until the next day or month.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@: Ein Ausgabenlimit ist erreicht, bis zum nächsten Tag oder Monat startet nichts."
+          }
+        }
+      }
+    },
     "%@: can move once it runs or has stopped": {
       "localizations": {
         "de": {
@@ -947,22 +1039,6 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$lld of %2$lld W"
-          }
-        }
-      }
-    },
-    "%lld of %lld done": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%1$lld von %2$lld erledigt"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "%1$lld of %2$lld done"
           }
         }
       }
@@ -1107,12 +1183,32 @@
         }
       }
     },
+    "1 model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 Modell"
+          }
+        }
+      }
+    },
     "1 pod is still running": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "1 Pod läuft noch"
+          }
+        }
+      }
+    },
+    "1. Choose your agent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. Agent wählen"
           }
         }
       }
@@ -1173,6 +1269,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "2 Stunden ab jetzt"
+          }
+        }
+      }
+    },
+    "2. Choose the model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. Modell wählen"
           }
         }
       }
@@ -1247,6 +1353,26 @@
         }
       }
     },
+    "3. Copy the finished text": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Fertigen Text kopieren"
+          }
+        }
+      }
+    },
+    "3. Enter these three values in your agent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3. Diese drei Werte im Agenten eintragen"
+          }
+        }
+      }
+    },
     "4 Hours": {
       "localizations": {
         "de": {
@@ -1282,7 +1408,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "4. Kopiere den Key und füge ihn hier ein. RunPod zeigt ihn nur einmal."
+            "value": "4. Kopiere den Schlüssel und füge ihn hier ein. RunPod zeigt ihn nur einmal."
           }
         }
       }
@@ -1292,7 +1418,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "4. Kopiere den Key und füge ihn hier ein. Venice zeigt ihn nur einmal an."
+            "value": "4. Kopiere den Schlüssel und füge ihn hier ein. Venice zeigt ihn nur einmal an."
           }
         }
       }
@@ -1317,6 +1443,36 @@
         }
       }
     },
+    "A Device Not in This App…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Gerät, das nicht in dieser App ist …"
+          }
+        }
+      }
+    },
+    "A ModLight server answers on this Mac: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac antwortet ein ModLight-Server: %@"
+          }
+        }
+      }
+    },
+    "A ModLight server answers there, but it does not know this Mac. Is it another server?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort antwortet ein ModLight-Server, aber er kennt diesen Mac nicht. Ist es ein anderer Server?"
+          }
+        }
+      }
+    },
     "A ModLight server keeps models reachable for agents while this Mac is off. It runs as one container, for example on a VPS, a NAS or with Coolify:": {
       "localizations": {
         "de": {
@@ -1327,12 +1483,32 @@
         }
       }
     },
+    "A limit covers all models of a device together. When it is reached, the device stops its running models, does not start them again and refuses requests to ready models until the next day or month.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Limit gilt für alle Modelle eines Geräts zusammen. Ist es erreicht, stoppt das Gerät seine laufenden Modelle, startet sie nicht wieder und lehnt Anfragen an fertige Modelle ab, bis der nächste Tag oder Monat beginnt."
+          }
+        }
+      }
+    },
     "A model moves with its pod and kept disk, so nothing is downloaded again; a running one keeps running. It leaves this Mac. Agents that use it through this Mac must then connect to the server: its Connection page gives them an address and an access key.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ein Modell zieht mit seinem Pod und der behaltenen Festplatte um, es wird also nichts neu geladen; ein laufendes läuft weiter. Es verlässt diesen Mac. Agenten, die es über diesen Mac nutzen, verbinden sich danach mit dem Server: Dessen Seite „Verbindung“ gibt ihnen Adresse und Zugangsschlüssel."
+          }
+        }
+      }
+    },
+    "A new day, and with it a new daily limit, begins at midnight there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Um Mitternacht beginnt dort ein neuer Tag und damit ein neues Tageslimit."
           }
         }
       }
@@ -1363,6 +1539,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ein neuer Pod lädt das Modell neu, das dauert 10–25 Minuten. Der alte Pod und seine Festplatte bleiben, bis der neue antwortet. Scheitert der neue, bleibt der alte erhalten."
+          }
+        }
+      }
+    },
+    "A spending limit is nearly reached.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Ausgabenlimit ist fast erreicht."
+          }
+        }
+      }
+    },
+    "A spending limit is reached: nothing starts until the next day or month.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Ausgabenlimit ist erreicht: Bis zum nächsten Tag oder Monat startet nichts."
           }
         }
       }
@@ -1407,26 +1603,6 @@
         }
       }
     },
-    "API key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "API-Key"
-          }
-        }
-      }
-    },
-    "API models this month": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "API-Modelle diesen Monat"
-          }
-        }
-      }
-    },
     "About": {
       "localizations": {
         "de": {
@@ -1437,32 +1613,22 @@
         }
       }
     },
+    "About ModLight Cloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über ModLight Cloud"
+          }
+        }
+      }
+    },
     "Above %@ tokens": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Über %@ Token"
-          }
-        }
-      }
-    },
-    "Access for agents": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugang für Agenten"
-          }
-        }
-      }
-    },
-    "Access keys": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zugangsschlüssel"
           }
         }
       }
@@ -1487,16 +1653,6 @@
         }
       }
     },
-    "Activated elsewhere: enter the code again to use it here": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anderswo aktiviert: Code erneut eingeben, um ihn hier zu nutzen"
-          }
-        }
-      }
-    },
     "Activating…": {
       "localizations": {
         "de": {
@@ -1517,16 +1673,6 @@
         }
       }
     },
-    "Active": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Aktiv"
-          }
-        }
-      }
-    },
     "Add First Model…": {
       "localizations": {
         "de": {
@@ -1542,7 +1688,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Key hinzufügen …"
+            "value": "Schlüssel hinzufügen …"
           }
         }
       }
@@ -1577,16 +1723,6 @@
         }
       }
     },
-    "Add RunPod Key in Setup…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RunPod-Key in der Einrichtung hinzufügen …"
-          }
-        }
-      }
-    },
     "Add Server": {
       "localizations": {
         "de": {
@@ -1617,12 +1753,12 @@
         }
       }
     },
-    "Add a Hugging Face token": {
+    "Add a ModLight server": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hugging-Face-Token hinzufügen"
+            "value": "Einen ModLight-Server hinzufügen"
           }
         }
       }
@@ -1637,32 +1773,12 @@
         }
       }
     },
-    "Add a model first": {
+    "Add a token": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Füge zuerst ein Modell hinzu"
-          }
-        }
-      }
-    },
-    "Add a model to this server first": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Lege zuerst ein Modell auf diesem Server an"
-          }
-        }
-      }
-    },
-    "Add a token in Settings": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Token in den Einstellungen eintragen"
+            "value": "Token hinzufügen"
           }
         }
       }
@@ -1687,16 +1803,6 @@
         }
       }
     },
-    "Add the Server's RunPod Key…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RunPod-Schlüssel des Servers eintragen …"
-          }
-        }
-      }
-    },
     "Add to ~/.zshrc and open a new terminal, then start Codex with %@. Plain codex keeps your normal setup.": {
       "localizations": {
         "de": {
@@ -1717,18 +1823,12 @@
         }
       }
     },
-    "Add your %@ first (ModLight → Settings → Providers → %@).": {
+    "Add your %@ first (ModLight → Devices → This Mac).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trag zuerst deinen %1$@ ein (ModLight → Einstellungen → Anbieter → %2$@)."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Add your %1$@ first (ModLight → Settings → Providers → %2$@)."
+            "value": "Hinterlege zuerst deinen %@ (ModLight → Geräte → Dieser Mac)."
           }
         }
       }
@@ -1743,12 +1843,12 @@
         }
       }
     },
-    "Add your RunPod API key first (ModLight → Settings → Providers → RunPod).": {
+    "Add your RunPod key first (ModLight → Devices → This Mac).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trag zuerst deinen RunPod-API-Key ein (ModLight → Einstellungen → Anbieter → RunPod)."
+            "value": "Hinterlege zuerst deinen RunPod-Schlüssel (ModLight → Geräte → Dieser Mac)."
           }
         }
       }
@@ -1773,42 +1873,22 @@
         }
       }
     },
-    "Address from anywhere": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse von überall"
-          }
-        }
-      }
-    },
-    "Address in the network": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse im Netzwerk"
-          }
-        }
-      }
-    },
-    "Address on this Mac": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Adresse auf diesem Mac"
-          }
-        }
-      }
-    },
     "Add…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Hinzufügen …"
+          }
+        }
+      }
+    },
+    "Advanced": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erweitert"
           }
         }
       }
@@ -1843,6 +1923,16 @@
         }
       }
     },
+    "Agents": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agenten"
+          }
+        }
+      }
+    },
     "Agents can use it now.": {
       "localizations": {
         "de": {
@@ -1853,48 +1943,42 @@
         }
       }
     },
-    "Agents connect": {
+    "Agents cannot connect to this Mac: its port is taken.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agenten verbinden sich"
+            "value": "Agenten können diesen Mac nicht erreichen: Sein Port ist belegt."
           }
         }
       }
     },
-    "Agents get an error until a %@ is added (Settings → Providers → %@).": {
+    "Agents get an error until a %@ is added.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agenten bekommen einen Fehler, bis ein %1$@ eingetragen ist (Einstellungen → Anbieter → %2$@)."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "Agents get an error until a %1$@ is added (Settings → Providers → %2$@)."
+            "value": "Agenten bekommen einen Fehler, bis ein %@ hinterlegt ist."
           }
         }
       }
     },
-    "Agents keep using their access keys. The connection is encrypted up to modlight.cloud and from there through the tunnel to the server.": {
+    "Agents may connect": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agenten nutzen weiter ihre Zugangsschlüssel. Die Verbindung ist bis modlight.cloud verschlüsselt und von dort durch den Tunnel bis zum Server."
+            "value": "Agenten dürfen sich verbinden"
           }
         }
       }
     },
-    "Agents on this Mac and in the local network can connect now.": {
+    "Agents on this Mac and in your network can connect now.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agenten auf diesem Mac und im lokalen Netzwerk können sich jetzt verbinden."
+            "value": "Agenten auf diesem Mac und in deinem Netz können sich jetzt verbinden."
           }
         }
       }
@@ -1909,22 +1993,12 @@
         }
       }
     },
-    "Agents send this key with every request. The full key and ready configurations are under Connection.": {
+    "Agents send this key with every request. The key for agents from anywhere is a separate one: each works only for its own address.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agenten schicken diesen Key mit jeder Anfrage. Den vollständigen Key und fertige Konfigurationen findest du unter Verbindung."
-          }
-        }
-      }
-    },
-    "Agents use an access key of their own, not this Mac's key. A stopped model starts by itself when an agent asks for it, within the server's spending limits.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Agenten nutzen einen eigenen Zugangsschlüssel, nicht den Schlüssel dieses Macs. Ein gestopptes Modell startet von selbst, wenn ein Agent es anfragt, solange die Ausgabenlimits des Servers es zulassen."
+            "value": "Agenten senden diesen Schlüssel bei jeder Anfrage mit. Agenten von überall haben einen eigenen: Jeder Schlüssel gilt nur für seine Adresse."
           }
         }
       }
@@ -1949,6 +2023,16 @@
         }
       }
     },
+    "All devices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Geräte"
+          }
+        }
+      }
+    },
     "All models": {
       "localizations": {
         "de": {
@@ -1965,6 +2049,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Außerdem einrichten …"
+          }
+        }
+      }
+    },
+    "An address under modlight.cloud makes a device reachable from anywhere, without an open port. Each address belongs to one device at a time and can move to another whenever you like.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einer Adresse bei modlight.cloud ist ein Gerät von überall erreichbar, ohne offenen Port. Jede Adresse gehört immer zu einem Gerät und kann jederzeit auf ein anderes umziehen."
+          }
+        }
+      }
+    },
+    "An agent from anywhere may start a stopped model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Agent von überall darf ein gestopptes Modell starten"
+          }
+        }
+      }
+    },
+    "An agent may start a stopped model": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Agent darf ein gestopptes Modell starten"
           }
         }
       }
@@ -1989,22 +2103,22 @@
         }
       }
     },
+    "Another agent": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anderer Agent"
+          }
+        }
+      }
+    },
     "Another card may cost more by": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Andere Karte darf mehr kosten"
-          }
-        }
-      }
-    },
-    "Another computer": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anderer Rechner"
           }
         }
       }
@@ -2049,12 +2163,32 @@
         }
       }
     },
+    "Anywhere (ModLight Cloud)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Irgendwo (ModLight Cloud)"
+          }
+        }
+      }
+    },
     "Apply": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Übernehmen"
+          }
+        }
+      }
+    },
+    "As environment variables": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Umgebungsvariablen"
           }
         }
       }
@@ -2105,36 +2239,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Frage RunPod …"
-          }
-        }
-      }
-    },
-    "At a limit, ModLight stops this Mac's pods, does not start or wake them again, and refuses requests to API models until the next day or month.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bei einem Limit stoppt ModLight die Pods dieses Macs, startet oder weckt sie nicht wieder und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab."
-          }
-        }
-      }
-    },
-    "At a limit, the server stops its pods, does not start or wake them again, and refuses requests to API models until the next day or month. Days are counted in the server's time zone.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bei einem Limit stoppt der Server seine Pods, startet oder weckt sie nicht wieder und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab. Tage zählen in der Zeitzone des Servers."
-          }
-        }
-      }
-    },
-    "At this app's address": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Über die Adresse dieser App"
           }
         }
       }
@@ -2209,6 +2313,16 @@
         }
       }
     },
+    "Bring Along…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Übernehmen …"
+          }
+        }
+      }
+    },
     "Bring This Mac's Setup Along": {
       "localizations": {
         "de": {
@@ -2219,12 +2333,12 @@
         }
       }
     },
-    "Bring This Mac's Setup Along…": {
+    "Bring this Mac's setup along": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Von diesem Mac übernehmen …"
+            "value": "Einrichtung dieses Macs übernehmen"
           }
         }
       }
@@ -2289,6 +2403,16 @@
         }
       }
     },
+    "Cancelled.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abgebrochen."
+          }
+        }
+      }
+    },
     "Card%@": {
       "localizations": {
         "de": {
@@ -2315,6 +2439,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limits ändern …"
+          }
+        }
+      }
+    },
+    "Change…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändern …"
           }
         }
       }
@@ -2399,12 +2533,12 @@
         }
       }
     },
-    "Choose a model from Hugging Face for your own pod, or a ready model at Venice or Hetzner. ModLight shows what it costs.": {
+    "Choose a custom or OpenAI-compatible provider there, for example in Cline or Aider.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle ein Modell von Hugging Face für deinen eigenen Pod oder ein fertiges Modell bei Venice oder Hetzner. ModLight zeigt, was es kostet."
+            "value": "Wähle dort einen eigenen oder OpenAI-kompatiblen Anbieter, zum Beispiel in Cline oder Aider."
           }
         }
       }
@@ -2419,12 +2553,22 @@
         }
       }
     },
-    "Claude Code": {
+    "Choose one from Hugging Face for a rented GPU, or a ready one at Venice or Hetzner. ModLight shows what it costs.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Claude Code"
+            "value": "Wähle eines von Hugging Face für eine gemietete GPU oder ein fertiges bei Venice oder Hetzner. ModLight zeigt, was es kostet."
+          }
+        }
+      }
+    },
+    "Choose your agent and copy the finished text.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle deinen Agenten und kopiere den fertigen Text."
           }
         }
       }
@@ -2469,16 +2613,6 @@
         }
       }
     },
-    "Codex": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Codex"
-          }
-        }
-      }
-    },
     "Community": {
       "localizations": {
         "de": {
@@ -2489,12 +2623,42 @@
         }
       }
     },
-    "Configuration files for experts": {
+    "Comparison code %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Konfigurationsdateien für Fortgeschrittene"
+            "value": "Vergleichscode %@"
+          }
+        }
+      }
+    },
+    "Confirmed. The server is connecting…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigt. Der Server verbindet sich …"
+          }
+        }
+      }
+    },
+    "Confirmed. This Mac is connecting…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigt. Dieser Mac verbindet sich …"
+          }
+        }
+      }
+    },
+    "Connect Agent…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent verbinden …"
           }
         }
       }
@@ -2519,12 +2683,32 @@
         }
       }
     },
-    "Connect an agent": {
+    "Connect a provider first, under Devices.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Agent verbinden"
+            "value": "Verbinde zuerst einen Anbieter, unter Geräte."
+          }
+        }
+      }
+    },
+    "Connect the other device and choose %@ in the browser: on another Mac in ModLight under Devices → This Mac, on a server with the command from your account. This device is disconnected by itself; you need not disconnect it first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde das andere Gerät und wähle im Browser %@: auf einem anderen Mac in ModLight unter Geräte → Dieser Mac, auf einem Server mit dem Befehl aus deinem Konto. Dieses Gerät wird von selbst getrennt, du musst es nicht vorher trennen."
+          }
+        }
+      }
+    },
+    "Connect to ModLight Cloud…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit ModLight Cloud verbinden …"
           }
         }
       }
@@ -2569,32 +2753,12 @@
         }
       }
     },
-    "Connection": {
+    "Connect…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbindung"
-          }
-        }
-      }
-    },
-    "Connection unavailable": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbindung nicht verfügbar"
-          }
-        }
-      }
-    },
-    "Connection · %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbindung · %@"
+            "value": "Verbinden …"
           }
         }
       }
@@ -2629,6 +2793,26 @@
         }
       }
     },
+    "Continue in the Browser…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter im Browser …"
+          }
+        }
+      }
+    },
+    "Converted at the European Central Bank's daily rate, so figures can differ slightly from the invoices. This Mac's spending limits are converted too.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Umgerechnet zum Tageskurs der Europäischen Zentralbank, daher sind kleine Abweichungen von den Rechnungen möglich. Die Ausgabenlimits dieses Macs werden mit umgerechnet."
+          }
+        }
+      }
+    },
     "Copied": {
       "localizations": {
         "de": {
@@ -2639,12 +2823,12 @@
         }
       }
     },
-    "Copies this Mac's provider keys, Hugging Face token, currency, limits and rules to the server, and hands models over with their pods and disks.": {
+    "Copies keys, limits and rules, and hands models over.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Überträgt die Anbieter-Keys, den Hugging-Face-Token, die Währung, Limits und Regeln dieses Macs auf den Server und übergibt Modelle mit ihren Pods und Festplatten."
+            "value": "Kopiert Schlüssel, Limits und Regeln und übergibt Modelle."
           }
         }
       }
@@ -2659,16 +2843,6 @@
         }
       }
     },
-    "Copy API Key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "API-Key kopieren"
-          }
-        }
-      }
-    },
     "Copy Address": {
       "localizations": {
         "de": {
@@ -2679,12 +2853,12 @@
         }
       }
     },
-    "Copy Name": {
+    "Copy Key": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Namen kopieren"
+            "value": "Schlüssel kopieren"
           }
         }
       }
@@ -2699,12 +2873,12 @@
         }
       }
     },
-    "Copy it now: the server keeps only a fingerprint, so it cannot be shown again.": {
+    "Copy it now: the server cannot show this key again.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kopiere ihn jetzt: Der Server speichert nur einen Fingerabdruck und kann ihn nicht noch einmal zeigen."
+            "value": "Jetzt kopieren: Der Server kann diesen Schlüssel nicht noch einmal zeigen."
           }
         }
       }
@@ -2789,32 +2963,12 @@
         }
       }
     },
-    "Costs & Limits": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kosten & Limits"
-          }
-        }
-      }
-    },
     "Costs at most": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Kostet höchstens"
-          }
-        }
-      }
-    },
-    "Costs · %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kosten · %@"
           }
         }
       }
@@ -2849,12 +3003,12 @@
         }
       }
     },
-    "Create Access Key…": {
+    "Create Key…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zugangsschlüssel anlegen …"
+            "value": "Schlüssel erstellen …"
           }
         }
       }
@@ -2864,17 +3018,17 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neuen Key erstellen"
+            "value": "Neuen Schlüssel erstellen"
           }
         }
       }
     },
-    "Create New ModLight Key…": {
+    "Create New…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neuen ModLight-Schlüssel erstellen …"
+            "value": "Neu erstellen …"
           }
         }
       }
@@ -2889,12 +3043,12 @@
         }
       }
     },
-    "Create a new ModLight key?": {
+    "Create a new key?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Neuen ModLight-Key erstellen?"
+            "value": "Neuen Schlüssel erstellen?"
           }
         }
       }
@@ -2999,16 +3153,6 @@
         }
       }
     },
-    "Days are counted in": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tage zählen in"
-          }
-        }
-      }
-    },
     "Delete": {
       "localizations": {
         "de": {
@@ -3079,6 +3223,16 @@
         }
       }
     },
+    "Details and Limits": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Details und Limits"
+          }
+        }
+      }
+    },
     "Details…": {
       "localizations": {
         "de": {
@@ -3089,12 +3243,32 @@
         }
       }
     },
+    "Device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät"
+          }
+        }
+      }
+    },
+    "Devices": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geräte"
+          }
+        }
+      }
+    },
     "Diagnostics hold versions, settings, model states and the last errors. Keys, addresses, prompts and the names you gave models are left out. Everything goes to LOGIN SystemHaus GmbH, the maker of ModLight, and is deleted after 24 months at the latest.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Diagnose enthält Versionen, Einstellungen, den Zustand der Modelle und die letzten Fehler. Keys, Adressen, Prompts und die Namen, die du Modellen gegeben hast, bleiben draußen. Alles geht an die LOGIN SystemHaus GmbH, den Hersteller von ModLight, und wird spätestens nach 24 Monaten gelöscht."
+            "value": "Die Diagnose enthält Versionen, Einstellungen, den Zustand der Modelle und die letzten Fehler. Schlüssel, Adressen, Prompts und die Namen, die du Modellen gegeben hast, bleiben draußen. Alles geht an die LOGIN SystemHaus GmbH, den Hersteller von ModLight, und wird spätestens nach 24 Monaten gelöscht."
           }
         }
       }
@@ -3109,12 +3283,32 @@
         }
       }
     },
-    "Disconnect from ModLight Cloud?": {
+    "Disconnect %@ from ModLight Cloud?": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Von ModLight Cloud trennen?"
+            "value": "%@ von ModLight Cloud trennen?"
+          }
+        }
+      }
+    },
+    "Disconnect Anyway": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trotzdem trennen"
+          }
+        }
+      }
+    },
+    "Disconnect this Mac from ModLight Cloud?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Mac von ModLight Cloud trennen?"
           }
         }
       }
@@ -3135,16 +3329,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Festplatte"
-          }
-        }
-      }
-    },
-    "Documentation": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dokumentation"
           }
         }
       }
@@ -3299,12 +3483,32 @@
         }
       }
     },
-    "Enter the address, key and model name in your coding agent.": {
+    "Enter Address…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Trag Adresse, Schlüssel und Modellnamen in deinem Coding-Agenten ein."
+            "value": "Adresse eingeben …"
+          }
+        }
+      }
+    },
+    "Enter Its Own Address…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Adresse eingeben …"
+          }
+        }
+      }
+    },
+    "Enter its own address, e.g. http://localhost:7636. The pairing stays.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib seine eigene Adresse ein, z. B. http://localhost:7636. Die Kopplung bleibt bestehen."
           }
         }
       }
@@ -3365,16 +3569,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wechselkurs"
-          }
-        }
-      }
-    },
-    "Expired": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abgelaufen"
           }
         }
       }
@@ -3500,17 +3694,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bei einem Problem: Was hast du gemacht, was ist passiert, und was hast du erwartet? Bitte keine Keys oder Passwörter."
-          }
-        }
-      }
-    },
-    "For agents": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Agenten"
+            "value": "Bei einem Problem: Was hast du gemacht, was ist passiert, und was hast du erwartet? Bitte keine Schlüssel oder Passwörter."
           }
         }
       }
@@ -3585,12 +3769,12 @@
         }
       }
     },
-    "From Hugging Face for a pod, or a ready one from Venice or Hetzner; ModLight shows the price.": {
+    "From anywhere": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Von Hugging Face für einen Pod oder ein fertiges bei Venice oder Hetzner; ModLight zeigt den Preis."
+            "value": "Von überall"
           }
         }
       }
@@ -3601,6 +3785,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Von überall (ModLight Cloud)"
+          }
+        }
+      }
+    },
+    "From anywhere: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von überall: %@"
+          }
+        }
+      }
+    },
+    "From every computer in your network": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von jedem Rechner in deinem Netz"
           }
         }
       }
@@ -3635,22 +3839,28 @@
         }
       }
     },
+    "GPU %@ · ready %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "GPU %1$@ · fertige %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "GPU %1$@ · ready %2$@"
+          }
+        }
+      }
+    },
     "GPU & Containers": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "GPU & Container"
-          }
-        }
-      }
-    },
-    "GPU and costs": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Karte und Kosten"
           }
         }
       }
@@ -3685,22 +3895,12 @@
         }
       }
     },
-    "General": {
+    "Get started in three steps": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Allgemein"
-          }
-        }
-      }
-    },
-    "Get ModLight Cloud": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ModLight Cloud buchen"
+            "value": "In drei Schritten loslegen"
           }
         }
       }
@@ -3781,6 +3981,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hetzner-Inference-Token"
+          }
+        }
+      }
+    },
+    "Hidden": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeblendet"
           }
         }
       }
@@ -3905,12 +4115,32 @@
         }
       }
     },
+    "I Have One": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe einen"
+          }
+        }
+      }
+    },
     "I Use a ModLight Server…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Ich nutze einen ModLight-Server …"
+          }
+        }
+      }
+    },
+    "I have an activation code": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe einen Aktivierungscode"
           }
         }
       }
@@ -3965,12 +4195,12 @@
         }
       }
     },
-    "In your coding agent (OpenCode, Cline, Aider, pi, …) choose a custom or OpenAI-compatible provider and enter these three values. A stopped model starts by itself when an agent asks for it; a new pod then needs up to 25 minutes, so start a new model in ModLight first.": {
+    "In your network": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wähle in deinem Coding-Agenten (OpenCode, Cline, Aider, pi, …) einen eigenen oder OpenAI-kompatiblen Anbieter und trage diese drei Werte ein. Ein gestopptes Modell startet von selbst, wenn ein Agent es anfragt. Ein neuer Pod braucht dann bis zu 25 Minuten, starte ein neues Modell deshalb zuerst in ModLight."
+            "value": "In deinem Netz"
           }
         }
       }
@@ -3991,16 +4221,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Inferenz-APIs"
-          }
-        }
-      }
-    },
-    "Install": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Installieren"
           }
         }
       }
@@ -4031,6 +4251,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unterbrochen, neuer Versuch läuft"
+          }
+        }
+      }
+    },
+    "It does not answer there right now. This app uses its ModLight Cloud address meanwhile.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort antwortet er gerade nicht. Die App nutzt so lange seine Adresse bei ModLight Cloud."
+          }
+        }
+      }
+    },
+    "It is filled into the text as soon as you create it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Er steht im Text, sobald du ihn erstellst."
           }
         }
       }
@@ -4087,6 +4327,16 @@
         }
       }
     },
+    "Keeps your models reachable while this Mac is off, for example on a NAS or a rented server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hält deine Modelle erreichbar, wenn dieser Mac aus ist, zum Beispiel auf einem NAS oder gemieteten Server."
+          }
+        }
+      }
+    },
     "Kept disks (%lld GB)": {
       "localizations": {
         "de": {
@@ -4097,22 +4347,12 @@
         }
       }
     },
-    "Kept disks of stopped models": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Behaltene Festplatten gestoppter Modelle"
-          }
-        }
-      }
-    },
     "Key": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Key"
+            "value": "Schlüssel"
           }
         }
       }
@@ -4122,7 +4362,27 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Key läuft ab"
+            "value": "Schlüssel läuft ab"
+          }
+        }
+      }
+    },
+    "Keys for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel für %@"
+          }
+        }
+      }
+    },
+    "Keys for this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel für diesen Mac"
           }
         }
       }
@@ -4237,26 +4497,6 @@
         }
       }
     },
-    "Limit per day": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limit pro Tag"
-          }
-        }
-      }
-    },
-    "Limit per month": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Limit pro Monat"
-          }
-        }
-      }
-    },
     "Limit reached": {
       "localizations": {
         "de": {
@@ -4367,26 +4607,6 @@
         }
       }
     },
-    "Manage Subscription": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abo verwalten"
-          }
-        }
-      }
-    },
-    "Manage this model on this Mac again": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieses Modell wieder auf diesem Mac verwalten"
-          }
-        }
-      }
-    },
     "Managed by %@": {
       "localizations": {
         "de": {
@@ -4467,16 +4687,6 @@
         }
       }
     },
-    "ModLight Cloud": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ModLight Cloud"
-          }
-        }
-      }
-    },
     "ModLight Help": {
       "localizations": {
         "de": {
@@ -4493,6 +4703,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ModLight konnte nicht verschoben werden (%@). Zieh es stattdessen im Finder in den Programme-Ordner."
+          }
+        }
+      }
+    },
+    "ModLight could not store the keys in the keychain. This Mac was not connected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight konnte die Schlüssel nicht im Schlüsselbund speichern. Dieser Mac wurde nicht verbunden."
           }
         }
       }
@@ -4517,12 +4737,22 @@
         }
       }
     },
+    "ModLight does not reach the server right now. After you confirm in the browser, it shows a command to run on the server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight erreicht den Server gerade nicht. Nach deiner Bestätigung im Browser zeigt es dir einen Befehl, den du auf dem Server ausführst."
+          }
+        }
+      }
+    },
     "ModLight gives the coding agent on this Mac, for example OpenCode or Claude Code, language models of your choice, behind one address and one key. You decide where each model runs.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ModLight gibt dem Coding-Agenten auf diesem Mac, etwa OpenCode oder Claude Code, Sprachmodelle deiner Wahl, hinter einer Adresse und einem Key. Wo jedes Modell läuft, entscheidest du."
+            "value": "ModLight gibt dem Coding-Agenten auf diesem Mac, etwa OpenCode oder Claude Code, Sprachmodelle deiner Wahl, hinter einer Adresse und einem Schlüssel. Wo jedes Modell läuft, entscheidest du."
           }
         }
       }
@@ -4547,12 +4777,12 @@
         }
       }
     },
-    "ModLight key": {
+    "ModLight looks for the server and continues by itself.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ModLight-Key"
+            "value": "ModLight sucht den Server und macht von selbst weiter."
           }
         }
       }
@@ -4587,12 +4817,22 @@
         }
       }
     },
-    "ModLight on this Mac forgets the server. Models on it keep running under the server's own rules, and the server keeps them.": {
+    "ModLight server": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "ModLight auf diesem Mac vergisst den Server. Die Modelle dort laufen nach den Regeln des Servers weiter, und der Server behält sie."
+            "value": "ModLight-Server"
+          }
+        }
+      }
+    },
+    "ModLight shows what each one costs before you decide.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight zeigt vor der Wahl, was jedes kostet."
           }
         }
       }
@@ -4619,6 +4859,16 @@
           "stringUnit": {
             "state": "new",
             "value": "ModLight tries every 30 seconds until %1$@ for a card up to %2$@ and then starts by itself."
+          }
+        }
+      }
+    },
+    "ModLight's own count: your own GPUs as price per hour × running time, ready models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside ModLight.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Zählung von ModLight: eigene GPUs als Preis pro Stunde × Laufzeit, fertige Modelle aus den Kosten oder Tokens jeder Antwort, Euro-Preise zum EZB-Tageskurs. Die genauen Beträge, auch für Nutzung außerhalb von ModLight, zeigen deine Konten bei den Anbietern."
           }
         }
       }
@@ -4703,12 +4953,12 @@
         }
       }
     },
-    "Models another Mac set up with the same RunPod key, running or stopped, checked every minute. Starting or taking one over moves it to this Mac: from then on this Mac starts, stops and bills it, and the other Mac lets go. Models of a Mac with ModLight before 0.7 appear only while they have a pod.": {
+    "Models another Mac uses with the same RunPod key. Starting or taking one over moves it to this Mac.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Modelle, die ein anderer Mac mit demselben RunPod-Key angelegt hat, laufend oder gestoppt, jede Minute neu geprüft. Starten oder Übernehmen holt ein Modell auf diesen Mac: Ab dann startet, stoppt und berechnet es dieser Mac, und der andere gibt es ab. Modelle eines Macs mit ModLight vor 0.7 erscheinen nur, solange sie einen Pod haben."
+            "value": "Modelle, die ein anderer Mac mit demselben RunPod-Schlüssel nutzt. Starten oder Übernehmen holt eines auf diesen Mac."
           }
         }
       }
@@ -4723,22 +4973,22 @@
         }
       }
     },
-    "Models on this Mac": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelle auf diesem Mac"
-          }
-        }
-      }
-    },
     "Models on your ModLight servers are not affected and keep running under the servers' rules.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Modelle auf deinen ModLight-Servern sind davon nicht betroffen und laufen nach den Regeln der Server weiter."
+          }
+        }
+      }
+    },
+    "Models on your own GPU": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modelle auf eigener GPU"
           }
         }
       }
@@ -4763,6 +5013,22 @@
         }
       }
     },
+    "Move %@ to %@?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ umziehen zu „%2$@“?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Move %1$@ to %2$@?"
+          }
+        }
+      }
+    },
     "Move ModLight": {
       "localizations": {
         "de": {
@@ -4783,12 +5049,32 @@
         }
       }
     },
+    "Move to Another Device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf anderes Gerät umziehen"
+          }
+        }
+      }
+    },
     "Move to Applications": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "In Programme verschieben"
+          }
+        }
+      }
+    },
+    "Move to a device that is not in this app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf ein Gerät umziehen, das nicht in dieser App ist"
           }
         }
       }
@@ -4833,6 +5119,16 @@
         }
       }
     },
+    "Needs your attention": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braucht deine Aufmerksamkeit"
+          }
+        }
+      }
+    },
     "Needs:": {
       "localizations": {
         "de": {
@@ -4843,42 +5139,22 @@
         }
       }
     },
-    "Network": {
+    "New Key": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netzwerk"
+            "value": "Neuer Schlüssel"
           }
         }
       }
     },
-    "Network & Access": {
+    "New Key…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Netzwerk & Zugang"
-          }
-        }
-      }
-    },
-    "New Access Key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neuer Zugangsschlüssel"
-          }
-        }
-      }
-    },
-    "New Access Key…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neuer Zugangsschlüssel …"
+            "value": "Neuer Schlüssel …"
           }
         }
       }
@@ -4893,32 +5169,12 @@
         }
       }
     },
-    "New access key": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neuer Zugangsschlüssel"
-          }
-        }
-      }
-    },
     "New input": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Neue Eingabe"
-          }
-        }
-      }
-    },
-    "Next steps": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nächste Schritte"
           }
         }
       }
@@ -4969,16 +5225,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Keine Karte bei RunPod fasst dieses Modell mit diesem Kontext. Wähle weniger Kontext oder eine 4-Bit-Variante."
-          }
-        }
-      }
-    },
-    "No access keys yet.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Noch keine Zugangsschlüssel."
           }
         }
       }
@@ -5044,7 +5290,17 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kein Key"
+            "value": "Kein Schlüssel"
+          }
+        }
+      }
+    },
+    "No longer reachable: its ModLight Cloud address is not connected to this server any more, and this app knows no other one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht mehr erreichbar: Die Adresse bei ModLight Cloud ist nicht mehr mit diesem Server verbunden, und die App kennt keine andere."
           }
         }
       }
@@ -5065,6 +5321,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Derzeit keine Modelle von anderen Macs. Geprüft um %@."
+          }
+        }
+      }
+    },
+    "No pairing code is open on the server. Make one there with modlight-code, or in an app that is already paired.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Server ist kein Kopplungscode offen. Erzeuge einen, dort mit modlight-code oder in einer App, die schon gekoppelt ist."
           }
         }
       }
@@ -5129,6 +5395,56 @@
         }
       }
     },
+    "Not connected to ModLight Cloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht mit ModLight Cloud verbunden"
+          }
+        }
+      }
+    },
+    "Not connected. Once connected, only the models on this Mac are reachable, with a key of their own. Settings, your ModLight servers and other devices in your network are not.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verbunden. Nach dem Verbinden sind nur die Modelle dieses Macs erreichbar, mit einem eigenen Schlüssel. Einstellungen, deine ModLight-Server und andere Geräte in deinem Netz sind es nicht."
+          }
+        }
+      }
+    },
+    "Not connected. Once connected, the server answers from anywhere, with the access keys it already has.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verbunden. Nach dem Verbinden antwortet der Server von überall, mit den Schlüsseln, die er schon hat."
+          }
+        }
+      }
+    },
+    "Not encrypted: only in networks you trust, not in public Wi-Fi.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verschlüsselt: nur in Netzen, denen du vertraust, nicht im öffentlichen WLAN."
+          }
+        }
+      }
+    },
+    "Not installed yet?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch nicht installiert?"
+          }
+        }
+      }
+    },
     "Not reachable": {
       "localizations": {
         "de": {
@@ -5155,6 +5471,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht erreichbar. Die Modelle dort laufen nach den Regeln des Servers weiter."
+          }
+        }
+      }
+    },
+    "Not reachable: the server's tunnel to ModLight Cloud is down. Is the server running and online?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht erreichbar: Der Tunnel des Servers zu ModLight Cloud steht nicht. Läuft der Server, und ist er online?"
           }
         }
       }
@@ -5249,12 +5575,12 @@
         }
       }
     },
-    "Nothing is running, so nothing is billed for GPUs.": {
+    "Nothing is running.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gerade läuft nichts, für Karten wird also nichts berechnet."
+            "value": "Es läuft nichts."
           }
         }
       }
@@ -5279,12 +5605,12 @@
         }
       }
     },
-    "Now": {
+    "OK": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jetzt"
+            "value": "OK"
           }
         }
       }
@@ -5299,22 +5625,22 @@
         }
       }
     },
-    "Off · nothing billed while stopped": {
+    "Off: it stays stopped until you start it here. Your spending limits always apply.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus · im gestoppten Zustand kostenlos"
+            "value": "Aus: Es bleibt gestoppt, bis du es hier startest. Deine Ausgabenlimits gelten immer."
           }
         }
       }
     },
-    "Off: an agent gets an error until you start the model in ModLight. Pods only; API models need no start.": {
+    "Off: the agent gets an error until you start the model yourself.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aus: Ein Agent bekommt einen Fehler, bis du das Modell in ModLight startest. Gilt nur für Pods; API-Modelle brauchen keinen Start."
+            "value": "Aus: Der Agent bekommt einen Fehler, bis du das Modell selbst startest."
           }
         }
       }
@@ -5329,6 +5655,16 @@
         }
       }
     },
+    "On another computer in your network": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf einem anderen Rechner in deinem Netz"
+          }
+        }
+      }
+    },
     "On the server, as root or a user in the docker group. It fetches the current image, starts the server and shows address and pairing code. Run it again to update.": {
       "localizations": {
         "de": {
@@ -5339,12 +5675,22 @@
         }
       }
     },
-    "On · %@ while stopped": {
+    "On this Mac": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "An · %@ im gestoppten Zustand"
+            "value": "Auf diesem Mac"
+          }
+        }
+      }
+    },
+    "On this Mac and in your network": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac und in deinem Netz"
           }
         }
       }
@@ -5359,12 +5705,22 @@
         }
       }
     },
-    "One key per agent or machine, so you can revoke one without touching the others. A key can be limited to some models.": {
+    "One key per agent or computer, so you can revoke one without touching the others. A key can be limited to some models. The server keeps only a fingerprint, so a key is shown once.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Schlüssel pro Agent oder Rechner, damit du einen widerrufen kannst, ohne die anderen anzufassen. Ein Schlüssel lässt sich auf einzelne Modelle beschränken."
+            "value": "Ein Schlüssel je Agent oder Rechner: So kannst du einen widerrufen, ohne die anderen anzufassen. Ein Schlüssel lässt sich auf einzelne Modelle beschränken. Der Server speichert nur einen Fingerabdruck, deshalb siehst du einen Schlüssel nur einmal."
+          }
+        }
+      }
+    },
+    "One step left: run this command on the computer the server runs on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch ein Schritt: Führe diesen Befehl auf dem Rechner aus, auf dem der Server läuft."
           }
         }
       }
@@ -5379,6 +5735,16 @@
         }
       }
     },
+    "Only from this Mac": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur von diesem Mac"
+          }
+        }
+      }
+    },
     "Only needed if you would like an answer.": {
       "localizations": {
         "de": {
@@ -5389,12 +5755,12 @@
         }
       }
     },
-    "Only programs on this Mac can connect. Switch on the local network to use your models from a second computer.": {
+    "Only on this Mac": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur Programme auf diesem Mac können sich verbinden. Gib das lokale Netzwerk frei, um deine Modelle von einem zweiten Rechner aus zu nutzen."
+            "value": "Nur auf diesem Mac"
           }
         }
       }
@@ -5409,12 +5775,12 @@
         }
       }
     },
-    "Only this Mac": {
+    "Only through ModLight Cloud": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nur dieser Mac"
+            "value": "Nur über ModLight Cloud"
           }
         }
       }
@@ -5459,6 +5825,16 @@
         }
       }
     },
+    "Open Page Again": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seite erneut öffnen"
+          }
+        }
+      }
+    },
     "Open RunPod Settings": {
       "localizations": {
         "de": {
@@ -5489,12 +5865,12 @@
         }
       }
     },
-    "Open Settings": {
+    "Open Your Account": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einstellungen öffnen"
+            "value": "Dein Konto öffnen"
           }
         }
       }
@@ -5509,12 +5885,22 @@
         }
       }
     },
-    "OpenCode": {
+    "Opens modlight.ai in the browser. There you sign in, book if needed, and confirm. The name of this Mac is shown there.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "OpenCode"
+            "value": "Öffnet modlight.ai im Browser. Dort meldest du dich an, buchst bei Bedarf und bestätigst. Der Name dieses Macs wird dort angezeigt."
+          }
+        }
+      }
+    },
+    "Opens modlight.ai in the browser. There you sign in, book if needed, and confirm. The server's name is shown there.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnet modlight.ai im Browser. Dort meldest du dich an, buchst bei Bedarf und bestätigst. Der Name des Servers wird dort angezeigt."
           }
         }
       }
@@ -5565,16 +5951,6 @@
         }
       }
     },
-    "Other computers connect with the address under Connection and the same key. The connection is not encrypted: use this only in networks you trust, not in public Wi-Fi. macOS may ask once whether ModLight may accept incoming connections.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Andere Rechner verbinden sich mit der Adresse unter „Verbindung“ und demselben Schlüssel. Die Verbindung ist nicht verschlüsselt: Nutze das nur in Netzen, denen du vertraust, nicht im öffentlichen WLAN. macOS fragt eventuell einmal, ob ModLight eingehende Verbindungen annehmen darf."
-          }
-        }
-      }
-    },
     "Out": {
       "localizations": {
         "de": {
@@ -5615,12 +5991,22 @@
         }
       }
     },
-    "Own pod (RunPod) · per hour": {
+    "Own GPU": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Eigener Pod (RunPod) · pro Stunde"
+            "value": "Eigene GPU"
+          }
+        }
+      }
+    },
+    "Own GPU (RunPod) · per hour": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene GPU (RunPod) · pro Stunde"
           }
         }
       }
@@ -5645,12 +6031,12 @@
         }
       }
     },
-    "Paired apps": {
+    "Paired Macs": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gekoppelte Apps"
+            "value": "Gekoppelte Macs"
           }
         }
       }
@@ -5680,7 +6066,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "API-Key einfügen"
+            "value": "Schlüssel einfügen"
           }
         }
       }
@@ -5690,7 +6076,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "API-Key einfügen (VENICE_INFERENCE_KEY_…)"
+            "value": "Schlüssel einfügen (VENICE_INFERENCE_KEY_…)"
           }
         }
       }
@@ -5775,16 +6161,6 @@
         }
       }
     },
-    "Pods": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pods"
-          }
-        }
-      }
-    },
     "Pods download models over addresses RunPod shares with other customers. Hugging Face limits downloads without an account more strictly, which can stop a download halfway.": {
       "localizations": {
         "de": {
@@ -5805,16 +6181,6 @@
         }
       }
     },
-    "Pods need a RunPod API key.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pods brauchen einen RunPod-API-Key."
-          }
-        }
-      }
-    },
     "Port": {
       "localizations": {
         "de": {
@@ -5825,12 +6191,12 @@
         }
       }
     },
-    "Port %@ is not available. Another program may be using it; choose a different port in Settings.": {
+    "Port %@ is taken by another program. Choose a different one under Advanced.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Port %@ ist nicht verfügbar. Vielleicht nutzt ihn ein anderes Programm. Wähle in den Einstellungen einen anderen."
+            "value": "Port %@ ist von einem anderen Programm belegt. Wähle unter „Erweitert“ einen anderen."
           }
         }
       }
@@ -5935,6 +6301,16 @@
         }
       }
     },
+    "Problem or idea for this server?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Problem oder Idee zu diesem Server?"
+          }
+        }
+      }
+    },
     "Prompt cache": {
       "localizations": {
         "de": {
@@ -5950,7 +6326,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Anbieter-Keys (RunPod, Venice, Hetzner) und Hugging-Face-Token"
+            "value": "Anbieter-Schlüssel (RunPod, Venice, Hetzner) und Hugging-Face-Token"
           }
         }
       }
@@ -6025,32 +6401,22 @@
         }
       }
     },
-    "Reach this server from anywhere at its own address under modlight.cloud, without a public IP address or an open port. The server opens the connection itself.": {
+    "Reachable": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Erreiche diesen Server von überall unter einer eigenen Adresse bei modlight.cloud, ohne öffentliche IP-Adresse und ohne offenen Port. Der Server baut die Verbindung selbst auf."
+            "value": "Erreichbar"
           }
         }
       }
     },
-    "Reachable on the local network": {
+    "Reachable from anywhere": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Im lokalen Netzwerk erreichbar"
-          }
-        }
-      }
-    },
-    "Reachable on this Mac": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auf diesem Mac erreichbar"
+            "value": "Von überall erreichbar"
           }
         }
       }
@@ -6161,22 +6527,22 @@
         }
       }
     },
+    "Ready models this month": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertige Modelle in diesem Monat"
+          }
+        }
+      }
+    },
     "Reasoning": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Reasoning"
-          }
-        }
-      }
-    },
-    "Recommended for pods: downloads are limited more strictly without one, and gated models need it.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Für Pods empfohlen: Ohne Token sind Downloads strenger begrenzt, und gesperrte Modelle brauchen ihn."
           }
         }
       }
@@ -6211,12 +6577,12 @@
         }
       }
     },
-    "Remove Server…": {
+    "Remove server": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Server entfernen …"
+            "value": "Server entfernen"
           }
         }
       }
@@ -6271,12 +6637,22 @@
         }
       }
     },
-    "Rented GPUs for your own pods, billed per hour.": {
+    "Rented GPUs for models of your choice, billed per hour.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gemietete GPUs für deine eigenen Pods, abgerechnet pro Stunde."
+            "value": "Gemietete GPUs für Modelle deiner Wahl, Abrechnung pro Stunde."
+          }
+        }
+      }
+    },
+    "Replace PASTE-KEY with your key before you use this.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ersetze PASTE-KEY durch deinen Schlüssel, bevor du das verwendest."
           }
         }
       }
@@ -6361,12 +6737,32 @@
         }
       }
     },
+    "Revoke the access key before deleting it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widerrufe den Schlüssel, bevor du ihn löschst."
+          }
+        }
+      }
+    },
     "Revoke…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Widerrufen …"
+          }
+        }
+      }
+    },
+    "Right now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade"
           }
         }
       }
@@ -6381,12 +6777,12 @@
         }
       }
     },
-    "Rules on the server": {
+    "Rules": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Regeln auf dem Server"
+            "value": "Regeln"
           }
         }
       }
@@ -6401,32 +6797,12 @@
         }
       }
     },
-    "Run longer before it stops": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Länger laufen lassen"
-          }
-        }
-      }
-    },
-    "Run models on a ModLight server, so agents can use them while this Mac is off": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Modelle auf einem ModLight-Server betreiben, damit Agenten sie nutzen können, während dieser Mac aus ist"
-          }
-        }
-      }
-    },
     "RunPod API key": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod-API-Key"
+            "value": "RunPod-Schlüssel"
           }
         }
       }
@@ -6437,16 +6813,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "RunPod-Konsole"
-          }
-        }
-      }
-    },
-    "RunPod and Venice bill in US dollars, Hetzner in euros. ModLight converts at the European Central Bank's daily reference rate, so its figures can differ slightly from the invoices. Switching converts the spending limits too.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RunPod und Venice rechnen in US-Dollar ab, Hetzner in Euro. ModLight rechnet zum täglichen Referenzkurs der Europäischen Zentralbank um, daher können seine Zahlen leicht von den Rechnungen abweichen. Ein Wechsel rechnet auch die Ausgabelimits um."
           }
         }
       }
@@ -6471,12 +6837,22 @@
         }
       }
     },
-    "RunPod did not accept the API key. Check it in Settings → Providers → RunPod.": {
+    "RunPod credit · %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod hat den API-Key nicht angenommen. Prüfe ihn unter Einstellungen → Anbieter → RunPod."
+            "value": "RunPod-Guthaben · %@"
+          }
+        }
+      }
+    },
+    "RunPod did not accept the key. Check it under Devices → This Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RunPod hat den Schlüssel nicht akzeptiert. Prüfe ihn unter Geräte → Dieser Mac."
           }
         }
       }
@@ -6496,7 +6872,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod kennt diesen Key nicht. Prüfe, ob er vollständig kopiert ist, oder lege einen neuen an."
+            "value": "RunPod kennt diesen Schlüssel nicht. Prüfe, ob er vollständig kopiert ist, oder lege einen neuen an."
           }
         }
       }
@@ -6511,12 +6887,12 @@
         }
       }
     },
-    "RunPod for your own pods, Venice or Hetzner for ready models billed per token.": {
+    "RunPod has no free card for this model right now. Try again in a few minutes.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "RunPod für eigene Pods, Venice oder Hetzner für fertige Modelle, abgerechnet pro Token."
+            "value": "RunPod hat gerade keine freie Karte für dieses Modell. Versuche es in ein paar Minuten noch einmal."
           }
         }
       }
@@ -6561,6 +6937,16 @@
         }
       }
     },
+    "RunPod rents you a GPU by the hour. Venice and Hetzner have ready models, billed by use.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RunPod vermietet dir eine GPU pro Stunde. Venice und Hetzner haben fertige Modelle, abgerechnet nach Nutzung."
+          }
+        }
+      }
+    },
     "RunPod reported an error.": {
       "localizations": {
         "de": {
@@ -6591,6 +6977,16 @@
         }
       }
     },
+    "Running now": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft gerade"
+          }
+        }
+      }
+    },
     "Running on %@%@": {
       "localizations": {
         "de": {
@@ -6603,16 +6999,6 @@
           "stringUnit": {
             "state": "new",
             "value": "Running on %1$@%2$@"
-          }
-        }
-      }
-    },
-    "Running pods": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Laufende Pods"
           }
         }
       }
@@ -6699,26 +7085,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Sicherheit und Preis"
-          }
-        }
-      }
-    },
-    "Safety stops, the region and the extra cost for replacement cards belong to RunPod: Settings → Providers → RunPod. A Hetzner token's monthly limit is entered under Providers → Hetzner.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Notbremse, Region und Aufpreis für Ersatzkarten gehören zu RunPod: Einstellungen → Anbieter → RunPod. Das Monatslimit eines Hetzner-Tokens trägst du unter Anbieter → Hetzner ein."
-          }
-        }
-      }
-    },
-    "Same address and key as every other model. Claude Code works too; ModLight translates its requests.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gleiche Adresse und gleicher Key wie bei jedem anderen Modell. Auch Claude Code funktioniert; ModLight übersetzt seine Anfragen."
           }
         }
       }
@@ -6893,32 +7259,22 @@
         }
       }
     },
-    "Server Settings": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server-Einstellungen"
-          }
-        }
-      }
-    },
-    "Server Settings · %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Server-Einstellungen · %@"
-          }
-        }
-      }
-    },
     "Server documentation": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Server-Dokumentation"
+          }
+        }
+      }
+    },
+    "Server on this Mac or in your network": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server auf diesem Mac oder in deinem Netz"
           }
         }
       }
@@ -6983,12 +7339,32 @@
         }
       }
     },
-    "Show Connection": {
+    "Show %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Verbindung zeigen"
+            "value": "%@ anzeigen"
+          }
+        }
+      }
+    },
+    "Show Costs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kosten anzeigen"
+          }
+        }
+      }
+    },
+    "Show Device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerät anzeigen"
           }
         }
       }
@@ -7023,12 +7399,32 @@
         }
       }
     },
-    "Show with a Placeholder": {
+    "Show one device only": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mit Platzhalter zeigen"
+            "value": "Nur ein Gerät anzeigen"
+          }
+        }
+      }
+    },
+    "Shown": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eingeblendet"
+          }
+        }
+      }
+    },
+    "Sign in or create an account there. Confirm only if the page shows this same code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Melde dich dort an oder leg ein Konto an. Bestätige nur, wenn auf der Seite derselbe Code steht."
           }
         }
       }
@@ -7063,6 +7459,26 @@
         }
       }
     },
+    "Somewhere Else…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woanders …"
+          }
+        }
+      }
+    },
+    "Somewhere else? Then connect it to ModLight Cloud again:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steht er woanders? Dann verbinde ihn neu mit ModLight Cloud:"
+          }
+        }
+      }
+    },
     "Speed (est.)": {
       "localizations": {
         "de": {
@@ -7073,22 +7489,12 @@
         }
       }
     },
-    "Spending": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausgaben"
-          }
-        }
-      }
-    },
     "Spending limits": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ausgabelimits"
+            "value": "Ausgabenlimits"
           }
         }
       }
@@ -7108,17 +7514,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Ausgabelimits gelten für alle zusammen. Deine Keys bleiben im Schlüsselbund dieses Macs."
-          }
-        }
-      }
-    },
-    "Spending on this Mac": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ausgaben auf diesem Mac"
+            "value": "Die Ausgabenlimits gelten für alle zusammen. Deine Schlüssel bleiben im Schlüsselbund dieses Macs."
           }
         }
       }
@@ -7189,22 +7585,22 @@
         }
       }
     },
-    "Start a stopped model when an agent asks": {
+    "Start %@…": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gestopptes Modell starten, wenn ein Agent anfragt"
+            "value": "%@ starten …"
           }
         }
       }
     },
-    "Start a stopped model when an agent asks for it": {
+    "Start a Model": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gestopptes Modell starten, wenn ein Agent es anfragt"
+            "value": "Modell starten"
           }
         }
       }
@@ -7229,12 +7625,12 @@
         }
       }
     },
-    "Start it once in ModLight": {
+    "Start it before the first use: that takes 10–25 minutes, longer than an agent waits.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Einmal in ModLight starten"
+            "value": "Starte es vor der ersten Nutzung: Das dauert 10 bis 25 Minuten, länger als ein Agent wartet."
           }
         }
       }
@@ -7285,26 +7681,6 @@
         }
       }
     },
-    "Start this model for a set time": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieses Modell für eine feste Zeit starten"
-          }
-        }
-      }
-    },
-    "Starting connection…": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Verbindung startet …"
-          }
-        }
-      }
-    },
     "Starting…": {
       "localizations": {
         "de": {
@@ -7335,12 +7711,32 @@
         }
       }
     },
+    "Status": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
+          }
+        }
+      }
+    },
     "Steady trend": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Tendenz gleichbleibend"
+          }
+        }
+      }
+    },
+    "Step %lld": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt %lld"
           }
         }
       }
@@ -7411,16 +7807,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Stoppen und beenden"
-          }
-        }
-      }
-    },
-    "Stop now": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jetzt stoppen"
           }
         }
       }
@@ -7685,16 +8071,6 @@
         }
       }
     },
-    "Subscription": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Abo"
-          }
-        }
-      }
-    },
     "Suggested": {
       "localizations": {
         "de": {
@@ -7795,12 +8171,12 @@
         }
       }
     },
-    "Tell the makers of ModLight about a problem with this server, or an idea for it.": {
+    "Technical details": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schreib den Machern von ModLight, wenn es mit diesem Server ein Problem gibt oder du eine Idee hast."
+            "value": "Technische Details"
           }
         }
       }
@@ -7845,6 +8221,32 @@
         }
       }
     },
+    "The %@ models on %@ need a key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Modelle bei %1$@ auf %2$@ brauchen einen Schlüssel."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "The %1$@ models on %2$@ need a key."
+          }
+        }
+      }
+    },
+    "The ModLight Cloud subscription is not active. Your account at modlight.ai shows why.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Abo für ModLight Cloud ist nicht aktiv. Den Grund siehst du in deinem Konto auf modlight.ai."
+          }
+        }
+      }
+    },
     "The RunPod machine could not use its card (a CUDA error before the model was loaded). That is the machine, not the model: start on a new card, or choose another card type under Edit.": {
       "localizations": {
         "de": {
@@ -7855,12 +8257,58 @@
         }
       }
     },
-    "The address under modlight.cloud stops working for this server. The subscription stays; you can activate the server again with its code.": {
+    "The address %@ belongs to %@ now.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Adresse bei modlight.cloud funktioniert für diesen Server nicht mehr. Das Abo bleibt bestehen; mit seinem Code kannst du den Server wieder aktivieren."
+            "value": "Die Adresse %1$@ gehört jetzt zu „%2$@“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "The address %1$@ belongs to %2$@ now."
+          }
+        }
+      }
+    },
+    "The address in your network or on the internet, not the one under modlight.cloud. It is in the server's log, in the box MODLIGHT SERVER – CONNECTION. The pairing stays.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Adresse in deinem Netz oder im Internet, nicht die bei modlight.cloud. Sie steht im Log des Servers im Kasten MODLIGHT SERVER. Die Kopplung bleibt bestehen."
+          }
+        }
+      }
+    },
+    "The agent needs a key for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Agent braucht einen Schlüssel für %@"
+          }
+        }
+      }
+    },
+    "The agent runs": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Agent läuft"
+          }
+        }
+      }
+    },
+    "The card on the machine of this model's pod is taken right now. The disk with the model is kept, and the server keeps trying for half an hour. You can also start on a new card.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Karte auf der Maschine dieses Pods ist gerade belegt. Die Festplatte mit dem Modell bleibt, und der Server versucht es eine halbe Stunde lang weiter. Du kannst auch auf einer neuen Karte starten."
           }
         }
       }
@@ -7931,12 +8379,12 @@
         }
       }
     },
-    "The current key stops working at once. Paste the new one into every agent's configuration.": {
+    "The current key stops working at once. Paste the new one into every agent that uses it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der bisherige Key funktioniert sofort nicht mehr. Trag den neuen in die Konfiguration jedes Agenten ein."
+            "value": "Der bisherige Schlüssel gilt sofort nicht mehr. Trage den neuen in jeden Agenten ein, der ihn nutzt."
           }
         }
       }
@@ -7971,22 +8419,12 @@
         }
       }
     },
-    "The first start takes 10–25 minutes, longer than an agent waits. Ready models at Venice or Hetzner need no start.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der erste Start dauert 10–25 Minuten, länger als ein Agent wartet. Fertige Modelle bei Venice oder Hetzner brauchen keinen Start."
-          }
-        }
-      }
-    },
     "The key is stored in this Mac's keychain and only ever sent to %@.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Key wird im Schlüsselbund dieses Macs gespeichert und nur an %@ gesendet."
+            "value": "Der Schlüssel wird im Schlüsselbund dieses Macs gespeichert und nur an %@ gesendet."
           }
         }
       }
@@ -7996,7 +8434,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Key liegt im Schlüsselbund dieses Macs und geht nur an RunPod."
+            "value": "Der Schlüssel liegt im Schlüsselbund dieses Macs und geht nur an RunPod."
           }
         }
       }
@@ -8006,7 +8444,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Key ist gültig, darf aber keine Pods verwalten. Lege einen mit „All“ an oder mit „Restricted“ und Lese- und Schreibrecht für Pods."
+            "value": "Der Schlüssel ist gültig, darf aber keine Pods verwalten. Lege einen mit „All“ an oder mit „Restricted“ und Lese- und Schreibrecht für Pods."
           }
         }
       }
@@ -8016,7 +8454,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Key funktioniert."
+            "value": "Der Schlüssel funktioniert."
           }
         }
       }
@@ -8026,7 +8464,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Key funktioniert. Guthaben: %@"
+            "value": "Der Schlüssel funktioniert. Guthaben: %@"
           }
         }
       }
@@ -8041,22 +8479,12 @@
         }
       }
     },
-    "The limits are in the server's currency; switching converts them at the day's ECB rate. Safety stops, region and replacement cards are under Providers → RunPod.": {
+    "The limit you set for the token in the %@ Console.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Limits gelten in der Währung des Servers; ein Wechsel rechnet sie zum EZB-Tageskurs um. Notbremse, Region und Ersatzkarten findest du unter Anbieter → RunPod."
-          }
-        }
-      }
-    },
-    "The limits cover pods and API models of every provider together. At a limit, ModLight stops this Mac's pods and refuses requests to API models until the next day or month. Leave a field empty for no limit.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Limits gelten für Pods und API-Modelle aller Anbieter zusammen. Bei einem Limit stoppt ModLight die Pods dieses Macs und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab. Lass ein Feld leer für kein Limit."
+            "value": "Das Limit, das du für den Token in der Konsole von %@ gesetzt hast."
           }
         }
       }
@@ -8121,12 +8549,12 @@
         }
       }
     },
-    "The monthly spending limit is reached. Raise it in Settings → Costs & Limits to start again.": {
+    "The monthly spending limit is reached. Raise it under Costs to start again.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das monatliche Ausgabelimit ist erreicht. Erhöhe es unter Einstellungen → Kosten & Limits, um wieder zu starten."
+            "value": "Das Monatslimit ist erreicht. Erhöhe es unter Kosten, um wieder zu starten."
           }
         }
       }
@@ -8197,12 +8625,22 @@
         }
       }
     },
+    "The request was not confirmed within 15 minutes. Connect again to get a new one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Anfrage wurde nicht innerhalb von 15 Minuten bestätigt. Klick noch einmal auf „Verbinden“, dann bekommst du eine neue."
+          }
+        }
+      }
+    },
     "The server already has a RunPod key; ticking the first box replaces it with this Mac's. Rules are the currency, the daily and monthly limit, heartbeat, wake on request, deletion of unused disks, region and this Mac's time zone.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Server hat schon einen RunPod-Key; mit dem ersten Häkchen ersetzt ihn der dieses Macs. Regeln sind Währung, Tages- und Monatslimit, Notbremse, Starten bei Anfrage, Löschen ungenutzter Festplatten, Region und die Zeitzone dieses Macs."
+            "value": "Der Server hat schon einen RunPod-Schlüssel; mit dem ersten Häkchen ersetzt ihn der dieses Macs. Regeln sind Währung, Tages- und Monatslimit, Notbremse, Starten bei Anfrage, Löschen ungenutzter Festplatten, Region und die Zeitzone dieses Macs."
           }
         }
       }
@@ -8222,7 +8660,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Server prüft den Key und speichert ihn verschlüsselt. ModLight auf diesem Mac liest ihn nie zurück."
+            "value": "Der Server prüft den Schlüssel und speichert ihn verschlüsselt. ModLight auf diesem Mac liest ihn nie zurück."
           }
         }
       }
@@ -8247,12 +8685,22 @@
         }
       }
     },
-    "The server no longer accepts this Mac. Pair it again under Server Settings.": {
+    "The server has no key for this provider yet. Add it under Devices.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Der Server nimmt diesen Mac nicht mehr an. Kopple ihn unter „Server-Einstellungen“ neu."
+            "value": "Der Server hat noch keinen Schlüssel für diesen Anbieter. Hinterlege ihn unter Geräte."
+          }
+        }
+      }
+    },
+    "The server is no longer reachable from anywhere. The address stays yours and is free for any device; you can connect the server again at any time. To move the address, you need not disconnect.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server ist dann nicht mehr von überall erreichbar. Die Adresse bleibt deine und ist frei für jedes Gerät. Du kannst den Server jederzeit wieder verbinden. Zum Umziehen der Adresse musst du nichts trennen."
           }
         }
       }
@@ -8267,6 +8715,26 @@
         }
       }
     },
+    "The server no longer accepts this Mac. Remove it under Devices and add it again with a new code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server akzeptiert diesen Mac nicht mehr. Entferne ihn unter Geräte und füge ihn mit einem neuen Code wieder hinzu."
+          }
+        }
+      }
+    },
+    "The server no longer has this model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server hat dieses Modell nicht mehr."
+          }
+        }
+      }
+    },
     "The server sent an answer ModLight does not understand. Is it a ModLight server of the same version? (%@)": {
       "localizations": {
         "de": {
@@ -8277,22 +8745,62 @@
         }
       }
     },
-    "The server starts and pays for its pods and API models with its own keys, stored encrypted on the server.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Der Server startet und bezahlt seine Pods und API-Modelle mit eigenen Keys, die verschlüsselt auf dem Server liegen."
-          }
-        }
-      }
-    },
     "The server then pays RunPod from the same account. Rules are the currency, the daily and monthly limit, heartbeat, wake on request, deletion of unused disks, region and this Mac's time zone.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Der Server bezahlt RunPod dann vom selben Konto. Regeln sind Währung, Tages- und Monatslimit, Notbremse, Starten bei Anfrage, Löschen ungenutzter Festplatten, Region und die Zeitzone dieses Macs."
+          }
+        }
+      }
+    },
+    "The server uses keys of its own, stored encrypted on the server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server nutzt eigene Schlüssel, verschlüsselt auf dem Server gespeichert."
+          }
+        }
+      }
+    },
+    "The server's own address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Adresse des Servers"
+          }
+        }
+      }
+    },
+    "The server's spending limit is reached. Raise it under Costs to start again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Ausgabenlimit des Servers ist erreicht. Erhöhe es unter Kosten, um wieder zu starten."
+          }
+        }
+      }
+    },
+    "The subscription has ended, so this address does not work.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Abo ist beendet, deshalb funktioniert diese Adresse nicht."
+          }
+        }
+      }
+    },
+    "The text contains your key. Keep it in your home folder, never in a project repository.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Text enthält deinen Schlüssel. Er gehört in deinen Benutzerordner, nie in ein Projekt-Repository."
           }
         }
       }
@@ -8327,66 +8835,6 @@
         }
       }
     },
-    "These figures are ModLight's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside ModLight.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Zahlen zählt ModLight selbst: Pods als Preis pro Stunde × Laufzeit, API-Modelle aus den Kosten oder Token jeder Antwort, Euro-Preise zum EZB-Tageskurs. Die genauen Beträge, auch für Nutzung außerhalb von ModLight, zeigen deine Konten bei den Anbietern."
-          }
-        }
-      }
-    },
-    "These figures are the server's own count: pods as price per hour × running time, API models from the cost or tokens in each answer, euro prices at the day's ECB rate. Your provider accounts show the exact charges, including use outside ModLight.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Zahlen zählt der Server selbst: Pods als Preis pro Stunde × Laufzeit, API-Modelle aus den Kosten oder Token jeder Antwort, Euro-Preise zum EZB-Tageskurs. Die genauen Beträge, auch für Nutzung außerhalb von ModLight, zeigen deine Konten bei den Anbietern."
-          }
-        }
-      }
-    },
-    "These files contain PASTE-ACCESS-KEY in place of a key: replace it with one of your keys before using them.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "In diesen Dateien steht PASTE-ACCESS-KEY statt eines Schlüssels: Ersetze das durch einen deiner Schlüssel, bevor du sie verwendest."
-          }
-        }
-      }
-    },
-    "These files contain an access key. Keep them in your home folder, never in a project repository.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Dateien enthalten einen Zugangsschlüssel. Bewahre sie in deinem Benutzerordner auf, nie in einem Projekt-Repository."
-          }
-        }
-      }
-    },
-    "These files contain your ModLight key. Keep them in your home folder, never in a project repository.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Dateien enthalten deinen ModLight-Schlüssel. Lege sie in deinem Benutzerordner ab, nie in einem Projekt-Repository."
-          }
-        }
-      }
-    },
-    "These files need an access key. Create one, and it is filled in here. The server keeps only a fingerprint of older keys, so they cannot be shown again.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Diese Dateien brauchen einen Zugangsschlüssel. Lege einen an, dann wird er hier eingesetzt. Von älteren Schlüsseln kennt der Server nur einen Fingerabdruck, sie lassen sich daher nicht noch einmal anzeigen."
-          }
-        }
-      }
-    },
     "This Mac": {
       "localizations": {
         "de": {
@@ -8407,12 +8855,22 @@
         }
       }
     },
-    "This Mac and the local network": {
+    "This Mac forgets it. Its models keep running there.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Mac und das lokale Netzwerk"
+            "value": "Dieser Mac vergisst ihn. Seine Modelle laufen dort weiter."
+          }
+        }
+      }
+    },
+    "This Mac is no longer reachable from anywhere, and the key for it is deleted. The address stays yours and is free for any device; you can connect this Mac again at any time. To move the address, you need not disconnect.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac ist dann nicht mehr von überall erreichbar, und der Schlüssel dafür wird gelöscht. Die Adresse bleibt deine und ist frei für jedes Gerät. Du kannst diesen Mac jederzeit wieder verbinden. Zum Umziehen der Adresse musst du nichts trennen."
           }
         }
       }
@@ -8433,12 +8891,82 @@
         }
       }
     },
-    "This Mac then reaches the server through ModLight Cloud, also away from home.": {
+    "This Mac uses these keys for its own models. They stay in its keychain.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dieser Mac erreicht den Server dann über ModLight Cloud, auch unterwegs."
+            "value": "Dieser Mac nutzt diese Schlüssel für seine eigenen Modelle. Sie bleiben in seinem Schlüsselbund."
+          }
+        }
+      }
+    },
+    "This activation code is not valid. Copy it again from your account at modlight.ai.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Aktivierungscode ist ungültig. Kopiere ihn noch einmal aus deinem Konto auf modlight.ai."
+          }
+        }
+      }
+    },
+    "This address is no longer connected here: it was disconnected in your account, or it moved to another device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Adresse ist hier nicht mehr verbunden: Sie wurde in deinem Konto getrennt oder ist auf ein anderes Gerät umgezogen."
+          }
+        }
+      }
+    },
+    "This app knows the server only by this address. Add the server's own address, so you can still reach it when this one is disconnected or moves.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App kennt den Server nur unter dieser Adresse. Ergänze seine eigene Adresse, damit du ihn auch nach dem Trennen oder Umziehen erreichst."
+          }
+        }
+      }
+    },
+    "This app knows the server only by this address. Enter the server's own address first, or the app no longer reaches it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App kennt den Server nur unter dieser Adresse. Gib vorher seine eigene Adresse ein, sonst erreicht die App ihn nicht mehr."
+          }
+        }
+      }
+    },
+    "This app reaches %@ only through ModLight Cloud right now. Enter the server's own address first. Without it, you can connect the server again only with a command on the server itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App erreicht „%@“ gerade nur über ModLight Cloud. Gib zuerst die eigene Adresse des Servers ein. Ohne sie lässt er sich nur mit einem Befehl auf dem Server selbst wieder verbinden."
+          }
+        }
+      }
+    },
+    "This app would lose the server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App würde den Server verlieren"
+          }
+        }
+      }
+    },
+    "This is an address of ModLight Cloud. Enter the one the server has without it, e.g. http://localhost:7636.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist eine Adresse von ModLight Cloud. Gib die ein, die der Server ohne sie hat, z. B. http://localhost:7636."
           }
         }
       }
@@ -8463,6 +8991,16 @@
         }
       }
     },
+    "This model is stopped": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Modell ist gestoppt"
+          }
+        }
+      }
+    },
     "This model needs a Hugging Face token, and access approved on its page.": {
       "localizations": {
         "de": {
@@ -8483,22 +9021,42 @@
         }
       }
     },
+    "This pairing code has already been used. Make a new one on the server with modlight-code, or in an app that is already paired.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Kopplungscode wurde schon benutzt. Erzeuge einen neuen, auf dem Server mit modlight-code oder in einer App, die schon gekoppelt ist."
+          }
+        }
+      }
+    },
+    "This pairing code has expired. Make a new one on the server with modlight-code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Kopplungscode ist abgelaufen. Erzeuge auf dem Server mit modlight-code einen neuen."
+          }
+        }
+      }
+    },
+    "This pairing code is not right. Check it, or make a new one on the server with modlight-code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Kopplungscode stimmt nicht. Prüfe ihn, oder erzeuge auf dem Server mit modlight-code einen neuen."
+          }
+        }
+      }
+    },
     "This pod was created by an earlier ModLight version and reports no usage. It will after the model is started on a new pod.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Dieser Pod stammt aus einer früheren ModLight-Version und meldet keine Auslastung. Das ändert sich, sobald das Modell auf einem neuen Pod startet."
-          }
-        }
-      }
-    },
-    "This server has no %@ yet. Add it under the server's settings.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dieser Server hat noch keinen %@. Trag ihn in den Einstellungen des Servers ein."
           }
         }
       }
@@ -8543,6 +9101,16 @@
         }
       }
     },
+    "Time zone": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitzone"
+          }
+        }
+      }
+    },
     "Tip: 4-bit builds (AWQ, GPTQ, NVFP4, or GGUF Q4) need half the memory and run faster.": {
       "localizations": {
         "de": {
@@ -8573,12 +9141,12 @@
         }
       }
     },
-    "Today's spending limit is reached. Raise it in Settings → Costs & Limits or start again tomorrow.": {
+    "Today's spending limit is reached. Raise it under Costs or start again tomorrow.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das heutige Ausgabelimit ist erreicht. Erhöhe es unter Einstellungen → Kosten & Limits oder starte morgen wieder."
+            "value": "Das Tageslimit ist erreicht. Erhöhe es unter Kosten oder starte morgen wieder."
           }
         }
       }
@@ -8629,6 +9197,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Token pro Minute · letzte 30 min"
+          }
+        }
+      }
+    },
+    "Too many attempts from your connection just now. Please try again in 15 minutes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Von deinem Anschluss kamen gerade zu viele Versuche. Bitte probiere es in 15 Minuten noch einmal."
+          }
+        }
+      }
+    },
+    "Too many wrong attempts. Make a new pairing code on the server with modlight-code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu viele falsche Versuche. Erzeuge auf dem Server mit modlight-code einen neuen Kopplungscode."
           }
         }
       }
@@ -8693,12 +9281,12 @@
         }
       }
     },
-    "Tunnel": {
+    "Tunnel to ModLight Cloud down": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tunnel"
+            "value": "Tunnel zu ModLight Cloud steht nicht"
           }
         }
       }
@@ -8729,16 +9317,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unverschlüsselt. Nutze das nur in einem Netz, dem du vertraust."
-          }
-        }
-      }
-    },
-    "Unknown": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Unbekannt"
           }
         }
       }
@@ -8843,12 +9421,12 @@
         }
       }
     },
-    "Use This Address in This App": {
+    "Use": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Diese Adresse in dieser App verwenden"
+            "value": "Nutzung"
           }
         }
       }
@@ -8893,12 +9471,12 @@
         }
       }
     },
-    "Valid once, until %@. Enter it on the other Mac under Add Server.": {
+    "Valid once, until %@. Enter it on the other Mac under Devices → Add Server.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gilt einmal, bis %@. Gib ihn auf dem anderen Mac unter „Server hinzufügen“ ein."
+            "value": "Gilt einmal, bis %@. Gib ihn auf dem anderen Mac unter Geräte → Server hinzufügen ein."
           }
         }
       }
@@ -8909,16 +9487,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wert"
-          }
-        }
-      }
-    },
-    "Variables": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Variablen"
           }
         }
       }
@@ -8983,6 +9551,16 @@
         }
       }
     },
+    "Waiting for your confirmation in the browser…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warte auf deine Bestätigung im Browser …"
+          }
+        }
+      }
+    },
     "Warning": {
       "localizations": {
         "de": {
@@ -9009,6 +9587,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Willkommen bei ModLight"
+          }
+        }
+      }
+    },
+    "What belongs to one device is on its page: how it is reached, its providers and its rules.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was zu einem Gerät gehört, steht auf seiner Seite: wie es erreichbar ist, seine Anbieter und seine Regeln."
           }
         }
       }
@@ -9063,6 +9651,16 @@
         }
       }
     },
+    "Where it reaches the server directly": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wo er den Server direkt erreicht"
+          }
+        }
+      }
+    },
     "Where it runs": {
       "localizations": {
         "de": {
@@ -9103,12 +9701,42 @@
         }
       }
     },
-    "Who may connect": {
+    "While it runs": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wer sich verbinden darf"
+            "value": "Solange es läuft"
+          }
+        }
+      }
+    },
+    "While stopped": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solange es gestoppt ist"
+          }
+        }
+      }
+    },
+    "With Coolify or another panel, open the container's terminal and run: modlight-cloud %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Coolify oder einer anderen Oberfläche: Öffne das Terminal des Containers und führe aus: modlight-cloud %@"
+          }
+        }
+      }
+    },
+    "Works while this Mac is awake and ModLight is running.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funktioniert, solange dieser Mac wach ist und ModLight läuft."
           }
         }
       }
@@ -9158,7 +9786,33 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wie lange er läuft, legst du beim Start fest."
+            "value": "Wie lange es läuft, legst du beim Start fest."
+          }
+        }
+      }
+    },
+    "You confirm the move in the browser. The address then leads to %@, and %@ is disconnected by itself. Agents using this address need a key from %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bestätigst den Umzug im Browser. Die Adresse führt dann zu „%1$@“, und „%2$@“ wird von selbst getrennt. Agenten, die diese Adresse nutzen, brauchen einen Schlüssel von „%3$@“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "You confirm the move in the browser. The address then leads to %1$@, and %2$@ is disconnected by itself. Agents using this address need a key from %3$@."
+          }
+        }
+      }
+    },
+    "You declined the connection in the browser. Nothing was connected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast die Verbindung im Browser abgelehnt. Es wurde nichts verbunden."
           }
         }
       }
@@ -9183,12 +9837,32 @@
         }
       }
     },
+    "Your %@ models need a key.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Modelle bei %@ brauchen einen Schlüssel."
+          }
+        }
+      }
+    },
+    "Your Addresses and Subscription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Adressen und dein Abo"
+          }
+        }
+      }
+    },
     "Your RunPod API key": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dein RunPod-API-Key"
+            "value": "Dein RunPod-Schlüssel"
           }
         }
       }
@@ -9235,6 +9909,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Deine Nachricht ist angekommen. Wir können dir per E-Mail antworten."
+          }
+        }
+      }
+    },
+    "Your own GPU needs a RunPod key on this device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine eigene GPU braucht einen RunPod-Schlüssel auf diesem Gerät."
           }
         }
       }
@@ -9380,6 +10064,16 @@
         }
       }
     },
+    "modlight.ai did not accept the request (error %lld). Please try again later.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modlight.ai hat die Anfrage nicht angenommen (Fehler %lld). Bitte versuche es später noch einmal."
+          }
+        }
+      }
+    },
     "modlight.ai did not take the message (error %lld). Please try again later.": {
       "localizations": {
         "de": {
@@ -9396,6 +10090,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "modlight.ai antwortet nicht: %@"
+          }
+        }
+      }
+    },
+    "modlight.cloud answered in a way this version does not understand. Update ModLight and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Version versteht die Antwort von modlight.cloud nicht. Aktualisiere ModLight und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "modlight.cloud does not answer. Check the internet connection and try again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modlight.cloud antwortet nicht. Prüfe die Internetverbindung und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "modlight.cloud does not know this Mac any more. Connect it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "modlight.cloud kennt diesen Mac nicht mehr. Verbinde ihn erneut."
           }
         }
       }
@@ -9450,16 +10174,6 @@
         }
       }
     },
-    "nothing billed for GPUs": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "keine Kosten für Karten"
-          }
-        }
-      }
-    },
     "nothing in use": {
       "localizations": {
         "de": {
@@ -9506,52 +10220,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "aus dem Cache"
-          }
-        }
-      }
-    },
-    "optional": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "optional"
-          }
-        }
-      }
-    },
-    "pi": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "pi"
-          }
-        }
-      }
-    },
-    "pods %@ · API %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pods %1$@ · API %2$@"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "new",
-            "value": "pods %1$@ · API %2$@"
-          }
-        }
-      }
-    },
-    "pods and API models": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pods und API-Modelle"
           }
         }
       }
@@ -9622,16 +10290,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "heute %@"
-          }
-        }
-      }
-    },
-    "until %@": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "bis %@"
           }
         }
       }
@@ -9726,12 +10384,12 @@
         }
       }
     },
-    "• Optional: a Hugging Face token, only for gated models (Settings → Providers → Hugging Face).": {
+    "• Optional: a Hugging Face token, only for gated models (Devices → This Mac → Hugging Face).": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "• Optional: ein Hugging-Face-Token, nur für gesperrte Modelle (Einstellungen → Anbieter → Hugging Face)."
+            "value": "• Freiwillig: ein Hugging-Face-Token, nur für geschützte Modelle (Geräte → Dieser Mac → Hugging Face)."
           }
         }
       }

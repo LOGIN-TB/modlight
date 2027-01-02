@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import { describe, test } from 'node:test'
-import { connectionInfo, language, lookupPublicIp, publicUrl } from '../src/connection-info.ts'
+import { chosenLanguage, connectionInfo, language, lookupPublicIp, parseLanguage, publicUrl } from '../src/connection-info.ts'
 
 const now = new Date('2026-11-24T10:00:00Z')
 const code = { code: 'ABCD-EFGH-JKLM', expiresAt: '2026-11-24T10:30:00Z' }
@@ -32,6 +32,7 @@ describe('connection box', () => {
     assert.match(text, /http:\/\/192\.168\.1\.20:9000 {3}\(your network only, unencrypted\)/)
     assert.match(text, /Public IP 203\.0\.113\.7/)
     assert.match(text, /reverse proxy/)
+    assert.match(text, /forward it to port 9000/)
   })
 
   test('nothing known: says how to find the IP', () => {
@@ -54,6 +55,24 @@ describe('connection box', () => {
     assert.match(de, /gültig 30 Min\./)
     assert.equal(language({ LANG: 'de_DE.UTF-8' }), 'de')
     assert.equal(language({}), 'en')
+  })
+
+  test('language: MODLIGHT_LANG, then the paired app, then the locale, else nobody has chosen', () => {
+    assert.equal(chosenLanguage({ MODLIGHT_LANG: 'en', LANG: 'de_DE.UTF-8' }, 'de'), 'en')
+    assert.equal(chosenLanguage({ MODLIGHT_LANG: '', LANG: 'en_US.UTF-8' }, 'de'), 'de')
+    assert.equal(chosenLanguage({ LANG: 'de_AT.UTF-8' }), 'de')
+    for (const env of [{}, { LANG: 'C.UTF-8' }, { LANG: 'POSIX' }, { MODLIGHT_LANG: '' }]) assert.equal(chosenLanguage(env), null)
+    assert.equal(parseLanguage('de-DE,de;q=0.9,en;q=0.8'), 'de')
+    assert.equal(parseLanguage('fr-FR'), 'en')
+    assert.equal(parseLanguage('*'), null)
+  })
+
+  test('while nobody has chosen, the English box says how to read it in German', () => {
+    const hint = /Auf Deutsch: docker exec abc modlight-info de/
+    assert.match(box({ HOSTNAME: 'abc' }), hint)
+    assert.match(box({ HOSTNAME: 'abc' }), /CONNECTION/)
+    assert.doesNotMatch(box({ HOSTNAME: 'abc', MODLIGHT_LANG: 'en' }), hint)
+    assert.match(box({ HOSTNAME: 'abc' }, { appLanguage: 'de' }), /VERBINDUNG/)
   })
 
   test('public IP lookup: off, ok, garbage, failure', async () => {

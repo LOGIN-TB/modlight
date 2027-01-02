@@ -1,307 +1,261 @@
 import ModlightEngine
 import SwiftUI
 
-/// The first thing the app shows: what is running and what it costs, what to do next, the
-/// models with their main action, and how agents connect. Standard grouped form, no custom glass.
+/// The first thing the app shows. Until a model is there: three steps and nothing else. After that:
+/// what needs the user, what runs, and what it costs. Everything else has its own page.
 struct OverviewView: View {
     @Environment(AppModel.self) private var model
-    @State private var copied: String?
-
-    private var spend: Spend { model.state.spend(on: .now) }
 
     var body: some View {
         Form {
-            nowSection
-            // Models waiting to be taken over go near the top, where they are seen.
-            if model.hasRunpodKey && !model.otherMacsPods.isEmpty { OtherMacsSection() }
-            // Gone once every required step is done; the optional token alone keeps no checklist up.
-            if steps.contains(where: { !$0.done && !$0.optional }) { nextSteps }
-            spendingSection
-            modelsSection
-            if model.hasRunpodKey && model.otherMacsPods.isEmpty { OtherMacsSection() }
-            ForEach(model.servers) { server in ServerOverviewSection(server: server) }
-            connectSection
+            if steps.contains(where: { !$0.done }) { stepsSection }
+            if !model.allModels.isEmpty || model.servers.contains(where: { $0.status != .online }) {
+                let notices = model.notices
+                if !notices.isEmpty {
+                    Section("Needs your attention") { ForEach(notices) { NoticeRow(notice: $0) } }
+                }
+                runningSection
+                costSection
+            }
         }
         .formStyle(.grouped)
         .navigationTitle("Overview")
     }
 
-    // MARK: Now
-
-    @ViewBuilder private var nowSection: some View {
-        Section("Now") {
-            let active = model.allActiveRuns
-            let apiActive = model.activeAPIModels
-            nowTiles
-            if active.isEmpty && apiActive.isEmpty {
-                Label("Nothing is running, so nothing is billed for GPUs.", systemImage: "moon.zzz")
-            }
-            ForEach(apiActive, id: \.model.id) { entry in
-                APIActivityRow(source: entry.source, item: entry.model, inFlight: entry.inFlight)
-            }
-            if !active.isEmpty {
-                ForEach(active, id: \.1.id) { source, item, run in
-                    VStack(alignment: .leading, spacing: 6) {
-                        HStack(spacing: 8) {
-                            PhaseIcon(phase: run.phase)
-                            Text(item.name).font(.headline)
-                            if case .server = source {
-                                Label(model.name(of: source), systemImage: "server.rack").font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            Text(PhaseText.summary(run)).foregroundStyle(.secondary)
-                        }
-                        HStack(spacing: 16) {
-                            if let gpu = run.gpuName { Label(gpu, systemImage: "cpu").labelStyle(.titleAndIcon) }
-                            if let price = run.pricePerHour { Text(Format.perHour(price)) }
-                            if let started = run.startedAt, let price = run.pricePerHour {
-                                Text("\(Format.money(GPUSuggestion.cost(pricePerHour: price, from: started, until: .now))) so far")
-                            }
-                            if let end = run.runUntil { Text("until \(Format.time(end))") }
-                            if run.phase == .ready, let gpu = UsageText.gpu(model.telemetry(item.id)) { Text(gpu) }
-                        }
-                        .font(.callout).foregroundStyle(.secondary)
-                        ModelActions(item: item, run: run)
-                    }
-                    .padding(.vertical, 2)
-                }
-            }
-            let disks = model.allKeptDisks
-            if !disks.isEmpty {
-                LabeledContent {
-                    Text(Format.keptDisk(perHour: disks.perHour, perMonth: disks.perMonth))
-                } label: {
-                    Text("Kept disks of stopped models")
-                    Text(disks.map(\.model.name).joined(separator: ", "))
-                }
-            }
-        }
-    }
-
-    /// The few numbers that matter at a glance: what runs, what it costs now, today, and what is
-    /// left at each per-token provider.
-    private var nowTiles: some View {
-        let apiModels = model.state.models.filter { !$0.isPod }
-        let apiPerHour = apiModels.map { model.apiSummary($0.id).usdPerHour }.reduce(0, +)
-        let pods = model.allActiveRuns.count
-        let providers = ModelProvider.apiProviders.filter { model.hasKey($0) }
-        return MetricGrid(minimumTileWidth: 140) {
-            MetricTile("Running pods", value: "\(pods)", symbol: "cpu",
-                       caption: pods == 0 ? String(localized: "nothing billed for GPUs") : String(localized: "\(Format.perHour(model.totalCostPerHour))"),
-                       tint: .green)
-            MetricTile("Cost per hour now", value: Format.perHour(model.totalCostPerHour + apiPerHour), symbol: "speedometer",
-                       caption: String(localized: "pods and API models"))
-            MetricTile("Today", value: Format.money(spend.todayUsd), symbol: "calendar",
-                       caption: spend.dailyLimitUsd.map { String(localized: "of \(Format.money($0))") } ?? String(localized: "no limit"),
-                       status: CostsView.limitStatus(spend.todayUsd, spend.dailyLimitUsd))
-            ForEach(providers, id: \.self) { provider in
-                if let account = model.account(provider) {
-                    ProviderBalanceTile(provider: provider, account: account,
-                                        perHour: apiModels.filter { $0.provider == provider }.map { model.apiSummary($0.id).usdPerHour }.reduce(0, +))
-                }
-            }
-        }
-        .padding(.vertical, 4)
-    }
-
-    // MARK: Next steps
+    // MARK: First steps
 
     private struct Step: Identifiable {
-        let id: String
+        let id: Int
         let title: LocalizedStringKey
         let detail: LocalizedStringKey
         let done: Bool
-        let optional: Bool
         let action: LocalizedStringKey
         let run: @MainActor () -> Void
     }
 
-    /// Done counts on this Mac or on any paired server: someone who works through a server has
-    /// set up RunPod, added and started a model and connected an agent there.
+    /// Done counts on this Mac or on any server: someone who works through a server has connected a
+    /// provider, added a model and connected an agent there.
     private var steps: [Step] {
         let snapshots = model.servers.compactMap(\.snapshot)
-        let localStarted = model.state.models.contains { model.state.run($0.id).startedAt != nil }
-        let serverStarted = snapshots.contains { s in s.models.contains { s.run($0.id).startedAt != nil || s.run($0.id).podId != nil } }
-        let firstModel = model.state.models.first?.id ?? snapshots.lazy.compactMap(\.models.first?.id).first
-        let apiModelAdded = model.state.models.contains { !$0.isPod } || snapshots.contains { $0.models.contains { !$0.isPod } }
         let agentSeen = model.state.lastClientRequestAt != nil || snapshots.contains { $0.lastClientRequestAt != nil }
         return [
-            Step(id: "runpod", title: "Connect a provider", detail: "RunPod for your own pods, Venice or Hetzner for ready models billed per token.",
-                 done: model.hasAnyProvider || snapshots.contains { s in s.settings.hasRunpodKey || ModelProvider.apiProviders.contains { s.settings.hasKey($0) } }, optional: false,
-                 action: "Set Up…") { model.showingSetup = true },
-            Step(id: "hf", title: "Add a Hugging Face token", detail: "Recommended for pods: downloads are limited more strictly without one, and gated models need it.",
-                 done: model.hasHuggingFaceToken || !model.hasRunpodKey || snapshots.contains { $0.settings.hasHuggingFaceToken }, optional: true,
-                 action: "Open Settings") { model.selection = .settings },
-            Step(id: "model", title: "Add a model", detail: "From Hugging Face for a pod, or a ready one from Venice or Hetzner; ModLight shows the price.",
-                 done: firstModel != nil, optional: false, action: "Add Model…") { model.addModel(to: .local) },
-            Step(id: "start", title: "Start it once in ModLight", detail: "The first start takes 10–25 minutes, longer than an agent waits. Ready models at Venice or Hetzner need no start.",
-                 done: localStarted || serverStarted || apiModelAdded, optional: false, action: "Show Model") {
-                     if let firstModel { model.selection = .model(firstModel) }
-                 },
-            Step(id: "agent", title: "Connect your agent", detail: "Enter the address, key and model name in your coding agent.",
-                 done: agentSeen, optional: false, action: "Show Connection") { model.selection = .connection },
+            Step(id: 1, title: "Connect a provider", detail: "RunPod rents you a GPU by the hour. Venice and Hetzner have ready models, billed by use.",
+                 done: model.canAddAnywhere, action: "Connect…") { model.showingSetup = true },
+            Step(id: 2, title: "Add a model", detail: "ModLight shows what each one costs before you decide.",
+                 done: !model.allModels.isEmpty, action: "Add Model…") { model.addModel() },
+            Step(id: 3, title: "Connect your agent", detail: "Choose your agent and copy the finished text.",
+                 done: agentSeen, action: "Connect Agent…") { model.selection = .agents },
         ]
     }
 
-    /// Only what is still open, with how far along the setup is: done steps say nothing new.
-    private var nextSteps: some View {
-        let all = steps
-        let open = all.filter { !$0.done }
+    private var stepsSection: some View {
+        let next = steps.first { !$0.done }?.id
         return Section {
-            ForEach(open) { step in
-                HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Image(systemName: "circle")
-                        .foregroundStyle(.secondary)
-                        .accessibilityHidden(true)
+            ForEach(steps) { step in
+                HStack(spacing: 12) {
+                    Image(systemName: step.done ? "checkmark.circle.fill" : "\(step.id).circle")
+                        .font(.title2)
+                        .foregroundStyle(step.done ? AnyShapeStyle(.green) : step.id == next ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
+                        .accessibilityLabel(step.done ? Text("Done") : Text("Step \(step.id)"))
                     VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
-                            Text(step.title)
-                            if step.optional { Text("optional").font(.caption).foregroundStyle(.secondary) }
-                        }
-                        Text(step.detail).font(.callout).foregroundStyle(.secondary)
+                        Text(step.title).font(.headline)
+                        if !step.done { Text(step.detail).font(.callout).foregroundStyle(.secondary) }
                     }
                     Spacer()
-                    if isNext(step) {
-                        Button(step.action) { step.run() }.buttonStyle(.borderedProminent)
-                    } else {
-                        Button(step.action) { step.run() }
-                    }
+                    // One clear thing to do: only the next step has a button.
+                    if step.id == next { Button(step.action) { step.run() }.buttonStyle(.borderedProminent) }
                 }
-                .accessibilityElement(children: .combine)
+                .padding(.vertical, 4)
             }
         } header: {
-            HStack {
-                Text("Next steps")
-                Spacer()
-                Text("\(all.count - open.count) of \(all.count) done").font(.callout).foregroundStyle(.secondary)
+            Text("Get started in three steps")
+        }
+    }
+
+    // MARK: Running
+
+    private var runningSection: some View {
+        let active = model.allActiveRuns
+        let answering = model.activeAPIModels
+        return Section("Running now") {
+            if active.isEmpty && answering.isEmpty {
+                HStack {
+                    Label("Nothing is running.", systemImage: "moon.zzz").foregroundStyle(.secondary)
+                    Spacer()
+                    startMenu
+                }
+            }
+            ForEach(active, id: \.1.id) { source, item, run in
+                HStack(spacing: 12) {
+                    Button { model.selection = .model(item.id) } label: {
+                        HStack(spacing: 8) {
+                            PhaseIcon(phase: run.phase)
+                            VStack(alignment: .leading, spacing: 2) {
+                                HStack(spacing: 8) {
+                                    Text(item.name).font(.headline)
+                                    DeviceLabel(source: source)
+                                }
+                                Text(line(run)).font(.callout).foregroundStyle(.secondary)
+                            }
+                            Spacer(minLength: 0)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    ModelActions(item: item, run: run).fixedSize()
+                }
+                .padding(.vertical, 2)
+            }
+            ForEach(answering, id: \.model.id) { entry in
+                APIActivityRow(source: entry.source, item: entry.model, inFlight: entry.inFlight)
             }
         }
     }
 
-    /// The first open, required step gets the prominent button: one clear thing to do.
-    private func isNext(_ step: Step) -> Bool {
-        steps.first { !$0.done && !$0.optional }?.id == step.id
+    private func line(_ run: ModelRun) -> String {
+        var parts = [PhaseText.summary(run)]
+        if let price = run.pricePerHour {
+            parts.append(Format.perHour(price))
+            if let started = run.startedAt {
+                parts.append(String(localized: "\(Format.money(GPUSuggestion.cost(pricePerHour: price, from: started, until: .now))) so far"))
+            }
+        }
+        return parts.joined(separator: " · ")
     }
 
-    // MARK: Spending
+    /// The stopped models that can start right away.
+    @ViewBuilder private var startMenu: some View {
+        let stopped = model.allModels.filter { model.canStart($0.item) && [.stopped, .failed].contains(model.run($0.item.id).phase) }
+        if stopped.count == 1, let only = stopped.first {
+            Button("Start \(only.item.name)…") { model.startingModel = only.item }
+        } else if !stopped.isEmpty {
+            Menu("Start a Model") {
+                ForEach(stopped, id: \.item.id) { entry in
+                    Button(model.servers.isEmpty ? entry.item.name : "\(entry.item.name) · \(model.name(of: entry.source))") { model.startingModel = entry.item }
+                }
+            }
+            .fixedSize()
+        }
+    }
 
-    private var spendingSection: some View {
-        let split = model.spendSplitByDay(in: .local)
-        let byProvider = model.apiSpendByDay(in: .local)
-        let today = CostsView.segments(pods: split[AppModel.todayKey]?.pods ?? 0, api: byProvider[AppModel.todayKey] ?? [:])
-        let monthAPI = byProvider.filter { $0.key.hasPrefix(AppModel.monthKey) }.values
-            .reduce(into: [ModelProvider: Double]()) { sum, day in for (p, usd) in day { sum[p, default: 0] += usd } }
-        let month = CostsView.segments(pods: split.filter { $0.key.hasPrefix(AppModel.monthKey) }.values.map(\.pods).reduce(0, +), api: monthAPI)
+    // MARK: Costs
+
+    private var costSection: some View {
+        let spends = model.sources.map { model.spend(in: $0) }
+        let apiPerHour = model.allModels.filter { !$0.item.isPod }.map { model.apiSummary($0.item.id).usdPerHour }.reduce(0, +)
         return Section {
-            MeterRow("Today", value: spend.todayUsd, limit: spend.dailyLimitUsd, segments: today)
-            MeterRow("This month", value: spend.monthUsd, limit: spend.monthlyLimitUsd, segments: month)
+            MetricGrid(minimumTileWidth: 140) {
+                MetricTile("Right now", value: Format.perHour(model.totalCostPerHour + apiPerHour), symbol: "speedometer")
+                MetricTile("Today", value: Format.money(spends.map(\.todayUsd).reduce(0, +)), symbol: "calendar",
+                           caption: limit(spends, \.dailyLimitUsd), status: status(spends, \.todayUsd, \.dailyLimitUsd))
+                MetricTile("This month", value: Format.money(spends.map(\.monthUsd).reduce(0, +)), symbol: "calendar.badge.clock",
+                           caption: limit(spends, \.monthlyLimitUsd), status: status(spends, \.monthUsd, \.monthlyLimitUsd))
+            }
+            .padding(.vertical, 4)
         } header: {
             HStack {
-                Text(model.servers.isEmpty ? "Spending" : "Spending on this Mac")
+                Text("Costs")
                 Spacer()
-                Button("Costs") { model.selection = .costs }.buttonStyle(.link).font(.callout)
+                Button("Details and Limits") { model.selection = .costs }.buttonStyle(.link).font(.callout)
             }
         }
     }
 
-    // MARK: Models
-
-    @ViewBuilder private var modelsSection: some View {
-        if !model.state.models.isEmpty {
-            Section {
-                ForEach(model.state.models) { item in
-                    let run = model.state.run(item.id)
-                    HStack {
-                        Button { model.selection = .model(item.id) } label: {
-                            ModelRow(item: item, run: run).contentShape(Rectangle())
-                        }
-                        .buttonStyle(.plain)
-                        Spacer()
-                        if !item.isPod {
-                            EmptyView()
-                        } else if run.phase == .stopped || run.phase == .failed {
-                            Button("Start…") { model.startingModel = item }.disabled(!model.hasRunpodKey)
-                        } else if run.phase == .ready || run.phase == .loading {
-                            Button("Stop") { Task { await model.stop(item) } }
-                        } else {
-                            ProgressView().controlSize(.small)
-                        }
-                    }
-                }
-                Button { model.addModel(to: .local) } label: { Label("Add Model…", systemImage: "plus") }
-                    .buttonStyle(.borderless)
-                    .disabled(!model.hasAnyProvider)
-            } header: {
-                Text(model.servers.isEmpty ? "Models" : "Models on this Mac")
-            }
-        }
+    /// "of 20 €" for a single device; several have a limit each, shown with the costs.
+    private func limit(_ spends: [Spend], _ path: KeyPath<Spend, Double?>) -> String? {
+        guard spends.count == 1 else { return spends.contains { $0[keyPath: path] != nil } ? nil : String(localized: "no limit") }
+        return spends[0][keyPath: path].map { String(localized: "of \(Format.money($0))") } ?? String(localized: "no limit")
     }
 
-    // MARK: Connect
-
-    private var connectSection: some View {
-        Section {
-            GatewayStatusBadge()
-            CopyRow(title: "Address", value: model.localBaseURL, copied: $copied)
-            HStack {
-                LabeledContent("API key") { Text(String(repeating: "•", count: 16)).font(.body.monospaced()) }
-                Button(copied == "key" ? "Copied" : "Copy") { Pasteboard.copy(model.gatewayKey ?? ""); copied = "key" }
-            }
-        } header: {
-            HStack {
-                Text("Connect an agent")
-                Spacer()
-                Button("Connection") { model.selection = .connection }.buttonStyle(.link).font(.callout)
-            }
-        }
+    /// The device closest to its limit decides the colour.
+    private func status(_ spends: [Spend], _ spent: KeyPath<Spend, Double>, _ limit: KeyPath<Spend, Double?>) -> MetricStatus {
+        let all = spends.map { CostsView.limitStatus($0[keyPath: spent], $0[keyPath: limit]) }
+        return all.contains(.critical) ? .critical : all.contains(.warning) ? .warning : .normal
     }
 }
 
-/// One server on the overview: whether it answers, its spending against its limits, its models.
-private struct ServerOverviewSection: View {
-    @Environment(AppModel.self) private var model
-    let server: ServerMirror
+// MARK: Notices
+
+/// Something that needs the user, with the one place to settle it.
+struct Notice: Identifiable {
+    let id: String
+    var serious = false
+    let text: String
+    let action: LocalizedStringKey
+    let run: @MainActor () -> Void
+}
+
+extension AppModel {
+    /// Everything that keeps models from working or is about to, most pressing first.
+    var notices: [Notice] {
+        var list: [Notice] = []
+        if case .failed = gatewayStatus {
+            list.append(Notice(id: "gateway", serious: true, text: String(localized: "Agents cannot connect to this Mac: its port is taken."),
+                               action: "Show Device") { self.selection = .device(.local) })
+        }
+        for server in servers {
+            let name = server.entry.name
+            let text: String? = switch server.status {
+            case .online, .connecting: nil
+            case .notPaired: String(localized: "\(name) no longer accepts this Mac.")
+            case .unreachable, .noDevice, .tunnelDown: String(localized: "\(name) cannot be reached.")
+            }
+            if let text { list.append(Notice(id: "server-\(server.id)", serious: true, text: text, action: "Show Device") { self.selection = .device(.server(server.id)) }) }
+        }
+        for source in sources {
+            let spend = spend(in: source)
+            let reached = CostsView.limitStatus(spend.todayUsd, spend.dailyLimitUsd) == .critical || CostsView.limitStatus(spend.monthUsd, spend.monthlyLimitUsd) == .critical
+            let near = CostsView.limitStatus(spend.todayUsd, spend.dailyLimitUsd) == .warning || CostsView.limitStatus(spend.monthUsd, spend.monthlyLimitUsd) == .warning
+            if reached || near {
+                let text = servers.isEmpty
+                    ? (reached ? String(localized: "A spending limit is reached: nothing starts until the next day or month.") : String(localized: "A spending limit is nearly reached."))
+                    : (reached ? String(localized: "\(name(of: source)): a spending limit is reached, nothing starts until the next day or month.")
+                               : String(localized: "\(name(of: source)): a spending limit is nearly reached."))
+                list.append(Notice(id: "limit-\(source)", serious: reached, text: text, action: "Show Costs") { self.selection = .costs })
+            }
+            for entry in ProviderCategory.allCases.flatMap(\.entries) {
+                guard case .provider(let provider) = entry else { continue }
+                let needed = models(in: source).contains { $0.provider == provider }
+                switch ProviderRegistry.status(of: entry, in: source, model: self) {
+                case .warning(let text), .problem(let text):
+                    list.append(Notice(id: "provider-\(source)-\(entry.id)", text: servers.isEmpty ? "\(entry.name): \(text)" : "\(entry.name) · \(name(of: source)): \(text)",
+                                       action: "Show Device") { self.selection = .device(source) })
+                case .notSetUp where needed && (source == .local || source.serverID.flatMap { server($0) }?.snapshot != nil):
+                    list.append(Notice(id: "provider-\(source)-\(entry.id)", serious: true,
+                                       text: servers.isEmpty ? String(localized: "Your \(entry.name) models need a key.")
+                                                             : String(localized: "The \(entry.name) models on \(name(of: source)) need a key."),
+                                       action: "Add Key…") { self.selection = .device(source) })
+                default: break
+                }
+            }
+        }
+        for (_, item) in allModels {
+            if run(item.id).phase == .failed {
+                list.append(Notice(id: "failed-\(item.id)", serious: true, text: String(localized: "\(item.name) could not start."),
+                                   action: "Show Model") { self.selection = .model(item.id) })
+            }
+            if let removes = item.api?.removesAt {
+                list.append(Notice(id: "retires-\(item.id)", text: String(localized: "\(item.provider.displayName) retires \(item.name) on \(removes.formatted(date: .long, time: .omitted))."),
+                                   action: "Show Model") { self.selection = .model(item.id) })
+            }
+        }
+        return list.sorted { $0.serious && !$1.serious }
+    }
+}
+
+private struct NoticeRow: View {
+    let notice: Notice
 
     var body: some View {
-        Section {
-            if server.status != .online { ServerStatusLine(server: server) }
-            if let spend = server.snapshot?.spend {
-                LimitRow(title: "Today", spent: spend.todayUsd, limit: spend.dailyLimitUsd)
-                LimitRow(title: "This month", spent: spend.monthUsd, limit: spend.monthlyLimitUsd)
+        HStack {
+            Label {
+                Text(notice.text).fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: notice.serious ? "exclamationmark.triangle.fill" : "exclamationmark.circle")
+                    .foregroundStyle(notice.serious ? .red : .orange)
             }
-            ForEach(server.models) { item in
-                let run = server.run(item.id)
-                HStack {
-                    Button { model.selection = .model(item.id) } label: {
-                        ModelRow(item: item, run: run).contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    Spacer()
-                    if !item.isPod {
-                        EmptyView()
-                    } else if run.phase == .stopped || run.phase == .failed {
-                        Button("Start…") { model.startingModel = item }.disabled(!server.canStart)
-                    } else if run.phase == .ready || run.phase == .loading {
-                        Button("Stop") { Task { await model.stop(item) } }
-                    } else {
-                        ProgressView().controlSize(.small)
-                    }
-                }
-            }
-            if server.models.isEmpty && server.status == .online {
-                if server.snapshot?.settings.hasRunpodKey == false && server.acceptsAnyAPI != true {
-                    Button("Add the Server's RunPod Key…") { model.selection = .serverSettings(server.id) }
-                } else {
-                    Button { model.addModel(to: .server(server.id)) } label: { Label("Add Model…", systemImage: "plus") }
-                        .buttonStyle(.borderless)
-                }
-            }
-        } header: {
-            HStack {
-                Label(server.entry.name, systemImage: "server.rack")
-                Spacer()
-                Button("Connection") { model.selection = .serverConnection(server.id) }.buttonStyle(.link).font(.callout)
-            }
+            Spacer()
+            Button(notice.action) { notice.run() }
         }
     }
 }
@@ -322,9 +276,7 @@ struct APIActivityRow: View {
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(item.name).font(.headline)
-                        if case .server = source {
-                            Label(model.name(of: source), systemImage: "server.rack").font(.caption).foregroundStyle(.secondary)
-                        }
+                        DeviceLabel(source: source)
                     }
                     Text(line(live)).font(.callout).foregroundStyle(.secondary)
                 }

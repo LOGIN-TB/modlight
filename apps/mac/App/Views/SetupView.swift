@@ -96,7 +96,7 @@ struct SetupView: View {
                 Text("Good first choices for coding:").font(.headline)
                 if model.hasRunpodKey {
                     Text("• A 4-bit build (AWQ, GPTQ or INT4) of a coding model between 7 and 32 billion parameters.")
-                    Text("• Optional: a Hugging Face token, only for gated models (Settings → Providers → Hugging Face).")
+                    Text("• Optional: a Hugging Face token, only for gated models (Devices → This Mac → Hugging Face).")
                 }
                 if model.hasKey(.venice) {
                     Text("• At Venice: a private model that can use tools and is marked for code.")
@@ -120,7 +120,7 @@ struct SetupView: View {
                 Button("Add First Model…") {
                     dismiss()
 
-                    Task { try? await Task.sleep(for: .milliseconds(300)); model.showingAddModel = true }
+                    Task { try? await Task.sleep(for: .milliseconds(300)); model.addModel(to: .local) }
                 }
                 .buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
             }

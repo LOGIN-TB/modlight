@@ -24,7 +24,7 @@ out). The server runs in Docker on Linux (amd64 and arm64), and agents on any sy
 
 *Until 0.14 the name was written Modlight; until 0.12 it was called Podlight.*
 
-> **Status: 0.16.0.** Local mode on the Mac, usable from other computers on your network, and server
+> **Status: 0.17.0.** Local mode on the Mac, usable from other computers on your network, and server
 > mode: a container that keeps models reachable while your Mac is off, controlled from the app. vLLM
 > and llama.cpp (GGUF) on RunPod, Venice's and Hetzner's ready models per token; Claude Code and Codex
 > as well as OpenAI-compatible agents. Built and tested on real RunPod hardware; Venice against its
@@ -51,9 +51,9 @@ to create them. Then:
    one with a kept disk takes about a minute.
    Or choose **Ready model at Venice**: search Venice's catalog (private models by default), see the
    price per million tokens, give it a name. It is ready at once and costs nothing until it is used.
-3. **Connect your agent**: ModLight → Connection shows the address, the key and the model name to
-   copy into any OpenAI-compatible agent. Ready-made configuration for OpenCode, pi, Claude Code and
-   Codex is there for experts.
+3. **Connect your agent**: under Agents, choose the agent and the model and copy the finished text:
+   ready-made for OpenCode, pi, Claude Code and Codex, or address, key and model name for any other
+   OpenAI-compatible agent.
 
 The overview, ModLight's first screen, shows what runs and costs and what to do next.
 
@@ -115,6 +115,8 @@ code, then **Add Server…** in the app.
 Without a public IP or open port, the optional ModLight Cloud subscription makes a server reachable
 from anywhere at `https://<name>.modlight.cloud` through a tunnel the server opens itself
 ([server/README.md](server/README.md#modlight-cloud)).
+It also works for the Mac app itself, while the Mac is awake: off by default, with a key of its own,
+and requests from outside start no pods unless you allow it.
 
 **Hosting per model:** anywhere, EU only, or EU and EEA, optionally Secure Cloud only. RunPod treats
 regions as a preference, so ModLight checks where each pod landed and deletes it if it is outside.
@@ -187,6 +189,7 @@ regions as a preference, so ModLight checks where each pod landed and deletes it
 ```bash
 brew install xcodegen
 cd apps/mac/ModlightEngine && swift test
+../../../tools/wireproxy.sh  # the tunnel program for ModLight Cloud, pinned by checksum
 cd .. && xcodegen generate && open Modlight.xcodeproj
 ```
 

@@ -11,20 +11,26 @@ import NIOCore
 /// page or device could wake a pod at the owner's expense. The `model` field picks the model; a
 /// stopped pod is woken and the request held until it answers (up to the wake wait).
 public struct LocalGateway: Sendable {
+    /// Who a listener is for. ModLight Cloud's tunnel gets one of its own, with its own key and
+    /// fewer rights, so nothing for this Mac is ever reachable through it.
+    public enum Access: Sendable { case device, cloud }
+
     public let port: Int
     /// `127.0.0.1` for this Mac only, `0.0.0.0` for the local network.
     public let host: String
+    private let access: Access
     private let manager: PodManager
     private let keyProvider: @Sendable () -> String?
     private let transport: HTTPTransport
     /// Wait between tries while RunPod's proxy is not yet routing; shorter in tests.
     private let proxyRetryDelay: Duration
 
-    public init(port: Int, host: String = "127.0.0.1", manager: PodManager, transport: HTTPTransport = URLSession.shared,
+    public init(port: Int, host: String = "127.0.0.1", access: Access = .device, manager: PodManager, transport: HTTPTransport = URLSession.shared,
                 proxyRetryDelay: Duration = .seconds(5), key: @escaping @Sendable () -> String?) {
         self.proxyRetryDelay = proxyRetryDelay
         self.port = port
         self.host = host
+        self.access = access
         self.manager = manager
         self.keyProvider = key
         self.transport = transport
@@ -32,10 +38,11 @@ public struct LocalGateway: Sendable {
 
     public var baseURL: URL { URL(string: "http://127.0.0.1:\(port)/v1")! }
 
-    /// Runs until the surrounding task is cancelled. Throws when the port is taken.
-    public func run(onReady: @escaping @Sendable () -> Void = {}) async throws {
+    /// Runs until the surrounding task is cancelled. Throws when the port is taken. `onReady` gets
+    /// the port it listens on, which the system picks for port 0.
+    public func run(onReady: @escaping @Sendable (Int) -> Void = { _ in }) async throws {
         let router = Router()
-        router.middlewares.add(AuthMiddleware(key: keyProvider))
+        router.middlewares.add(AuthMiddleware(access: access, key: keyProvider))
 
         router.get("/v1/models") { _, _ -> Response in
             await manager.clientSeen()
@@ -62,13 +69,14 @@ public struct LocalGateway: Sendable {
         }
 
         router.get("/") { _, _ -> Response in
-            Self.json(200, ["name": "Modlight", "openai_base_url": "http://127.0.0.1:\(port)/v1"])
+            // From outside the name has to do: anyone can ask this without a key.
+            Self.json(200, access == .cloud ? ["name": "ModLight"] : ["name": "Modlight", "openai_base_url": "http://127.0.0.1:\(port)/v1"])
         }
 
         let app = Application(
             router: router,
             configuration: .init(address: .hostname(host, port: port), serverName: "Modlight"),
-            onServerRunning: { _ in onReady() })
+            onServerRunning: { channel in onReady(channel.localAddress?.port ?? port) })
         try await app.run()
     }
 
@@ -133,7 +141,7 @@ public struct LocalGateway: Sendable {
 
         let endpoint: PodEndpoint
         do {
-            endpoint = try await manager.endpoint(forModelNamed: name)
+            endpoint = try await manager.endpoint(forModelNamed: name, fromOutside: access == .cloud)
         } catch let error as ModlightError {
             return Self.response(for: error, model: name, anthropic: anthropic)
         }
@@ -385,6 +393,8 @@ public struct LocalGateway: Sendable {
             return Failure(status: 503, message: "\(model) is still starting. A new pod can take up to 25 minutes (the GPU host downloads the engine and the model); a resumed one about a minute. Try again shortly, or start it in ModLight beforehand.", code: "starting")
         case .wakeDisabled:
             return Failure(status: 503, message: "\(model) is stopped. Start it in ModLight.", code: "stopped")
+        case .wakeFromOutsideDisabled:
+            return Failure(status: 503, message: "\(model) is stopped, and requests from outside may not start it. Start it in ModLight on the Mac, or allow it there under Settings → Network & Access.", code: "stopped")
         case .runpod(let status, let message):
             return Failure(status: 502, message: "RunPod refused (\(status)): \(message.prefix(200))", code: "runpod_error")
         case .keychain(let message):
@@ -452,6 +462,7 @@ public struct LocalGateway: Sendable {
 
 /// Every request needs Modlight's key, as a bearer token or `X-Api-Key`. Compared in constant time.
 struct AuthMiddleware<Context: RequestContext>: RouterMiddleware {
+    var access: LocalGateway.Access = .device
     let key: @Sendable () -> String?
 
     func handle(_ request: Request, context: Context, next: (Request, Context) async throws -> Response) async throws -> Response {
@@ -467,7 +478,9 @@ struct AuthMiddleware<Context: RequestContext>: RouterMiddleware {
         guard Self.constantTimeEqual(given, expected) else {
             // A pause on every wrong key makes guessing slow, which matters once the network can reach us.
             try? await Task.sleep(for: .seconds(1))
-            return LocalGateway.error(401, "Wrong or missing API key. Copy it from ModLight → Connection.", code: "invalid_api_key",
+            let hint = access == .cloud ? "Wrong or missing API key. This address needs the key for agents from anywhere: ModLight → Connection."
+                                        : "Wrong or missing API key. Copy it from ModLight → Connection."
+            return LocalGateway.error(401, hint, code: "invalid_api_key",
                                       anthropic: request.uri.path.hasPrefix("/v1/messages"))
         }
         return try await next(request, context)

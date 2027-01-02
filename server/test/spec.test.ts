@@ -15,6 +15,7 @@ import type { GPUType } from '../src/runpod/types.ts'
 import { costOf, providerFailure, rewriteForProvider, supportsPath, usageFrom } from '../src/providers/api.ts'
 import * as venice from '../src/providers/venice.ts'
 import * as hetzner from '../src/providers/hetzner.ts'
+import { choosePriceList } from '../src/providers/price-list.ts'
 import * as currencyRules from '../src/providers/currency.ts'
 import * as telemetry from '../src/providers/telemetry.ts'
 import { redact } from '../src/diagnostics.ts'
@@ -119,6 +120,7 @@ function run(c: SpecCase): unknown {
       return i.pricing.currency ? c : { usd: c.usd, source: c.source }
     }
     case 'hetznerOffers': return hetzner.hetznerOffers(JSON.parse(readFileSync(specPath(i.catalog), 'utf8')), i.served)
+    case 'hetznerPriceList': return choosePriceList(i.bundled, i.published) === i.bundled ? 'bundled' : 'published'
     case 'countedAccount': return venice.countedAccount(i.spent, i.limit, i.currency)
     case 'redact': return redact(i.text, i.names ?? [])
     case 'ecbRates': return currencyRules.ecbRates(i.xml)

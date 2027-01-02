@@ -1,9 +1,9 @@
 import ModlightEngine
 import SwiftUI
 
-/// The main window: the overview, the models, then Connection, Costs and Settings in the sidebar; the chosen
-/// item beside it. Standard NavigationSplitView and toolbar, so the system draws them in Liquid
-/// Glass; no custom backgrounds behind bars.
+/// The main window: five fixed entries and Settings in the sidebar, however many models and servers
+/// there are, and the chosen page beside it. Standard NavigationSplitView and toolbar, so the system
+/// draws them in Liquid Glass; no custom backgrounds behind bars.
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.openWindow) private var openWindow
@@ -55,78 +55,30 @@ private struct Sidebar: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        @Bindable var model = model
-        List(selection: $model.selection) {
-            Label("Overview", systemImage: "house").tag(SidebarItem.overview)
-            Section(model.servers.isEmpty ? "Models" : "This Mac") {
-                ModelRows(source: .local)
-                Label("Connection", systemImage: "point.3.connected.trianglepath.dotted").tag(SidebarItem.connection)
-                Label("Costs", systemImage: "dollarsign.circle").tag(SidebarItem.costs)
+        // A model's page belongs to Models, a device's page to Devices: the entry stays selected.
+        List(selection: Binding(get: { model.selection?.section }, set: { if let item = $0 { model.selection = item } })) {
+            Section {
+                Label("Overview", systemImage: "house").tag(SidebarItem.overview)
+                Label("Models", systemImage: "cpu").tag(SidebarItem.models)
+                Label("Agents", systemImage: "terminal").tag(SidebarItem.agents)
+                Label("Costs", systemImage: "chart.bar").tag(SidebarItem.costs)
+                Label("Devices", systemImage: "desktopcomputer").tag(SidebarItem.devices)
             }
-            ForEach(model.servers) { server in
-                Section {
-                    if server.status != .online { ServerStatusRow(server: server) }
-                    ModelRows(source: .server(server.id))
-                    Label("Connection", systemImage: "point.3.connected.trianglepath.dotted").tag(SidebarItem.serverConnection(server.id))
-                    Label("Costs", systemImage: "dollarsign.circle").tag(SidebarItem.serverCosts(server.id))
-                    Label("Server Settings", systemImage: "gearshape").tag(SidebarItem.serverSettings(server.id))
-                } header: {
-                    Label(server.entry.name, systemImage: "server.rack")
-                }
-            }
-            Section("ModLight") {
+            Section {
                 Label("Settings", systemImage: "gearshape").tag(SidebarItem.settings)
-                Button { model.showingAddServer = true } label: { Label("Add Server…", systemImage: "plus.circle") }
-                    .buttonStyle(.borderless)
-                    .help("Run models on a ModLight server, so agents can use them while this Mac is off")
             }
         }
         .listStyle(.sidebar)
         .safeAreaBar(edge: .bottom) {
-            VStack(alignment: .leading, spacing: 4) {
-                GatewayStatusBadge()
-                Text("ModLight \(Format.appVersion)").font(.caption2).foregroundStyle(.tertiary)
-                    .textSelection(.enabled)
-            }
-            .padding(.horizontal, 12).padding(.vertical, 8)
+            Text("ModLight \(Format.appVersion)").font(.caption2).foregroundStyle(.tertiary)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12).padding(.vertical, 8)
         }
     }
 }
 
-/// The models of one source, then its Add Model button.
-private struct ModelRows: View {
-    @Environment(AppModel.self) private var model
-    let source: Source
-
-    var body: some View {
-        ForEach(model.models(in: source)) { item in
-            ModelRow(item: item, run: model.run(item.id))
-                .tag(SidebarItem.model(item.id))
-                .contextMenu {
-                    Button(item.isPod ? "Edit…" : "Rename…") { model.editingModel = item }
-                        .disabled(item.isPod && model.run(item.id).phase != .stopped && model.run(item.id).phase != .failed)
-                    if source == .local, !model.servers.isEmpty {
-                        Menu("Hand Over to Server") {
-                            ForEach(model.servers) { server in
-                                Button(server.entry.name) { model.transfer = TransferRequest(serverID: server.id, models: [item.id], forModel: true) }
-                                    .disabled(server.status != .online)
-                            }
-                        }
-                        .disabled(!model.modelsReadyToHandOver.contains { $0.id == item.id })
-                    }
-                }
-        }
-        Button {
-            model.addModel(to: source)
-        } label: {
-            Label("Add Model…", systemImage: "plus")
-        }
-        .buttonStyle(.borderless)
-        .disabled(!model.canAdd(in: source))
-    }
-}
-
-/// A server that does not answer, or no longer accepts this app, says so at the top of its section.
+/// A server that does not answer, or no longer accepts this app, in a few words.
 struct ServerStatusRow: View {
     let server: ServerMirror
 
@@ -138,29 +90,48 @@ struct ServerStatusRow: View {
         case .unreachable:
             Label(server.lastContact.map { String(localized: "Not reachable · as of \(Format.time($0))") } ?? String(localized: "Not reachable"),
                   systemImage: "wifi.exclamationmark").font(.caption).foregroundStyle(.orange)
+        case .noDevice:
+            Label("Not connected to ModLight Cloud", systemImage: "wifi.exclamationmark").font(.caption).foregroundStyle(.orange)
+        case .tunnelDown:
+            Label("Tunnel to ModLight Cloud down", systemImage: "wifi.exclamationmark").font(.caption).foregroundStyle(.orange)
         case .notPaired:
             Label("Pairing revoked", systemImage: "key.slash").font(.caption).foregroundStyle(.red)
         }
     }
 }
 
+/// The chosen section, with a model's or a device's page on top of its list.
 private struct Detail: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        switch model.selection {
+        let section = model.selection?.section ?? .overview
+        NavigationStack(path: Binding(get: { model.selection?.path ?? [] }, set: { path in
+            // A stack on its way out empties its path. That must not undo the jump that replaced it,
+            // for example from a model to its device.
+            guard model.selection?.section ?? .overview == section else { return }
+            model.selection = path.last ?? section
+        })) {
+            page(section)
+                .navigationDestination(for: SidebarItem.self) { page($0) }
+        }
+        // A new stack per section, so nothing slides when the sidebar is used.
+        .id(section)
+    }
+
+    @ViewBuilder private func page(_ item: SidebarItem) -> some View {
+        switch item {
         case .overview: OverviewView()
-        case .model:
-            if let item = model.selectedModel {
+        case .models: ModelListView()
+        case .model(let id):
+            if let item = model.model(id) {
                 if item.isPod { ModelDetailView(item: item) } else { APIModelDetailView(item: item) }
             } else { NoModelView() }
-        case .connection: ConnectionView()
+        case .agents: AgentsView()
         case .costs: CostsView()
-        case .settings: SettingsContent().navigationTitle("Settings")
-        case .serverConnection(let id): ServerConnectionView(serverID: id)
-        case .serverCosts(let id): CostsView(source: .server(id))
-        case .serverSettings(let id): ServerSettingsView(serverID: id)
-        case nil: NoModelView()
+        case .devices: DeviceListView()
+        case .device(let source): DeviceView(source: source)
+        case .settings: GeneralSettings().navigationTitle("Settings")
         }
     }
 }
@@ -170,7 +141,7 @@ struct NoModelView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        if !model.hasAnyProvider {
+        if !model.hasAnyProvider && !model.canAddAnywhere {
             ContentUnavailableView {
                 Label("Connect ModLight to a Provider", systemImage: "key")
             } description: {
@@ -182,36 +153,10 @@ struct NoModelView: View {
             ContentUnavailableView {
                 Label("No Models Yet", systemImage: "cpu")
             } description: {
-                Text("Choose a model from Hugging Face for your own pod, or a ready model at Venice or Hetzner. ModLight shows what it costs.")
+                Text("Choose one from Hugging Face for a rented GPU, or a ready one at Venice or Hetzner. ModLight shows what it costs.")
             } actions: {
-                Button("Add Model…") { model.showingAddModel = true }.buttonStyle(.glassProminent)
+                Button("Add Model…") { model.addModel() }.buttonStyle(.glassProminent)
             }
         }
-    }
-}
-
-/// Whether agents can reach Modlight right now, at the foot of the sidebar.
-struct GatewayStatusBadge: View {
-    @Environment(AppModel.self) private var model
-
-    var body: some View {
-        HStack(spacing: 6) {
-            switch model.gatewayStatus {
-            case .running:
-                Image(systemName: model.gatewayHost == "0.0.0.0" ? "network" : "checkmark.circle.fill")
-                    .foregroundStyle(.green)
-                Text(model.gatewayHost == "0.0.0.0" ? "Reachable on the local network" : "Reachable on this Mac")
-            case .starting:
-                ProgressView().controlSize(.mini)
-                Text("Starting connection…")
-            case .failed:
-                Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
-                Text("Connection unavailable")
-            }
-            Spacer(minLength: 0)
-        }
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .accessibilityElement(children: .combine)
     }
 }

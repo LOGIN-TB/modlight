@@ -17,6 +17,8 @@ import { specPath } from '../src/spec.ts'
 class FakeHetzner {
   requests: Array<{ path: string; auth: string; body: any }> = []
   modelsDown = false
+  /** The price list as modlight.ai publishes it; null is down. */
+  priceList: any = null
   handle = async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     const chunks: Buffer[] = []
     for await (const chunk of req) chunks.push(chunk as Buffer)
@@ -29,6 +31,7 @@ class FakeHetzner {
       res.writeHead(status, { 'content-type': 'text/plain' })
       res.end(value)
     }
+    if (path === '/prices.json') return this.priceList ? plain(200, JSON.stringify(this.priceList)) : plain(404, 'not found')
     if (auth !== 'Bearer hetzner-token') return plain(401, 'unauthorized')
     if (path === '/v1/models') {
       if (this.modelsDown) return plain(503, 'try later')
@@ -57,7 +60,8 @@ function listen(handler: (req: IncomingMessage, res: ServerResponse) => void): P
 }
 
 const MODEL_ID = '7A2B3C4D-0000-4000-8000-00000000BB01'
-const offer = hetznerOffers(JSON.parse(readFileSync(specPath('data/hetzner-models.json'), 'utf8')), null).find((o) => o.providerModelId === 'zai-org/GLM-5.3')!
+const bundled = JSON.parse(readFileSync(specPath('data/hetzner-models.json'), 'utf8'))
+const offer = hetznerOffers(bundled, null).find((o) => o.providerModelId === 'zai-org/GLM-5.3')!
 
 function hetznerModel(): object {
   return {
@@ -76,6 +80,7 @@ describe('Hetzner models on the server', () => {
   let s: Server
   let device = ''
   let client = ''
+  let clock = new Date()
 
   before(async () => {
     hetzner = new FakeHetzner()
@@ -87,9 +92,11 @@ describe('Hetzner models on the server', () => {
 
   beforeEach(async () => {
     hetzner.requests = []
+    hetzner.priceList = null
+    clock = new Date()
     s = await buildServer({
       db: openDatabase(':memory:'), sealer: sealer(randomBytes(32)), wrongKeyDelayMs: 0,
-      manager: { runpodBase: 'http://127.0.0.1:9', apiBaseURL: (p) => (p === 'hetzner' ? `${hetznerURL}/v1` : null) },
+      manager: { now: () => clock, priceListURL: `${hetznerURL}/prices.json`, runpodBase: 'http://127.0.0.1:9', apiBaseURL: (p) => (p === 'hetzner' ? `${hetznerURL}/v1` : null) },
     })
     s.store.setMeta('exchangeRates', JSON.stringify({ usdPerEur: 1.1, date: '2026-12-07' }))
     const code = s.pairing.issue().code
@@ -125,6 +132,42 @@ describe('Hetzner models on the server', () => {
     assert.equal(down.json().error.code, 'provider_unreachable')
     const state = (await admin('GET', '/admin/state')).json()
     assert.deepEqual(state.accounts.hetzner.balances, [{ currency: 'EUR', amount: 10 }])
+  })
+
+  test('published prices reach the catalog and the models without an update', async () => {
+    await admin('PATCH', '/admin/settings', { hetznerApiKey: 'hetzner-token' })
+    const input = async (): Promise<Record<string, number>> => Object.fromEntries((await admin('GET', '/admin/catalog/hetzner')).json()
+      .models.map((m: { providerModelId: string; pricing: { input: number } }) => [m.providerModelId, m.pricing.input]))
+    const model = async () => (await admin('GET', '/admin/state')).json().models.find((m: { id: string }) => m.id.toUpperCase() === MODEL_ID).api
+    assert.deepEqual(await input(), { 'zai-org/GLM-5.3': 0.63, 'BAAI/bge-m3': 0.01, 'Example/Neu-2': 0 })
+    assert.ok(hetzner.requests.filter((r) => r.path === '/prices.json').every((r) => r.auth === ''), 'the token stays away from modlight.ai')
+
+    hetzner.priceList = structuredClone(bundled)
+    hetzner.priceList.pricedAt = '2099-01-01'
+    hetzner.priceList.models[0].pricing.input = 0.5
+    hetzner.priceList.models.push({ id: 'Example/Neu-2', contextTokens: 262144, pricing: { input: 0.2, output: 0.8 } })
+    assert.equal((await input())['zai-org/GLM-5.3'], 0.63, 'a failure is not repeated at once')
+    clock = new Date(clock.getTime() + 6 * 60_000)
+    assert.deepEqual(await input(), { 'zai-org/GLM-5.3': 0.5, 'BAAI/bge-m3': 0.01, 'Example/Neu-2': 0.2 })
+    await input()
+    assert.equal(hetzner.requests.filter((r) => r.path === '/prices.json').length, 2, 'then once an hour')
+
+    // Hetzner down: the model keeps its price and is asked again next time.
+    hetzner.modelsDown = true
+    await s.manager.refreshPrices()
+    hetzner.modelsDown = false
+    assert.equal((await model()).pricing.input, 0.63)
+    await s.manager.refreshPrices()
+    assert.equal((await model()).pricing.input, 0.5)
+    const asked = hetzner.requests.length
+    await s.manager.refreshPrices()
+    assert.equal(hetzner.requests.length, asked, 'once a day is enough')
+
+    // modlight.ai down: the last download stays.
+    hetzner.priceList = null
+    clock = new Date(clock.getTime() + 25 * 3600_000)
+    await s.manager.refreshPrices()
+    assert.equal((await model()).pricing.input, 0.5)
   })
 
   test('requests use the token, are counted in euros, booked in dollars, and errors answer like Modlight', async () => {

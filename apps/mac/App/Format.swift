@@ -117,17 +117,22 @@ enum Format {
 }
 
 /// Error sentences that say what happened and what to do, in the user's language.
+/// "de" or "en", for everything outside the app that it writes commands or files for.
+enum AppLanguage {
+    static var code: String { Bundle.main.preferredLocalizations.first?.hasPrefix("de") == true ? "de" : "en" }
+}
+
 enum Describe {
     static func error(_ error: Error) -> String {
         switch error {
         case let e as ModlightError:
             switch e {
             case .missingRunpodKey:
-                return String(localized: "Add your RunPod API key first (ModLight → Settings → Providers → RunPod).")
+                return String(localized: "Add your RunPod key first (ModLight → Devices → This Mac).")
             case .limitReached(let which):
                 return which == "monthly-limit"
-                    ? String(localized: "The monthly spending limit is reached. Raise it in Settings → Costs & Limits to start again.")
-                    : String(localized: "Today's spending limit is reached. Raise it in Settings → Costs & Limits or start again tomorrow.")
+                    ? String(localized: "The monthly spending limit is reached. Raise it under Costs to start again.")
+                    : String(localized: "Today's spending limit is reached. Raise it under Costs or start again tomorrow.")
             case .noCapacity(let tried):
                 return String(localized: "RunPod has no free card right now (tried: \(tried.joined(separator: ", "))). Try again in a few minutes, or choose \"Fast\" for more card types.")
             case .noSuitableCard:
@@ -136,11 +141,11 @@ enum Describe {
                 return String(localized: "There is no model named \(name).")
             case .runpod(let status, let message):
                 return status == 401
-                    ? String(localized: "RunPod did not accept the API key. Check it in Settings → Providers → RunPod.")
+                    ? String(localized: "RunPod did not accept the key. Check it under Devices → This Mac.")
                     : String(localized: "RunPod refused: \(message)")
             case .notReadyInTime:
                 return String(localized: "The model is still loading. A new pod can take up to 25 minutes; resuming one takes about a minute.")
-            case .wakeDisabled:
+            case .wakeDisabled, .wakeFromOutsideDisabled:
                 return String(localized: "The model is stopped. Start it in ModLight.")
             case .keychain(let message):
                 return String(localized: "ModLight could not use the keychain: \(message)")
@@ -158,7 +163,7 @@ enum Describe {
             case .modelLookup(let message):
                 return String(localized: "Hugging Face could not describe the model, so it cannot be taken over yet: \(message)")
             case .missingProviderKey(let provider):
-                return String(localized: "Add your \(provider.keyName) first (ModLight → Settings → Providers → \(provider.displayName)).")
+                return String(localized: "Add your \(provider.keyName) first (ModLight → Devices → This Mac).")
             case .provider(let failure):
                 return failure.message
             case .unsupportedPath(let path, let provider):
@@ -194,11 +199,62 @@ enum Describe {
         case .unreachable(let message):
             String(localized: "The server does not answer: \(message)")
         case .notPaired:
-            String(localized: "The server no longer accepts this Mac. Pair it again under Server Settings.")
-        case .refused(_, let message, _):
-            message
+            String(localized: "The server no longer accepts this Mac. Remove it under Devices and add it again with a new code.")
+        // What a server says about ModLight Cloud, in the language of this app.
+        case .refused(_, _, "invalid_code"): cloudError(.invalidCode)
+        case .refused(_, _, "subscription_inactive"): cloudError(.subscriptionInactive)
+        case .refused(_, _, "rate_limited"): cloudError(.rateLimited)
+        // Every other reason a server gives comes in English with a code; the app says it itself.
+        case .refused(_, let message, let code):
+            serverReason(code) ?? message
         case .unexpected(let message):
             String(localized: "The server sent an answer ModLight does not understand. Is it a ModLight server of the same version? (\(message))")
+        }
+    }
+
+    /// What a server's error code means, in the app's language; nil for one without a sentence here.
+    private static func serverReason(_ code: String) -> String? {
+        switch code {
+        case "pairing_wrong": String(localized: "This pairing code is not right. Check it, or make a new one on the server with modlight-code.")
+        case "pairing_expired": String(localized: "This pairing code has expired. Make a new one on the server with modlight-code.")
+        case "pairing_used": String(localized: "This pairing code has already been used. Make a new one on the server with modlight-code, or in an app that is already paired.")
+        case "pairing_attempts": String(localized: "Too many wrong attempts. Make a new pairing code on the server with modlight-code.")
+        case "pairing_none": String(localized: "No pairing code is open on the server. Make one there with modlight-code, or in an app that is already paired.")
+        case "name_taken": String(localized: "The server already has a model with this name. Rename one of them first.")
+        case "model_not_found": String(localized: "The server no longer has this model.")
+        case "setup_incomplete": String(localized: "The server has no key for this provider yet. Add it under Devices.")
+        case "spend_limit": String(localized: "The server's spending limit is reached. Raise it under Costs to start again.")
+        case "no_capacity": String(localized: "RunPod has no free card for this model right now. Try again in a few minutes.")
+        case "no_suitable_card": String(localized: "No RunPod card can hold this model with its context. Choose a smaller context or a 4-bit variant.")
+        case "host_busy": String(localized: "The card on the machine of this model's pod is taken right now. The disk with the model is kept, and the server keeps trying for half an hour. You can also start on a new card.")
+        case "starting": String(localized: "The model is still loading. A new pod can take up to 25 minutes; resuming one takes about a minute.")
+        case "still_active": String(localized: "Revoke the access key before deleting it.")
+        default: nil
+        }
+    }
+
+    /// Activating this Mac.
+    static func cloudError(_ error: CloudError) -> String {
+        switch error {
+        case .invalidCode: String(localized: "This activation code is not valid. Copy it again from your account at modlight.ai.")
+        case .subscriptionInactive: String(localized: "The ModLight Cloud subscription is not active. Your account at modlight.ai shows why.")
+        case .rateLimited: String(localized: "Too many attempts from your connection just now. Please try again in 15 minutes.")
+        case .unauthorized: String(localized: "modlight.cloud does not know this Mac any more. Connect it again.")
+        case .unreachable: String(localized: "modlight.cloud does not answer. Check the internet connection and try again.")
+        case .badAnswer: String(localized: "modlight.cloud answered in a way this version does not understand. Update ModLight and try again.")
+        case .keychain: String(localized: "ModLight could not store the keys in the keychain. This Mac was not connected.")
+        }
+    }
+
+    static func cloudLinkError(_ error: CloudLinkError) -> String {
+        switch error {
+        case .unreachable(let message): String(localized: "modlight.ai does not answer: \(message)")
+        case .tooMany: String(localized: "Too many attempts from your connection just now. Please try again in 15 minutes.")
+        case .denied: String(localized: "You declined the connection in the browser. Nothing was connected.")
+        case .expired: String(localized: "The request was not confirmed within 15 minutes. Connect again to get a new one.")
+        case .inactive: String(localized: "The ModLight Cloud subscription is not active. Your account at modlight.ai shows why.")
+        case .refused(let status): String(localized: "modlight.ai did not accept the request (error \(status)). Please try again later.")
+        case .cancelled: String(localized: "Cancelled.")
         }
     }
 

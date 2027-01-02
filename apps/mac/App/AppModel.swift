@@ -4,25 +4,14 @@ import Observation
 import ModlightEngine
 import ServiceManagement
 
-/// What the sidebar shows: each model, then the app's own areas.
-enum SidebarItem: Hashable {
-    case overview
-    case model(UUID)
-    case connection
-    case costs
-    case settings
-    /// Server mode: one server's connection, costs and settings.
-    case serverConnection(UUID)
-    case serverCosts(UUID)
-    case serverSettings(UUID)
-}
-
 /// The app's state and actions, shared by every window and the menu bar.
 @MainActor
 @Observable
 final class AppModel {
     let keychain: KeychainStore
     let manager: PodManager
+    /// ModLight Cloud on this Mac: its listener, its tunnel and the reports to modlight.cloud.
+    let cloud: MacCloud
     let notifier = Notifier()
 
     private(set) var state = ModlightState()
@@ -65,6 +54,12 @@ final class AppModel {
     private var ratesCheckedAt: Date?
     private(set) var hasHuggingFaceToken = false
     private(set) var gatewayKey: String?
+    /// The key for agents from anywhere; nil until this Mac is connected to ModLight Cloud.
+    private(set) var cloudGatewayKey: String?
+    private(set) var cloudTunnel = CloudTunnelStatus()
+    /// Connecting this Mac through the browser, see `connectMacCloud`.
+    var cloudLink: CloudLinkProgress?
+    @ObservationIgnored var cloudLinkTask: Task<Void, Never>?
     enum GatewayStatus: Equatable { case starting, running, failed(String) }
     private(set) var gatewayStatus: GatewayStatus = .starting
     /// The address the gateway listens on right now (127.0.0.1 or 0.0.0.0).
@@ -91,16 +86,37 @@ final class AppModel {
     /// The Modlight servers this app controls, in the order the user added them.
     var servers: [ServerMirror] = []
     var selection: SidebarItem?
+    /// The device whose models the list shows; nil for all.
+    var modelFilter: Source?
+    /// The model chosen on the Agents page.
+    var agentModelID: UUID?
     /// Set by any view that has SwiftUI's openWindow action, so the Dock and the menu bar can
     /// bring the main window back after it was closed.
     var openMainWindow: (() -> Void)?
 
+    /// For the help snapshots: the tunnel's state is a sample.
+    private var showsSampleCloud = false
+    /// When this Mac last asked modlight.cloud whether its address is still its own.
+    var askedAboutMacAddress = Date.distantPast
+    /// Hetzner's models and prices as modlight.ai publishes them.
+    private let hetznerPrices: HetznerPriceList
     private var gatewayTask: Task<Void, Never>?
     private var loops: [Task<Void, Never>] = []
+
+    /// Apart from the user's own data, for trying a build next to the installed ModLight:
+    /// `-ModlightTestData <name>` takes its own folder and its own keychain entries.
+    convenience init(testData name: String?) {
+        guard let name, name.wholeMatch(of: /[a-z0-9-]{1,30}/) != nil else { self.init(); return }
+        let folder = StateStore.defaultURL().deletingLastPathComponent().deletingLastPathComponent().appending(path: "Modlight-test-\(name)")
+        self.init(storeURL: folder.appending(path: "state.json"), keychainService: "io.github.login-tb.modlight.test-\(name)")
+    }
 
     init(storeURL: URL = StateStore.defaultURL(), keychainService: String = "io.github.login-tb.modlight") {
         keychain = KeychainStore(service: keychainService)
         manager = PodManager(store: StateStore(url: storeURL), keychain: keychain)
+        hetznerPrices = HetznerPriceList(file: storeURL.deletingLastPathComponent().appending(path: "hetzner-models.json"))
+        cloud = MacCloud(manager: manager, keychain: keychain, client: CloudClient(base: Self.cloudAPI),
+                         tunnel: CloudTunnel(program: CloudTunnel.bundled), version: Format.appVersion)
         refreshSecrets()
         if gatewayKey == nil {
             let key = "ml-" + PodManager.randomKey()
@@ -137,6 +153,13 @@ final class AppModel {
             while !Task.isCancelled {
                 await self?.reloadState()
                 try? await Task.sleep(for: .seconds(1))
+            }
+        })
+        loops.append(Task { [weak self] in
+            while !Task.isCancelled {
+                guard let self else { return }
+                await self.cloud.tick()
+                try? await Task.sleep(for: .seconds(10))
             }
         })
         // Servers run their own rules; the app only mirrors what they report.
@@ -188,6 +211,11 @@ final class AppModel {
         let live = await manager.apiTelemetryByModel()
         if live.samples != localAPISamples { localAPISamples = live.samples }
         if live.rateLimits != localAPIRateLimits { localAPIRateLimits = live.rateLimits }
+        if !showsSampleCloud {
+            let tunnel = state.cloud == nil ? CloudTunnelStatus() : await cloud.tunnelStatus()
+            if tunnel != cloudTunnel { cloudTunnel = tunnel }
+        }
+        if previous.cloud?.instanceId != state.cloud?.instanceId { refreshSecrets() }
         now = .now
         Format.show(in: state.settings.currency, rates: state.rates)
         syncServers()
@@ -203,15 +231,6 @@ final class AppModel {
         if selection == nil || !isValid(selection) { selection = .overview }
     }
 
-    private func isValid(_ item: SidebarItem?) -> Bool {
-        switch item {
-        case .model(let id): return model(id) != nil || servers.contains { $0.snapshot == nil }
-        case .serverConnection(let id), .serverCosts(let id), .serverSettings(let id): return server(id) != nil
-        case nil: return false
-        default: return true
-        }
-    }
-
     /// Opens the start sheet for a model added with "Add and Start…".
     func addSheetDismissed() {
         guard let id = startAfterAdding else { return }
@@ -224,14 +243,18 @@ final class AppModel {
         return model(id)
     }
 
-    private func refreshSecrets() {
+    func refreshSecrets() {
         hasRunpodKey = keychain.contains(.runpodAPIKey)
         providerKeys = Set(ModelProvider.apiProviders.filter { keychain.contains($0.keychainItem) })
         hasHuggingFaceToken = keychain.contains(.huggingFaceToken)
         gatewayKey = try? keychain.read(.gatewayKey)
+        cloudGatewayKey = try? keychain.read(.cloudGatewayKey)
     }
 
     // MARK: Gateway
+
+    /// For the help snapshots: the connection works, without opening a port.
+    func showGatewayForSnapshots() { gatewayStatus = .running }
 
     var gatewayPort: Int { state.settings.gatewayPort }
     var localBaseURL: String { "http://127.0.0.1:\(gatewayPort)/v1" }
@@ -259,7 +282,7 @@ final class AppModel {
                 if Task.isCancelled { return }
                 do {
                     let gateway = LocalGateway(port: port, host: host, manager: manager, key: { try? keychain.read(.gatewayKey) })
-                    try await gateway.run(onReady: {
+                    try await gateway.run(onReady: { _ in
                         Task { @MainActor in self?.gatewayStatus = .running }
                     })
                     return
@@ -347,7 +370,7 @@ final class AppModel {
 
     /// A client for a per-token provider with this Mac's key, if there is one.
     func client(_ provider: ModelProvider) -> (any APIProviderClient)? {
-        APIProviderClients.client(for: provider, apiKey: try? keychain.read(provider.keychainItem))
+        APIProviderClients.client(for: provider, apiKey: try? keychain.read(provider.keychainItem), priceList: hetznerPrices)
     }
 
     /// Reads a provider's balance. A failure keeps the last answer (it shows its time).
@@ -521,7 +544,7 @@ final class AppModel {
                 try await server.client(keychain).remove(model.id)
                 await server.refresh(keychain)
             }
-            if selection == .model(model.id) { selection = .overview }
+            if selection == .model(model.id) { selection = .models }
         } catch {
             actionError = Describe.error(error)
         }
@@ -719,6 +742,13 @@ final class AppModel {
             await manager.stopAll(reason: "app-quit")
             NSApp.reply(toApplicationShouldTerminate: true)
         }
+    }
+
+    /// Sample data for the help snapshots; never connected to anything.
+    func showCloudForSnapshots(_ tunnel: CloudTunnelStatus, link: CloudLinkProgress? = nil) {
+        showsSampleCloud = true
+        cloudTunnel = tunnel
+        cloudLink = link
     }
 
     // MARK: Login item

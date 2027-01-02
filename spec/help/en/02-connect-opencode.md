@@ -2,28 +2,37 @@
 
 ModLight provides an OpenAI-compatible address. Any coding agent that accepts a custom or OpenAI-compatible provider can use it: OpenCode, Hermes Agent, Cline, Aider, pi, n8n and others.
 
-## Three values
+## Three steps
 
-"Connection" shows the three values every agent needs, each with "Copy":
+Open "Agents" on the left, or click "Connect Agent…" on a model's page.
 
-- **Address:** on this Mac `http://127.0.0.1:7635/v1`. With the local network switched on, the address for other computers appears as well.
-- **API key:** your ModLight key. ModLight refuses every request without it.
-- **Model:** the name you gave the model.
+1. **Choose your agent:** OpenCode, pi, Claude Code, Codex or "Another agent".
+2. **Choose the model.** If the agent does not run on this Mac, also say where: on another computer in your network, or anywhere with ModLight Cloud.
+3. **Copy the finished text.** Address, key and model name are already in it, and ModLight says which file it belongs in.
 
-![The Connection view](screenshots/en/connection.png)
+![The Agents page](screenshots/en/connection.png)
 
-In your agent, choose a custom or OpenAI-compatible provider and enter the three values. "Test Connection" shows whether ModLight answers.
-
-## Configuration files for experts
-
-Some agents want a file instead of a form. Under "Configuration files for experts" ModLight writes them for you:
+"Test Connection" shows whether ModLight answers.
 
 - **OpenCode:** `~/.config/opencode/opencode.json`. The model is called `modlight/<name>` there and is picked with `/models`.
 - **pi:** `~/.pi/agent/models.json`. The model is picked with `/model`.
 - **Claude Code** and **Codex:** a command or function for Terminal, see "Claude Code and Codex".
-- **Environment variables:** `OPENAI_BASE_URL` and `OPENAI_API_KEY`, for example for Aider.
 
-If the file already has content, take over only the entry under `providers`. The files contain your ModLight key, so keep them in your home folder, never in a project repository.
+If the file already has content, take over only the entry under `providers`. The text contains your ModLight key, so keep it in your home folder, never in a project repository.
+
+## Another agent
+
+"Another agent" shows the three values every agent needs, each with "Copy". Choose a custom or OpenAI-compatible provider in your agent and enter them:
+
+- **Address:** on this Mac `http://127.0.0.1:7635/v1`.
+- **Key:** your ModLight key. ModLight refuses every request without it.
+- **Model:** the name you gave the model.
+
+"As environment variables" shows the same as `OPENAI_BASE_URL` and `OPENAI_API_KEY`, for example for Aider.
+
+## Keys
+
+At the bottom of "Agents" are the keys: one for this Mac, and for each ModLight server as many as you create. "Create New…" replaces this Mac's key; the old one stops working at once.
 
 ## Hermes Agent
 

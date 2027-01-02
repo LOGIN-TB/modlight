@@ -17,8 +17,8 @@ packages:
 
 settings:
   base:
-    MARKETING_VERSION: "0.16.0"
-    CURRENT_PROJECT_VERSION: "30"
+    MARKETING_VERSION: "0.17.0"
+    CURRENT_PROJECT_VERSION: "31"
     SWIFT_VERSION: "6.0"
     MACOSX_DEPLOYMENT_TARGET: "26.0"
     ENABLE_HARDENED_RUNTIME: YES
@@ -36,6 +36,12 @@ targets:
       - path: ../../spec/help
         type: folder
         buildPhase: resources
+      # WireGuard for ModLight Cloud, fetched by tools/wireproxy.sh. Signed with the app.
+      - path: Vendor/wireproxy
+        buildPhase:
+          copyFiles:
+            destination: executables
+        attributes: [CodeSignOnCopy]
     dependencies:
       - package: ModlightEngine
       - package: Sparkle

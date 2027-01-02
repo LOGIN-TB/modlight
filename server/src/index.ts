@@ -37,7 +37,7 @@ server.app.log.info(`ModLight server ${VERSION} listening on ${host}:${port}`)
 // MODLIGHT_CLOUD_CODE activates once, before the box, so the box can show the cloud address.
 await server.cloud.autoActivate(env.MODLIGHT_CLOUD_CODE)
 const publicIp = await lookupPublicIp(env)
-console.log(connectionInfo({ env, version: VERSION, port, code, publicIp, cloudUrl: server.cloud.publicUrl() }).join('\n'))
+console.log(connectionInfo({ env, version: VERSION, port, code, publicIp, cloudUrl: server.cloud.publicUrl(), appLanguage: server.settings.language() }).join('\n'))
 
 // Every 10 s while something runs, every 20 s otherwise: re-read RunPod, feed the watchdogs,
 // apply the rules. Without this loop nothing ever stops, so it never gives up on an error.
@@ -61,6 +61,14 @@ const ratesLoop = async (): Promise<void> => {
   setTimeout(ratesLoop, 6 * 3600_000).unref()
 }
 void ratesLoop()
+
+// Prices of ready models, once a day each.
+const pricesLoop = async (): Promise<void> => {
+  if (stopping) return
+  await server.manager.refreshPrices()
+  setTimeout(pricesLoop, 3600_000).unref()
+}
+void pricesLoop()
 
 // Apart from the tick, which can wait minutes on a start: every 10 s, let go of pods RunPod no
 // longer has, so a pod deleted elsewhere does not linger in the app.

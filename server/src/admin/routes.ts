@@ -14,6 +14,7 @@ import { presentedKey } from '../gateway/routes.ts'
 import { CloudError } from '../cloud/client.ts'
 import { activateBody } from '../cloud/model.ts'
 import type { CloudService } from '../cloud/service.ts'
+import { parseLanguage } from '../connection-info.ts'
 import { diagnostics } from '../diagnostics.ts'
 
 // The control API for Modlight apps: pairing, settings, models, runs, client tokens. Every
@@ -72,9 +73,12 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
     const result = pairing.redeem(body.data.code, body.data.deviceName)
     if (!result.ok) {
       await new Promise((resolve) => setTimeout(resolve, delay))
-      return problem(reply, 403, result.reason, 'pairing_refused')
+      return problem(reply, 403, result.reason, result.code)
     }
     audit(deps.db, body.data.deviceName || 'device', 'paired')
+    // What the container prints from now on (modlight-code, modlight-cloud) is in this app's language.
+    const appLanguage = parseLanguage(request.headers['accept-language'])
+    if (appLanguage) settings.setLanguage(appLanguage)
     return { token: result.token, id: result.id, version: VERSION }
   })
 
@@ -116,25 +120,30 @@ export async function registerAdmin(app: FastifyInstance, deps: Deps): Promise<v
       return { ok: true }
     })
 
-    admin.get('/admin/state', async () => ({
-      version: VERSION,
-      serverTime: iso(new Date()),
-      models: store.models(),
-      runs: store.runs(),
-      settings: publicSettings(),
-      spendByDay: store.spendByDay(),
-      spend: manager.spend(),
-      costPerHour: manager.costPerHour(),
-      lastClientRequestAt: store.meta('lastClientRequestAt'),
-      telemetry: manager.latestTelemetry(),
-      balance: manager.balance(),
-      apiUsage: store.apiUsage(),
-      apiUsageByHour: store.apiUsageByHour(),
-      apiTelemetry: manager.apiTelemetry(),
-      veniceAccount: manager.veniceAccount(),
-      accounts: manager.accounts(),
-      cloud: cloud.info(),
-    }))
+    admin.get('/admin/state', async (request) => {
+      // Paired before the server kept a language: the first app that asks decides.
+      const appLanguage = parseLanguage(request.headers['accept-language'])
+      if (appLanguage && !settings.language()) settings.setLanguage(appLanguage)
+      return {
+        version: VERSION,
+        serverTime: iso(new Date()),
+        models: store.models(),
+        runs: store.runs(),
+        settings: publicSettings(),
+        spendByDay: store.spendByDay(),
+        spend: manager.spend(),
+        costPerHour: manager.costPerHour(),
+        lastClientRequestAt: store.meta('lastClientRequestAt'),
+        telemetry: manager.latestTelemetry(),
+        balance: manager.balance(),
+        apiUsage: store.apiUsage(),
+        apiUsageByHour: store.apiUsageByHour(),
+        apiTelemetry: manager.apiTelemetry(),
+        veniceAccount: manager.veniceAccount(),
+        accounts: manager.accounts(),
+        cloud: cloud.info(),
+      }
+    })
 
     admin.get('/admin/settings', async () => publicSettings())
 

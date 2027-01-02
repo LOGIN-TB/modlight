@@ -16,6 +16,8 @@ public enum ModlightError: Error, Sendable, Equatable {
     case notReadyInTime
     /// The model is stopped and waking on request is switched off.
     case wakeDisabled
+    /// The model is stopped and a request through ModLight Cloud may not start pods.
+    case wakeFromOutsideDisabled
     case keychain(String)
     /// Another Mac took this model over (its readable name). Take it back to use it here.
     case managedElsewhere(String)
@@ -754,8 +756,9 @@ public actor PodManager {
 
     // MARK: Gateway
 
-    /// The pod for `name`, woken and waited for if needed.
-    public func endpoint(forModelNamed name: String) async throws -> PodEndpoint {
+    /// The pod for `name`, woken and waited for if needed. A request from outside (through ModLight
+    /// Cloud) wakes one only if the user allowed that, so a lost key cannot start graphics cards.
+    public func endpoint(forModelNamed name: String, fromOutside: Bool = false) async throws -> PodEndpoint {
         let state = await store.current()
         guard let model = state.model(named: name) else { throw ModlightError.unknownModel(name) }
         if !model.isPod { return try apiEndpoint(model, state: state) }
@@ -765,6 +768,7 @@ public actor PodManager {
         let phase = state.run(model.id).phase
         if ![.creating, .loading].contains(phase) {
             guard state.settings.wakeOnRequest else { throw ModlightError.wakeDisabled }
+            guard !fromOutside || state.settings.cloudMayStartPods else { throw ModlightError.wakeFromOutsideDisabled }
             try await start(model.id, until: nil, manual: false)
         }
 

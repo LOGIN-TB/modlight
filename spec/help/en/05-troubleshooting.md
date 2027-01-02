@@ -2,7 +2,7 @@
 
 ## "RunPod does not know this key"
 
-The key was not copied completely, or it was revoked. Create a new one at RunPod and paste it under Settings → Providers → RunPod.
+The key was not copied completely, or it was revoked. Create a new one at RunPod and paste it under Devices → This Mac → RunPod.
 
 ## "No free card at RunPod"
 
@@ -10,7 +10,7 @@ Every suitable card was taken at that moment. Try again in a few minutes, or set
 
 ## "Your card is taken" with a list of pricier cards
 
-Your card was taken and the free ones cost more than a replacement may (Settings → Providers → RunPod → "Another card may cost more by"). Nothing was booked. Choose one of the cards, wait for ModLight to find one within the price, or allow a higher extra cost.
+Your card was taken and the free ones cost more than a replacement may (Devices → This Mac → RunPod → "Another card may cost more by"). Nothing was booked. Choose one of the cards, wait for ModLight to find one within the price, or allow a higher extra cost.
 
 ## The start takes long
 
@@ -18,16 +18,16 @@ A new pod first downloads the engine (about 9 GB), then the model. Then vLLM sta
 
 ## "This model needs a Hugging Face token"
 
-Some publishers release their models only after you agree to their terms. Open the model page on huggingface.co, accept the terms, and add a token with read access under Settings → Providers → Hugging Face.
+Some publishers release their models only after you agree to their terms. Open the model page on huggingface.co, accept the terms, and add a token with read access under Devices → This Mac → Hugging Face.
 
 ## "RunPod placed the pod outside your chosen region"
 
-RunPod treats the chosen region as a preference only. ModLight deleted the pod before it answered anything. Start again; usually the next attempt works. If it keeps happening, allow "EU and EEA" under Settings → Hosting or switch off "Secure Cloud only".
+RunPod treats the chosen region as a preference only. ModLight deleted the pod before it answered anything. Start again; usually the next attempt works. If it keeps happening, allow "EU and EEA" under Devices → This Mac → RunPod or switch off "Secure Cloud only".
 
 ## OpenCode gets no answer
 
-- Check that "Connection" says "Agents on this Mac can connect now."
-- Check that the key in `opencode.json` is current. After "Create New Key" it has to be replaced there.
+- If ModLight shows a notice at the top of "Agents", fix that first.
+- Check that the key in `opencode.json` is current. After "Create New…" it has to be replaced there.
 - Is the model name right? `/v1/models` returns the names ModLight knows.
 
 ## A pod kept running after ModLight closed
@@ -48,4 +48,4 @@ While a model loads, ModLight checks that something happens: the disk fills with
 
 ## Send feedback
 
-Settings → General → "Send Feedback…", also in the Help menu, writes to the makers of ModLight, without an account. For a server, use the button of the same name in its Server Settings. "Attach diagnostics" adds versions, settings, model states and the last errors, without keys, addresses, prompts or the names you gave models. It is off until you tick it, and "What is sent" shows the exact text first. Give an email address only if you would like an answer.
+Settings → "Send Feedback…", also in the Help menu, writes to the makers of ModLight, without an account. For a server, use the button of the same name on its page under "Devices". "Attach diagnostics" adds versions, settings, model states and the last errors, without keys, addresses, prompts or the names you gave models. It is off until you tick it, and "What is sent" shows the exact text first. Give an email address only if you would like an answer.

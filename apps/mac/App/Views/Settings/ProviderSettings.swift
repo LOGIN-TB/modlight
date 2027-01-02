@@ -1,9 +1,9 @@
 import ModlightEngine
 import SwiftUI
 
-// Settings → Providers: a list by category on the left, one provider's details on the right. The
-// same detail view serves this Mac and each server (`source`), so a provider looks the same
-// wherever its key lives. A new provider appears here once `ModelProvider` has a case for it.
+// The providers on a device's page: a row each, and one provider's details in a sheet. The same
+// views serve this Mac and each server (`source`), so a provider looks the same wherever its key
+// lives. A new provider appears here once `ModelProvider` has a case for it.
 
 // MARK: Registry
 
@@ -178,40 +178,6 @@ struct ProviderStatusBadge: View {
 }
 
 // MARK: List and detail
-
-/// Settings → Providers on this Mac: the list beside the chosen provider's details.
-struct ProvidersPane: View {
-    @Environment(AppModel.self) private var model
-    let source: Source
-    @AppStorage("settingsProvider") private var selectedID = ModelProvider.apiProviders[0].rawValue
-
-    private var all: [ProviderEntry] { ProviderCategory.allCases.flatMap(\.entries) }
-    private var selection: Binding<ProviderEntry?> {
-        Binding(get: { all.first { $0.id == selectedID } ?? all.first },
-                set: { if let id = $0?.id { selectedID = id } })
-    }
-
-    var body: some View {
-        HStack(spacing: 0) {
-            List(selection: selection) {
-                ForEach(ProviderCategory.allCases) { category in
-                    Section(category.title) {
-                        ForEach(category.entries) { entry in
-                            ProviderRow(entry: entry, status: ProviderRegistry.status(of: entry, in: source, model: model))
-                                .tag(entry)
-                        }
-                    }
-                }
-            }
-            .listStyle(.sidebar)
-            .frame(width: 220)
-            Divider()
-            if let entry = selection.wrappedValue {
-                ProviderDetailView(entry: entry, source: source).id(entry)
-            }
-        }
-    }
-}
 
 struct ProviderRow: View {
     let entry: ProviderEntry
@@ -435,10 +401,12 @@ struct MonthlyLimitSection: View {
                 LabeledContent("Left", value: Format.money(account?.amount(limit.currency) ?? 0, in: provider.currency))
             }
         } header: {
-            Text("This month")
+            HStack(spacing: 6) {
+                Text("This month")
+                InfoButton("\(provider.displayName) reports no balance. Enter the monthly limit you set for the token in the \(provider.displayName) Console; ModLight counts each request at \(provider.displayName)'s prices and shows what is left. Use with the same token outside ModLight is not counted.")
+            }
         } footer: {
-            Text("\(provider.displayName) reports no balance. Enter the monthly limit you set for the token in the \(provider.displayName) Console; ModLight counts each request at \(provider.displayName)'s prices and shows what is left. Use with the same token outside ModLight is not counted.")
-                .font(.caption).foregroundStyle(.secondary)
+            Text("The limit you set for the token in the \(provider.displayName) Console.").font(.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -500,10 +468,10 @@ struct RunpodOptions: View {
                 }))
                 .disabled(v.region != .anywhere)
             } header: {
-                Text("Hosting for new models")
-            } footer: {
-                Text("Each model keeps its own location; change it under Edit. Secure Cloud runs in certified data centers instead of on community hosts, usually at a higher price. With a region chosen, ModLight uses Secure Cloud only and deletes a pod straight away if it landed outside.")
-                    .font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Text("Hosting for new models")
+                    InfoButton("Each model keeps its own location; change it under Edit. Secure Cloud runs in certified data centers instead of on community hosts, usually at a higher price. With a region chosen, ModLight uses Secure Cloud only and deletes a pod straight away if it landed outside.")
+                }
             }
             Section {
                 Picker("Stop pods without contact after", selection: Binding(get: { v.heartbeat }, set: { m in
@@ -522,10 +490,10 @@ struct RunpodOptions: View {
                     }))
                 }
             } header: {
-                Text("Safety and price")
-            } footer: {
-                Text("Every pod stops itself when it has not heard from ModLight for the set time, for example while this Mac sleeps or the server is down. When the chosen card is taken, ModLight takes another one only up to the set extra cost; above that it asks, or waits for a cheaper card.")
-                    .font(.caption).foregroundStyle(.secondary)
+                HStack(spacing: 6) {
+                    Text("Safety and price")
+                    InfoButton("Every pod stops itself when it has not heard from ModLight for the set time, for example while this Mac sleeps or the server is down. When the chosen card is taken, ModLight takes another one only up to the set extra cost; above that it asks, or waits for a cheaper card.")
+                }
             }
         }
     }
@@ -628,30 +596,31 @@ struct ServerKeyEntry: View {
     }
 }
 
-/// The providers of a server, inside its settings form: one row each, details in a sheet.
-struct ServerProvidersSection: View {
+/// The providers a device uses, as a section of its page; each opens its key, balance and options.
+struct DeviceProvidersSection: View {
     @Environment(AppModel.self) private var model
-    let serverID: UUID
+    let source: Source
     @State private var open: ProviderEntry?
 
     var body: some View {
         Section {
             ForEach(ProviderCategory.allCases.flatMap(\.entries)) { entry in
                 HStack {
-                    ProviderRow(entry: entry, status: ProviderRegistry.status(of: entry, in: .server(serverID), model: model))
+                    ProviderRow(entry: entry, status: ProviderRegistry.status(of: entry, in: source, model: model))
                     Spacer()
-                    Button(ProviderRegistry.hasKey(entry, in: .server(serverID), model: model) ? "Details…" : "Set Up…") { open = entry }
+                    Button(ProviderRegistry.hasKey(entry, in: source, model: model) ? "Details…" : "Set Up…") { open = entry }
                 }
             }
         } header: {
             Text("Providers")
         } footer: {
-            Text("The server starts and pays for its pods and API models with its own keys, stored encrypted on the server.")
+            Text(source == .local ? "This Mac uses these keys for its own models. They stay in its keychain."
+                                  : "The server uses keys of its own, stored encrypted on the server.")
                 .font(.caption).foregroundStyle(.secondary)
         }
         .sheet(item: $open) { entry in
             VStack(spacing: 0) {
-                ProviderDetailView(entry: entry, source: .server(serverID))
+                ProviderDetailView(entry: entry, source: source)
                 Divider()
                 HStack {
                     Spacer()

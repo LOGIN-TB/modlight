@@ -14,6 +14,8 @@ export interface ConnectionInput {
   publicIp: string | null
   /** The ModLight Cloud address while the subscription carries it. */
   cloudUrl?: string | null
+  /** The language of the app that paired with this server (SettingsStore), if one has. */
+  appLanguage?: Lang | null
   now?: Date
 }
 
@@ -68,9 +70,23 @@ const TEXT = {
   },
 } as const
 
-export function language(env: Env): Lang {
-  const chosen = (env.MODLIGHT_LANG ?? env.LANG ?? '').toLowerCase()
-  return chosen.startsWith('de') ? 'de' : 'en'
+/** `de`, `de_DE.UTF-8`, `de-AT` → de; any other language → en; nothing, `C` and `POSIX` → null. */
+export function parseLanguage(value: string | null | undefined): Lang | null {
+  const tag = value?.trim().toLowerCase().split(/[._@,;-]/)[0] ?? ''
+  if (tag === '' || tag === 'c' || tag === 'posix' || tag === '*') return null
+  return tag === 'de' ? 'de' : 'en'
+}
+
+/**
+ * The language someone chose: MODLIGHT_LANG, else the one of the app that paired, else the
+ * container's own locale. Null when nobody has: a container cannot know who reads its log.
+ */
+export function chosenLanguage(env: Env, app: Lang | null = null): Lang | null {
+  return parseLanguage(env.MODLIGHT_LANG) ?? app ?? parseLanguage(env.LC_ALL) ?? parseLanguage(env.LANG)
+}
+
+export function language(env: Env, app: Lang | null = null): Lang {
+  return chosenLanguage(env, app) ?? 'en'
 }
 
 /** An address the app accepts only over https: anything but localhost and private networks. */
@@ -117,7 +133,8 @@ function hostOf(url: string): string {
 export function connectionInfo(input: ConnectionInput): string[] {
   const { env, version, port, code, publicIp } = input
   const now = input.now ?? new Date()
-  const t = TEXT[language(env)]
+  const chosen = chosenLanguage(env, input.appLanguage)
+  const t = TEXT[chosen ?? 'en']
   const hostPort = env.HOST_PORT?.trim() || String(port)
   const container = env.HOSTNAME?.trim() || '<container>'
   const lines: string[] = ['', RULE, `  ${t.title(version)}`, RULE, '', `  ${t.address}`]
@@ -137,7 +154,7 @@ export function connectionInfo(input: ConnectionInput): string[] {
   }
   const httpsPublished = published?.url.startsWith('https://') ?? false
   if (publicIp && !httpsPublished && !cloudUrl) {
-    lines.push('', `    ${t.publicIp(publicIp)}`, ...t.publicHow(String(port)).map((l) => `    ${l}`))
+    lines.push('', `    ${t.publicIp(publicIp)}`, ...t.publicHow(hostPort).map((l) => `    ${l}`))
   }
 
   lines.push('', `  ${t.code}`)
@@ -150,7 +167,10 @@ export function connectionInfo(input: ConnectionInput): string[] {
     lines.push(`    ${t.paired}`, `    ${t.paired2}`)
   }
 
-  lines.push('', `  ${t.steps}`, `  ${t.newCode(container)}`, RULE, '')
+  lines.push('', `  ${t.steps}`, `  ${t.newCode(container)}`)
+  // Nobody has chosen a language yet: the box is in English and says how to read it in German.
+  if (!chosen) lines.push('', `  Auf Deutsch: docker exec ${container} modlight-info de`)
+  lines.push(RULE, '')
   return lines
 }
 

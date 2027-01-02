@@ -12,6 +12,7 @@ import { type APIRateLimit, type APIRequestSample, isoSeconds, WINDOW_MS } from 
 import { API_PROVIDERS, type APIUsage, costOf, providerBaseURL, PROVIDERS } from '../providers/api.ts'
 import { convert, type ExchangeRates, FALLBACK_RATES, fetchRates, toUsd } from '../providers/currency.ts'
 import { HetznerClient } from '../providers/hetzner.ts'
+import { HetznerPriceList } from '../providers/price-list.ts'
 import { type APIAccount, countedAccount, VeniceClient } from '../providers/venice.ts'
 
 // Runs the server's pods: starts them, keeps their watchdogs fed, and stops them when a rule says
@@ -39,6 +40,8 @@ export interface ManagerOptions {
   runpodBase?: string
   /** Where an API provider takes requests; its real address unless a test says otherwise. */
   apiBaseURL?: (provider: ModelProvider) => string | null
+  /** Hetzner's published price list; null uses only the one in the image. */
+  priceListURL?: string | null
   /** Wait between readiness checks while a woken pod starts. */
   wakePollMs?: number
   /** Tries, and the wait between them, to resume a pod whose machine has no free card. */
@@ -93,6 +96,7 @@ export class PodManager {
   private readonly podURL: (podId: string, port: number) => string
   private readonly runpodBase: string | undefined
   private readonly apiBaseURL: (provider: ModelProvider) => string | null
+  private readonly hetznerPrices: HetznerPriceList
   private readonly wakePollMs: number
   private readonly log: (message: string) => void
   private readonly inFlight = new Map<string, number>()
@@ -120,6 +124,7 @@ export class PodManager {
     this.podURL = o.podURL ?? podPlan.proxyURL
     this.runpodBase = o.runpodBase
     this.apiBaseURL = o.apiBaseURL ?? providerBaseURL
+    this.hetznerPrices = new HetznerPriceList(this.store, this.fetchImpl, this.now, o.priceListURL)
     this.wakePollMs = o.wakePollMs ?? 5_000
     this.log = o.log ?? (() => {})
   }
@@ -213,7 +218,7 @@ export class PodManager {
     const info = PROVIDERS[provider]
     const apiKey = key ?? this.settings.secret(info.secret)
     const base = this.apiBaseURL(provider) ?? undefined
-    return provider === 'hetzner' ? new HetznerClient(apiKey, base, this.fetchImpl) : new VeniceClient(apiKey, base, this.fetchImpl)
+    return provider === 'hetzner' ? new HetznerClient(apiKey, base, this.fetchImpl, () => this.hetznerPrices.current()) : new VeniceClient(apiKey, base, this.fetchImpl)
   }
 
   /** A client for Venice with the server's key, or with `key` when checking a new one. */
@@ -262,6 +267,30 @@ export class PodManager {
       this.store.setMeta('exchangeRates', JSON.stringify(await fetchRates(this.fetchImpl, url)))
     } catch (error) {
       this.log(`exchange rate: ${error}`)
+    }
+  }
+
+  /**
+   * Providers change prices now and then: once a day each API model takes the catalog's current
+   * ones, so costs are counted right (index.ts asks every hour). A model whose price is not known
+   * keeps the one entered by hand; a provider that does not answer is asked again next time.
+   */
+  async refreshPrices(): Promise<void> {
+    const stale = this.store.models().filter((m) => m.api && !(this.now().getTime() - Date.parse(m.api.pricedAt) <= 86_400_000))
+    for (const provider of new Set(stale.map((m) => m.provider))) {
+      try {
+        const offers = await this.providerClient(provider).catalog()
+        for (const { id } of stale) {
+          // Read again: the app may have changed the model in the meantime.
+          const model = this.store.model(id)
+          const offer = offers.find((o) => o.providerModelId === model?.api?.providerModelId)
+          if (!model?.api || model.provider !== provider || !offer || offer.traits.includes('unpriced')) continue
+          const { removesAt: _, ...api } = model.api
+          this.save({ ...model, api: { ...api, pricing: offer.pricing, pricedAt: isoSeconds(this.now()), ...(offer.removesAt ? { removesAt: offer.removesAt } : {}) } })
+        }
+      } catch (error) {
+        this.log(`${provider} prices: ${error}`)
+      }
     }
   }
 

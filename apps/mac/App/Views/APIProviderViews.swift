@@ -71,7 +71,7 @@ extension ModelProvider {
     /// One line on what the provider offers, for lists and the setup.
     var tagline: String {
         switch self {
-        case .runpod: String(localized: "Rented GPUs for your own pods, billed per hour.")
+        case .runpod: String(localized: "Rented GPUs for models of your choice, billed per hour.")
         case .venice: String(localized: "Ready models billed per token in US dollars. Private ones keep no data.")
         case .hetzner: String(localized: "Ready models billed per token in euros, hosted in the EU. No prompt or answer is stored.")
         }
@@ -255,15 +255,15 @@ struct PrivacyBadge: View {
 /// "Add Model": a pod for a Hugging Face model, or a ready model at a per-token provider.
 struct AddModelChooser: View {
     @Environment(AppModel.self) private var model
-    let target: Source
     enum Kind: Hashable {
         case pod
         case api(ModelProvider)
     }
+    @State private var target: Source
     @State private var kind: Kind?
 
     init(target: Source, initial: Kind? = nil) {
-        self.target = target
+        _target = State(initialValue: target)
         _kind = State(initialValue: initial)
     }
 
@@ -277,8 +277,20 @@ struct AddModelChooser: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            if !model.servers.isEmpty {
+                // Another device has other keys: start over with what it can run.
+                Picker("Runs on", selection: Binding(get: { target }, set: { target = $0; kind = nil })) {
+                    ForEach(model.sources, id: \.self) { source in
+                        Label(model.name(of: source), systemImage: source == .local ? "desktopcomputer" : "server.rack").tag(source)
+                    }
+                }
+                .pickerStyle(.menu)
+                .fixedSize()
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 20).padding(.top, 14)
+            }
             Picker("Where it runs", selection: Binding(get: { kind ?? defaultKind }, set: { kind = $0 })) {
-                Text("Own pod (RunPod) · per hour").tag(Kind.pod)
+                Text("Own GPU (RunPod) · per hour").tag(Kind.pod)
                 ForEach(ModelProvider.apiProviders, id: \.self) { provider in
                     Text("\(provider.displayName) · per token").tag(Kind.api(provider))
                 }
@@ -289,18 +301,15 @@ struct AddModelChooser: View {
             switch kind ?? defaultKind {
             case .pod:
                 if podPossible {
-                    AddModelSheet(target: target)
+                    AddModelSheet(target: target).id(target)
                 } else {
-                    missing(String(localized: "Pods need a RunPod API key."), action: String(localized: "Add RunPod Key in Setup…")) {
-                        model.showingAddModel = false
-                        model.showingSetup = true
-                    }
+                    missing(String(localized: "Your own GPU needs a RunPod key on this device."))
                 }
             case .api(let provider):
                 if apiPossible(provider) {
-                    AddAPIModelView(provider: provider, target: target).id(provider)
+                    AddAPIModelView(provider: provider, target: target).id([AnyHashable(provider), AnyHashable(target)])
                 } else {
-                    missing(String(localized: "This server has no \(provider.keyName) yet. Add it under the server's settings."), action: nil) {}
+                    missing(String(localized: "\(model.name(of: target)) has no \(provider.keyName) yet."))
                 }
             }
         }
@@ -313,11 +322,15 @@ struct AddModelChooser: View {
         return target == .local ? .api(ModelProvider.apiProviders[0]) : .pod
     }
 
-    private func missing(_ text: String, action: String?, perform: @escaping () -> Void) -> some View {
+    private func missing(_ text: String) -> some View {
         VStack(spacing: 14) {
             Spacer()
             Text(text).foregroundStyle(.secondary)
-            if let action { Button(action, action: perform).buttonStyle(.glassProminent) }
+            Button("Add Key…") {
+                model.showingAddModel = false
+                model.selection = .device(target)
+            }
+            .buttonStyle(.glassProminent)
             Spacer()
             HStack {
                 Spacer()

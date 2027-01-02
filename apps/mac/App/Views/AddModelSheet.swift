@@ -106,7 +106,7 @@ struct AddModelSheet: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text(editing == nil ? "Add Model" : "Edit \(editing?.name ?? "")").font(.title2.weight(.semibold))
-                if case .server = target {
+                if editing != nil, case .server = target {
                     Label("On \(model.name(of: target))", systemImage: "server.rack").font(.callout).foregroundStyle(.secondary)
                 }
             }
@@ -327,7 +327,7 @@ struct AddModelSheet: View {
                     HStack {
                         Link("Open the model page", destination: URL(string: "https://huggingface.co/\(info.repoId)")!)
                         Text("·")
-                        SettingsLink { Text("Add a token in Settings") }.buttonStyle(.link)
+                        Button("Add a token") { dismiss(); model.selection = .device(target) }.buttonStyle(.link)
                     }
                 }
             } icon: { Image(systemName: "lock") }

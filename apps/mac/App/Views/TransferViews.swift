@@ -25,7 +25,8 @@ struct TransferSheet: View {
     @State private var working = false
     @State private var progress: String?
     @State private var errors: [String] = []
-    @State private var movedAny = false
+    /// The last model handed over: its agents have to follow.
+    @State private var moved: UUID?
 
     private var server: ServerMirror? { model.server(request.serverID) }
     private var serverHasKey: Bool { server?.snapshot?.settings.hasRunpodKey == true }
@@ -133,7 +134,7 @@ struct TransferSheet: View {
                 errors.append("\(item.name): \(error)")
             } else {
                 chosen.remove(item.id)
-                movedAny = true
+                moved = item.id
             }
         }
         if errors.isEmpty { finish() }
@@ -141,8 +142,12 @@ struct TransferSheet: View {
 
     private func finish() {
         dismiss()
-        // Agents have to follow the models: the server's Connection page has what they need.
-        model.selection = movedAny ? .serverConnection(request.serverID)
-            : (serverHasKey ? .serverConnection(request.serverID) : .serverSettings(request.serverID))
+        // Agents have to follow the models: the Agents page has what they need.
+        if let moved {
+            model.agentModelID = moved
+            model.selection = .agents
+        } else {
+            model.selection = .device(.server(request.serverID))
+        }
     }
 }
