@@ -2425,12 +2425,12 @@
         }
       }
     },
-    "Basalt was almost five times as fast as llama.cpp in our test with this model. It runs on RTX 50 and RTX PRO Blackwell cards only and loads its own 4-bit file of the model. It is a young engine: if it fails, switch back to Automatic.": {
+    "Basalt was three to five times as fast as llama.cpp in our tests with this model. It runs on RTX 50 and RTX PRO Blackwell cards only and loads its own 4-bit file of the model. It is a young engine: if it fails, switch back to Automatic.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Basalt war in unserem Test mit diesem Modell fast fünfmal so schnell wie llama.cpp. Es läuft nur auf Karten der Reihen RTX 50 und RTX PRO Blackwell und lädt eine eigene 4-Bit-Datei des Modells. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“."
+            "value": "Basalt war in unseren Tests mit diesem Modell drei- bis fünfmal so schnell wie llama.cpp. Es läuft nur auf Karten der Reihen RTX 50 und RTX PRO Blackwell und lädt eine eigene 4-Bit-Datei des Modells. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“."
           }
         }
       }
@@ -8473,12 +8473,12 @@
         }
       }
     },
-    "Strata was about three times as fast as llama.cpp in our test with this model. It is a young engine: if it fails, switch back to Automatic.": {
+    "Strata was two to three and a half times as fast as llama.cpp in our tests with this model, depending on the card. It is a young engine: if it fails, switch back to Automatic.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Strata war in unserem Test mit diesem Modell etwa dreimal so schnell wie llama.cpp. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“."
+            "value": "Strata war in unseren Tests mit diesem Modell je nach Karte zwei- bis dreieinhalbmal so schnell wie llama.cpp. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“."
           }
         }
       }

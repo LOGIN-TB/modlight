@@ -16,15 +16,15 @@ Wie viel Speicher ein Token braucht, liest ModLight aus dem Kopf der GGUF-Datei,
 
 ## Strata und Basalt (experimentell)
 
-Für einige Modelle bietet ModLight beim Anlegen und unter „Bearbeiten …“ das Feld „Engine“ an. Voreingestellt ist „Automatisch“, also llama.cpp oder vLLM. Zur Wahl stehen zwei junge Engines, die in unserem Test deutlich schneller waren. Gemessen am 2. Januar 2027 mit Qwen4-35B-A3B auf einer RTX PRO 6000, je ein Lauf, Token pro Sekunde bei einer einzelnen Anfrage:
+Für einige Modelle bietet ModLight beim Anlegen und unter „Bearbeiten …“ das Feld „Engine“ an. Voreingestellt ist „Automatisch“, also llama.cpp oder vLLM. Zur Wahl stehen zwei junge Engines, die in unseren Tests deutlich schneller waren. Gemessen am 2. Januar 2027 mit Qwen4-35B-A3B auf einer RTX PRO 6000, Token pro Sekunde bei einer einzelnen Anfrage. Basalt lief zweimal, auf zwei verschiedenen Rechnern, daher zwei Werte:
 
-| Engine | Tempo | Karten | Modelle |
-|---|---|---|---|
-| llama.cpp | 165 | fast alle | alle GGUF-Modelle |
-| Strata | 575 | NVIDIA ab der RTX-Generation | Qwen4-35B-A3B als GGUF von unsloth in UD-Q4_K_XL |
-| Basalt | 799 | RTX 50 und RTX PRO Blackwell | Qwen4-35B-A3B |
+| Engine | Code schreiben | Code ändern | Deutscher Text | Karten | Modelle |
+|---|---|---|---|---|---|
+| llama.cpp | 163 | 168 | 163 | fast alle | alle GGUF-Modelle |
+| Strata | 572 | 724 | 430 | NVIDIA ab der RTX-Generation | Qwen4-35B-A3B als GGUF von unsloth in UD-Q4_K_XL |
+| Basalt | 496 und 705 | 910 und 1.262 | 296 und 430 | RTX 50 und RTX PRO Blackwell | Qwen4-35B-A3B |
 
-Auf einer A100 war Strata etwa zweieinhalbmal so schnell wie llama.cpp. Basalt lädt eine eigene 4-Bit-Datei des Modells, egal welche Quantisierung du gewählt hast. Die Qualität der Antworten haben wir nicht verglichen.
+Beide raten die nächsten Wörter voraus. Deshalb sind sie am schnellsten, wenn sich Text wiederholt, etwa beim Ändern von Code. Auf einer A100 war Strata etwa zweieinhalbmal so schnell wie llama.cpp. Basalt lädt eine eigene 4-Bit-Datei des Modells, egal welche Quantisierung du gewählt hast. Die Qualität der Antworten haben wir nicht verglichen.
 
 Beide Engines stammen von kleinen Projekten und ändern sich schnell. ModLight legt deshalb ihre Version fest. Startet ein Modell damit nicht oder antwortet es schlecht, stell die Engine zurück auf „Automatisch“. Nach einem Wechsel lädt der nächste Start das Modell neu herunter, auch wenn es auf der Festplatte behalten wurde.
 

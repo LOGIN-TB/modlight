@@ -16,15 +16,15 @@ ModLight reads how much memory a token needs from the GGUF file's header, withou
 
 ## Strata and Basalt (experimental)
 
-For some models ModLight offers the field "Engine" when you add them and under "Edit…". The preset is "Automatic", which means llama.cpp or vLLM. You can choose between two young engines that were much faster in our test. Measured on 2 January 2027 with Qwen4-35B-A3B on an RTX PRO 6000, one run each, tokens per second for a single request:
+For some models ModLight offers the field "Engine" when you add them and under "Edit…". The preset is "Automatic", which means llama.cpp or vLLM. You can choose between two young engines that were much faster in our tests. Measured on 2 January 2027 with Qwen4-35B-A3B on an RTX PRO 6000, tokens per second for a single request. Basalt ran twice, on two different machines, hence two values:
 
-| Engine | Speed | Cards | Models |
-|---|---|---|---|
-| llama.cpp | 165 | almost all | all GGUF models |
-| Strata | 575 | NVIDIA from the RTX generation on | Qwen4-35B-A3B as GGUF by unsloth in UD-Q4_K_XL |
-| Basalt | 799 | RTX 50 and RTX PRO Blackwell | Qwen4-35B-A3B |
+| Engine | Writing code | Editing code | German text | Cards | Models |
+|---|---|---|---|---|---|
+| llama.cpp | 163 | 168 | 163 | almost all | all GGUF models |
+| Strata | 572 | 724 | 430 | NVIDIA from the RTX generation on | Qwen4-35B-A3B as GGUF by unsloth in UD-Q4_K_XL |
+| Basalt | 496 and 705 | 910 and 1,262 | 296 and 430 | RTX 50 and RTX PRO Blackwell | Qwen4-35B-A3B |
 
-On an A100, Strata was about two and a half times as fast as llama.cpp. Basalt loads its own 4-bit file of the model, whichever quantisation you picked. We did not compare the quality of the answers.
+Both guess the next words ahead, so they are fastest when text repeats, as when editing code. On an A100, Strata was about two and a half times as fast as llama.cpp. Basalt loads its own 4-bit file of the model, whichever quantisation you picked. We did not compare the quality of the answers.
 
 Both engines come from small projects and change quickly, so ModLight pins their version. If a model does not start with one, or answers badly, set the engine back to "Automatic". After a change, the next start downloads the model again, even if it was kept on disk.
 

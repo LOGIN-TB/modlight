@@ -404,8 +404,8 @@ struct AddModelSheet: View {
 
     private var engineNote: String? {
         switch info?.engine {
-        case .strata: String(localized: "Strata was about three times as fast as llama.cpp in our test with this model. It is a young engine: if it fails, switch back to Automatic.")
-        case .basalt: String(localized: "Basalt was almost five times as fast as llama.cpp in our test with this model. It runs on RTX 50 and RTX PRO Blackwell cards only and loads its own 4-bit file of the model. It is a young engine: if it fails, switch back to Automatic.")
+        case .strata: String(localized: "Strata was two to three and a half times as fast as llama.cpp in our tests with this model, depending on the card. It is a young engine: if it fails, switch back to Automatic.")
+        case .basalt: String(localized: "Basalt was three to five times as fast as llama.cpp in our tests with this model. It runs on RTX 50 and RTX PRO Blackwell cards only and loads its own 4-bit file of the model. It is a young engine: if it fails, switch back to Automatic.")
         default: nil
         }
     }
