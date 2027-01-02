@@ -7,7 +7,7 @@ import { options } from '../src/rules/gpuSuggestion.ts'
 import * as hosting from '../src/rules/hosting.ts'
 import * as podPlan from '../src/rules/podPlan.ts'
 import * as scheduler from '../src/rules/scheduler.ts'
-import { failure, anthropicType, looksDegenerate, summarizeEngineLog, systemMessagesAsReminders, type GatewayError } from '../src/gateway/shape.ts'
+import { engineFailureReason, failure, anthropicType, looksDegenerate, summarizeEngineLog, systemMessagesAsReminders, type GatewayError } from '../src/gateway/shape.ts'
 import { MODEL_NAME } from '../src/model.ts'
 import { specPath } from '../src/spec.ts'
 import * as bridge from '../src/gateway/anthropicBridge.ts'
@@ -117,6 +117,8 @@ function run(c: SpecCase): unknown {
     }
     case 'isValidName': return MODEL_NAME.test(i.name)
     case 'summarizeEngineLog': return summarizeEngineLog(i.lines)
+    case 'engineFailureReason': return engineFailureReason(i.lines)
+    case 'freshenedImage': return podPlan.freshenedImage(i.image)
     case 'looksDegenerate': return looksDegenerate(i.text)
     case 'veniceOffers': return venice.offers(JSON.parse(readFileSync(specPath(i.catalog), 'utf8')))
     case 'veniceOffer': return venice.offer(i.entry)

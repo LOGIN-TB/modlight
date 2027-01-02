@@ -13,8 +13,10 @@ import { clouds, StoragePricing } from './hosting.ts'
 
 /** Pinned; v0.28.0 is the version Modlight was measured with. Needs CUDA 13.0 hosts. */
 export const VLLM_IMAGE = 'vllm/vllm-openai:v0.28.0'
-/** `full` carries the Python the watchdog needs. Needs CUDA 12.8 hosts. */
-export const LLAMA_IMAGE = 'ghcr.io/ggml-org/llama.cpp:full-cuda12-b12602'
+const LLAMA_IMAGE_FAMILY = 'ghcr.io/ggml-org/llama.cpp:full-cuda12-'
+/** `full` carries the Python the watchdog needs. Needs CUDA 12.8 hosts. b13043 is the first build
+ * measured with Qwen4; before a newer one, look at llama.cpp issue 34920 (see PodPlan.swift). */
+export const LLAMA_IMAGE = `${LLAMA_IMAGE_FAMILY}b13043`
 export const ENGINE_PORT = 8000
 export const WATCHDOG_PORT = 8001
 /** Extra time past "Läuft bis" before the pod's own deadline fires. */
@@ -25,6 +27,12 @@ export const minCudaVersion = (engine: InferenceEngine): string => (engine === '
 
 const script = (name: string): string => readFileSync(specPath(`pod/${name}`)).toString('base64')
 export const POD_SCRIPTS = { watchdog: script('watchdog.py'), boot: script('boot.sh') }
+
+/** A stopped pod also keeps its engine image. This version's llama.cpp when the pod has another build
+ * of the same image (same CUDA on the host); null when nothing changes. */
+export function freshenedImage(image: string | null | undefined): string | null {
+  return image?.startsWith(LLAMA_IMAGE_FAMILY) && image !== LLAMA_IMAGE ? LLAMA_IMAGE : null
+}
 
 export interface RequestOptions {
   podKey: string

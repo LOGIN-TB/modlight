@@ -186,7 +186,7 @@ struct SpecCaseTests {
             }
         case "gpuOptions", "podChoices", "podRequest", "hostingClouds", "needsPlacementCheck", "hostingAllows",
              "mayHaveCapacity", "dataCenterIds", "storagePricing", "systemMessagesAsReminders", "gatewayError",
-             "isValidName", "summarizeEngineLog", "looksDegenerate", "priceGuard",
+             "isValidName", "summarizeEngineLog", "engineFailureReason", "freshenedImage", "looksDegenerate", "priceGuard",
              "veniceOffers", "veniceOffer", "apiCost", "apiUsage", "apiForward", "apiPathSupported",
              "providerFailure", "veniceAccount", "hetznerOffers", "hetznerPriceList", "countedAccount", "ecbRates", "convertCurrency", "redact",
              "anthropicRequest", "anthropicResponse", "anthropicStream", "anthropicError", "anthropicTokenEstimate",

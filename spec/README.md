@@ -11,9 +11,9 @@ against each other.
 | `cases/scheduler-modlight.json` | "Läuft bis" (`run-until`), wake refused at a spend limit (`admitWake`), the schedule (`scheduleWindow`: start ahead, always on, held after a stop, retries). 35 cases. | Swift and the server |
 | `cases/capacity.json` | VRAM need, context and concurrency per card, card support for FP8/NVFP4. 91 cases. | Swift and the server |
 | `cases/gpu-suggest.json` | Which cards are offered for a model, best first per goal, under each hosting policy. | Recorded from Swift (0.3.2); Swift and the server |
-| `cases/pod-plan.json` | The pod request (image, env, disks, command) and the order of cards tried. | Recorded from Swift; Swift and the server |
+| `cases/pod-plan.json` | The pod request (image, env, disks, command), the order of cards tried, the image a stopped pod resumes with. | Recorded from Swift; Swift and the server |
 | `cases/hosting.json` | Regions, Secure Cloud, placement check, data centers to request, storage prices. | Recorded from Swift; Swift and the server |
-| `cases/gateway.json` | System entries rewritten for the Messages API, error status and codes, the served-name rule, the engine-log summary. | Recorded from Swift; Swift and the server |
+| `cases/gateway.json` | System entries rewritten for the Messages API, error status and codes, the served-name rule, the engine-log summary, whether a dead engine was the machine's fault. | Recorded from Swift; Swift and the server |
 | `cases/anthropic-bridge.json` | Anthropic Messages ⇄ Chat Completions for per-token providers without `/messages` (Venice): the request, the response, the stream events, errors, the `count_tokens` estimate. 41 cases. | Written by hand (0.11.0); Swift and the server |
 | `cases/kv-profile.json`, `cases/gguf.json` | KV cache per token from `config.json` or a GGUF header; GGUF quantisations. | Planning, done in the app only (`status: swift`) |
 | `cases/telemetry.json` | What the pod's watchdog reads from `nvidia-smi` and the engine's `/metrics` (requests, KV cache, token rates). | Parsed in the pod only (`status: pod`), run by `tools/test_watchdog.py`; the app and the server store and show the result |

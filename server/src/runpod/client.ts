@@ -112,6 +112,11 @@ export class RunpodClient {
     await this.call('PATCH', `/v2/pods/${encodeURIComponent(id)}`, { env })
   }
 
+  /** Replaces a stopped pod's image; the kept disk stays. */
+  async updateImage(id: string, image: string): Promise<void> {
+    await this.call('PATCH', `/v2/pods/${encodeURIComponent(id)}`, { image })
+  }
+
   action(id: string, action: 'start' | 'stop' | 'restart' | 'terminate'): Promise<Pod> {
     return this.call('POST', `/v2/pods/${encodeURIComponent(id)}/action`, { action })
   }

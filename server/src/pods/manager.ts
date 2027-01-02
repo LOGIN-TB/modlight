@@ -518,6 +518,8 @@ export class PodManager {
         // Resume with this version's start script and watchdog, not the ones it was made with.
         const fresh = pod.env ? podPlan.freshenedEnv(pod.env, runUntil) : null
         if (fresh) await client.updateEnv(run.podId, fresh).catch(() => {})
+        const image = podPlan.freshenedImage(pod.image)
+        if (image) await client.updateImage(run.podId, image).catch(() => {})
         const resumed = await this.resumeWaitingForHost(client, run.podId)
         this.markStarted(id, resumed, runUntil, manual, true, windowEnd !== null)
         return

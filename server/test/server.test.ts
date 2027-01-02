@@ -8,7 +8,7 @@ import { after, before, beforeEach, describe, test } from 'node:test'
 import { buildServer, type Server } from '../src/app.ts'
 import { sealer } from '../src/crypto.ts'
 import { openDatabase } from '../src/store/db.ts'
-import { POD_SCRIPTS } from '../src/rules/podPlan.ts'
+import { LLAMA_IMAGE, POD_SCRIPTS } from '../src/rules/podPlan.ts'
 
 // The server end to end, against a fake RunPod and a fake pod (engine on one port, watchdog on
 // another). Nothing here reaches the internet.
@@ -16,7 +16,7 @@ import { POD_SCRIPTS } from '../src/rules/podPlan.ts'
 interface Recorded { method: string; path: string; body: any }
 
 interface FakeRunpodPod {
-  id: string; name: string; status: string; cost: number; dataCenterId: string | null; env: Record<string, string>
+  id: string; name: string; status: string; cost: number; dataCenterId: string | null; env: Record<string, string>; image?: string
   gpu?: { id: string; count: number }; disk?: number; mounts?: { persistent?: { size: number } }
 }
 
@@ -69,7 +69,7 @@ class FakeRunPod {
         return json(400, { detail: 'There are no longer any instances available with the requested specifications.', status: 400 })
       }
       const id = `pod${++this.counter}`
-      const pod: FakeRunpodPod = { id, name: body.name, status: 'RUNNING', cost: 0.86, dataCenterId: this.dataCenterId, env: body.env }
+      const pod: FakeRunpodPod = { id, name: body.name, status: 'RUNNING', cost: 0.86, dataCenterId: this.dataCenterId, env: body.env, image: body.image }
       this.pods.set(id, pod)
       return json(201, pod)
     }
@@ -78,7 +78,7 @@ class FakeRunPod {
       const pod = this.pods.get(match[1]!)
       if (!pod) return json(404, { error: 'pod not found' })
       if (req.method === 'DELETE') { this.pods.delete(pod.id); return json(204, undefined) }
-      if (req.method === 'PATCH') { if (body.env) pod.env = body.env; if (body.name) pod.name = body.name; return json(200, pod) }
+      if (req.method === 'PATCH') { if (body.env) pod.env = body.env; if (body.name) pod.name = body.name; if (body.image) pod.image = body.image; return json(200, pod) }
       if (match[2]) {
         if (body.action === 'start' && this.hostBusyFor > 0) {
           this.hostBusyFor--
@@ -541,12 +541,14 @@ describe('Modlight server', () => {
     assert.ok(key)
     // As made by an older version.
     stopped.env = { ...stopped.env, MODLIGHT_BOOT_B64: 'old', MODLIGHT_WATCHDOG_B64: 'old' }
+    stopped.image = 'ghcr.io/ggml-org/llama.cpp:full-cuda12-b12602'
     assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, {})).statusCode, 200)
     const patch = runpod.requests.find((r) => r.method === 'PATCH' && r.path === `/v2/pods/${podId}`)
     assert.ok(patch, 'the env is replaced before the resume')
     assert.equal(runpod.pods.get(podId)!.env.MODLIGHT_BOOT_B64, POD_SCRIPTS.boot)
     assert.equal(runpod.pods.get(podId)!.env.MODLIGHT_WATCHDOG_B64, POD_SCRIPTS.watchdog)
     assert.equal(runpod.pods.get(podId)!.env.MODLIGHT_API_KEY, key, 'the rest stays')
+    assert.equal(runpod.pods.get(podId)!.image, LLAMA_IMAGE, 'and with this version\'s llama.cpp')
     assert.equal(runpod.pods.get(podId)!.status, 'RUNNING')
   })
 

@@ -1,4 +1,4 @@
-"""Tests for the pod's dead-man switch (spec/pod/watchdog.py).
+"""Tests for the pod's dead-man switch (spec/pod/watchdog.py) and start script (spec/pod/boot.sh).
 
 Runs the real watchdog against a fake RunPod API on localhost, with the timings shortened, and
 checks that it stops the pod in each case it must, and only then. Standard library only:
@@ -9,6 +9,7 @@ import http.client, importlib.util, json, os, shutil, socket, stat, subprocess, 
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 WATCHDOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "spec", "pod", "watchdog.py")
+BOOT = os.path.join(os.path.dirname(WATCHDOG), "boot.sh")
 
 
 def free_port():
@@ -405,6 +406,107 @@ class TextOnlyCheckTest(unittest.TestCase):
         out = subprocess.run([sys.executable, "-I", WATCHDOG, "text-only-check", "org/model"], env=env,
                              capture_output=True, text=True, timeout=30)
         self.assertEqual(out.stdout.strip(), "0")
+
+
+@unittest.skipUnless(shutil.which("cc"), "needs a C compiler for the fake CUDA library")
+class BootGpuCheckTest(unittest.TestCase):
+    """boot.sh asks CUDA for the card before it starts the engine. Runs the real script with its files
+    in a folder of its own, against a fake libcuda, a fake engine and a `sleep` that only takes notes."""
+    CUDA = r"""
+    #include <stdio.h>
+    #include <stdlib.h>
+    #include <unistd.h>
+    /* FAKE_CUINIT: what each call in turn answers, one character each, the last one from then on:
+       0 works, n not ready (802), h hangs. Every try is a new process, so calls are counted in a file. */
+    int cuInit(unsigned flags) {
+        const char *plan = getenv("FAKE_CUINIT"); FILE *f = fopen(getenv("FAKE_CALLS"), "a+");
+        fputc('x', f); fflush(f); fseek(f, 0, SEEK_END); long n = ftell(f) - 1; fclose(f);
+        for (long i = 0; i < n && plan[1]; i++) plan++;
+        if (*plan == 'h') kill(getpid(), 14);  /* as the alarm would, without the wait */
+        return *plan == 'n' ? 802 : 0;
+    }
+    int cuDeviceGetCount(int *count) { *count = atoi(getenv("FAKE_COUNT")); return 0; }
+    int cuGetErrorString(int code, const char **text) { *text = "system not yet initialized"; return 0; }
+    """
+
+    @classmethod
+    def setUpClass(cls):
+        cls.shared = tempfile.mkdtemp()
+        cls.addClassCleanup(shutil.rmtree, cls.shared)
+        source, cls.library = os.path.join(cls.shared, "cuda.c"), os.path.join(cls.shared, "libcuda.so.1")
+        with open(source, "w") as f: f.write("#include <signal.h>\n" + cls.CUDA)
+        subprocess.run(["cc", "-shared", "-fPIC", "-o", cls.library, source], check=True)
+
+    def boot(self, cuinit="0", count=1, engine="llamacpp", library=None, **env):
+        """Runs boot.sh to its end. Returns the engine log, the exit file, the sleeps and the engine's arguments."""
+        home = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, home)
+        path = lambda name: os.path.join(home, name)
+        def read(name):
+            try:
+                with open(path(name)) as f: return f.read()
+            except OSError: return None
+        with open(BOOT) as f: script = f.read().replace("/tmp/modlight-", home + "/modlight-")
+        with open(path("boot.sh"), "w") as f: f.write(script)
+        os.mkdir(path("bin"))
+        for name, text in {"sleep": f'echo "$1" >> {home}/sleeps', "llama-server": f'echo "$@" > {home}/engine; exit 3',
+                           "vllm": f'echo "$@" > {home}/engine; exit 3'}.items():
+            with open(path(f"bin/{name}"), "w") as f: f.write(f"#!/bin/sh\n{text}\n")
+            os.chmod(path(f"bin/{name}"), 0o755)
+        full = dict(os.environ, PATH=f"{home}/bin:{os.environ['PATH']}", MODLIGHT_ENGINE=engine, MODLIGHT_MODEL="Org/M", MODLIGHT_QUANT="Q4_K_M",
+                    MODLIGHT_API_KEY="gw", MODLIGHT_SERVED_NAME="m", MODLIGHT_MAX_LEN="4096", MODLIGHT_TEXT_ONLY="0",
+                    MODLIGHT_WATCHDOG_B64="", MODLIGHT_CUDA_LIBRARY=library or self.library,
+                    FAKE_CUINIT=cuinit, FAKE_COUNT=str(count), FAKE_CALLS=path("calls"), **env)
+        subprocess.run(["bash", path("boot.sh")], env=full, capture_output=True, timeout=60)
+        return read("modlight-engine.log"), (read("modlight-engine.exit") or "").strip(), (read("sleeps") or "").split(), read("engine")
+
+    def test_a_usable_card_starts_the_engine_at_once(self):
+        for engine in ("llamacpp", "vllm"):
+            log, code, sleeps, args = self.boot(engine=engine)
+            self.assertIn("GPU check: ok 1", log)
+            self.assertIn("Org/M", args)
+            self.assertEqual((code, sleeps), ("3", ["900"]), "the engine's own exit code, no waiting before")
+
+    def test_several_cards(self):
+        log, _, _, args = self.boot(count=4, MODLIGHT_TP="4")
+        self.assertIn("GPU check: ok 4", log)
+        self.assertIn("-sm layer", args)
+
+    def test_a_host_that_keeps_its_card_ends_the_start(self):
+        for engine in ("llamacpp", "vllm"):
+            log, code, sleeps, args = self.boot(cuinit="n", engine=engine)
+            self.assertIsNone(args, "nothing is downloaded")
+            # About a minute of tries, then the container waits for the watchdog.
+            self.assertEqual((code, sleeps), ("1", ["10"] * 6 + ["900"]))
+            self.assertIn("no CUDA-capable device usable on this host", log.splitlines()[-1])
+            self.assertIn("system not yet initialized (802)", log.splitlines()[-1])
+
+    def test_no_card_at_all_ends_the_start(self):
+        log, code, _, args = self.boot(count=0)
+        self.assertEqual((code, args), ("1", None))
+        self.assertIn("0 cards", log)
+
+    def test_a_card_that_comes_late_is_waited_for(self):
+        log, _, sleeps, args = self.boot(cuinit="nn0")
+        self.assertIn("GPU check: ok 1", log)
+        self.assertIsNotNone(args)
+        self.assertEqual(sleeps, ["10", "10", "900"])
+
+    def test_without_an_answer_the_engine_starts(self):
+        log, _, sleeps, args = self.boot(library="/nonexistent/libcuda.so.1")
+        self.assertIn("GPU check: skipped, no libcuda.so.1", log)
+        self.assertIsNotNone(args)
+        self.assertEqual(sleeps, ["900"])
+        log, _, sleeps, args = self.boot(cuinit="h")  # cuInit hangs until the alarm ends the try
+        self.assertIn("GPU check: no answer", log)
+        self.assertIsNotNone(args)
+        self.assertEqual(sleeps, ["900"])
+
+    def test_the_apps_copy_is_the_same(self):
+        for name in ("boot.sh", "watchdog.py"):
+            pod = os.path.join(os.path.dirname(BOOT), name)
+            copy = os.path.join(os.path.dirname(BOOT), "..", "..", "apps", "mac", "ModlightEngine", "Sources", "ModlightEngine", "Resources", name)
+            with open(pod, "rb") as a, open(copy, "rb") as b: self.assertEqual(a.read(), b.read(), name)
 
 
 if __name__ == "__main__":

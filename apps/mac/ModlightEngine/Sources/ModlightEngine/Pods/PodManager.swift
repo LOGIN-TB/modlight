@@ -260,6 +260,9 @@ public actor PodManager {
                 if let env = pod.env, let fresh = PodPlan.freshenedEnv(env, runUntil: runUntil) {
                     try? await client.updateEnv(pod: podId, to: fresh)
                 }
+                if let image = PodPlan.freshenedImage(pod.image) {
+                    try? await client.updateImage(pod: podId, to: image)
+                }
                 let resumed = try await resumeWaitingForHost(client, podId)
                 try await markStarted(id, pod: resumed, runUntil: runUntil, manual: manual, resumed: true, scheduled: windowEnd != nil)
                 return
@@ -1397,8 +1400,9 @@ public actor PodManager {
     /// `gpu-unusable` when the pod's machine could not use its card at all (CUDA failed before the
     /// model was touched; seen on an RTX PRO 6000 host where the same model ran on a B200), else
     /// `engine-exited`. The first is the machine's fault, so the remedy is another machine.
+    /// boot.sh says "no CUDA-capable device"; the last two are llama.cpp's own words.
     static func engineFailureReason(_ lines: [String]) -> String {
-        let pattern = #"(CUDA unknown error|no CUDA-capable device|CUDA driver version is insufficient|NVIDIA driver on your system is too old|Failed to get device capability|cudaErrorNoDevice|CUDA error: initialization error)"#
+        let pattern = #"(CUDA unknown error|no CUDA-capable device|CUDA driver version is insufficient|NVIDIA driver on your system is too old|Failed to get device capability|cudaErrorNoDevice|CUDA error: initialization error|failed to initialize CUDA|no usable GPU found)"#
         return lines.contains { $0.range(of: pattern, options: .regularExpression) != nil } ? "gpu-unusable" : "engine-exited"
     }
 

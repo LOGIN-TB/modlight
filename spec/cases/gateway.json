@@ -726,8 +726,86 @@
         "text" : ""
       },
       "title" : "Start test answer: empty"
+    },
+    {
+      "expected" : "gpu-unusable",
+      "function" : "engineFailureReason",
+      "id" : "engine-failure-llama-cuda-init",
+      "input" : {
+        "lines" : [
+          "ggml_cuda_init: failed to initialize CUDA: system not yet initialized"
+        ]
+      },
+      "title" : "llama.cpp on a host that does not hand over its card (community A100 SXM, 2027-01-02)"
+    },
+    {
+      "expected" : "gpu-unusable",
+      "function" : "engineFailureReason",
+      "id" : "engine-failure-llama-no-gpu",
+      "input" : {
+        "lines" : [
+          "warning: no usable GPU found, --gpu-layers option will be ignored"
+        ]
+      },
+      "title" : "llama.cpp found no card: it would compute on the processor"
+    },
+    {
+      "expected" : "gpu-unusable",
+      "function" : "engineFailureReason",
+      "id" : "engine-failure-boot-check",
+      "input" : {
+        "lines" : [
+          "[modlight] the card is not usable yet, trying again for a minute",
+          "[modlight] no CUDA-capable device usable on this host, engine not started (cuInit: system not yet initialized (802))"
+        ]
+      },
+      "title" : "the start script's own check ended the start before the engine"
+    },
+    {
+      "expected" : "gpu-unusable",
+      "function" : "engineFailureReason",
+      "id" : "engine-failure-vllm",
+      "input" : {
+        "lines" : [
+          "RuntimeError: CUDA unknown error - this may be due to an incorrectly set up environment"
+        ]
+      },
+      "title" : "vLLM on a machine whose card fails (RTX PRO 6000, 2026-11-23)"
+    },
+    {
+      "expected" : "engine-exited",
+      "function" : "engineFailureReason",
+      "id" : "engine-failure-late-card",
+      "input" : {
+        "lines" : [
+          "[modlight] the card is not usable yet, trying again for a minute",
+          "[modlight] GPU check: ok 1",
+          "torch.OutOfMemoryError: CUDA out of memory."
+        ]
+      },
+      "title" : "a card that came late is not blamed for what the engine says afterwards"
+    },
+    {
+      "expected" : "engine-exited",
+      "function" : "engineFailureReason",
+      "id" : "engine-failure-pre-tokenizer",
+      "input" : {
+        "lines" : [
+          "llama_model_load: error loading model: error loading model vocabulary: unknown pre-tokenizer type: 'qwen4'"
+        ]
+      },
+      "title" : "a model the engine does not know is not the machine's fault"
+    },
+    {
+      "expected" : "engine-exited",
+      "function" : "engineFailureReason",
+      "id" : "engine-failure-empty",
+      "input" : {
+        "lines" : []
+      },
+      "title" : "no log"
     }
   ],
-  "description" : "What the gateway changes and says. `systemMessagesAsReminders` (Anthropic Messages API only): expected is the rewritten body, or null when the body must be forwarded unchanged. `gatewayError`: status and code (OpenAI shape) or error type (Anthropic shape); the message text may differ per implementation. `isValidName`: the served-name rule. `summarizeEngineLog`: the lines shown when an engine dies.",
+  "description" : "What the gateway changes and says. `systemMessagesAsReminders` (Anthropic Messages API only): expected is the rewritten body, or null when the body must be forwarded unchanged. `gatewayError`: status and code (OpenAI shape) or error type (Anthropic shape); the message text may differ per implementation. `isValidName`: the served-name rule. `summarizeEngineLog`: the lines shown when an engine dies. `engineFailureReason`: whether the machine's card was at fault.",
   "recordedFrom" : "Swift engine (ModlightEngine), Modlight 0.3.2"
 }

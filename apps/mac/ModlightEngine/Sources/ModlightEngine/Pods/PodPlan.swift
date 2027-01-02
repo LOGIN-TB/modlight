@@ -13,7 +13,10 @@ public enum PodPlan {
 
     /// llama.cpp's server image, `full` because it carries the Python the watchdog needs. Pinned to
     /// a build; its cuda12 flavour needs a host with CUDA 12.8 or newer (NVIDIA_REQUIRE_CUDA).
-    public static let llamaImage = "ghcr.io/ggml-org/llama.cpp:full-cuda12-b12602"
+    /// b13043 is the first one measured with Qwen4 (2027-01-02, A100). Before a newer one, look at
+    /// llama.cpp issue 34920: in builds after b13059 Qwen4's answers can collapse into slashes.
+    public static let llamaImage = llamaImageFamily + "b13043"
+    static let llamaImageFamily = "ghcr.io/ggml-org/llama.cpp:full-cuda12-"
     public static let llamaMinCudaVersion = "12.8"
 
     public static func image(for engine: InferenceEngine) -> String { engine == .vllm ? image : llamaImage }
@@ -37,6 +40,14 @@ public enum PodPlan {
         fresh["MODLIGHT_BOOT_B64"] = resource("boot", "sh").base64EncodedString()
         fresh["MODLIGHT_DEADLINE"] = runUntil.map { String(Int($0.addingTimeInterval(deadlineGrace).timeIntervalSince1970)) }
         return fresh == env ? nil : fresh
+    }
+
+    /// A stopped pod also keeps the engine image it was created with. This version's llama.cpp when
+    /// the pod has another build of the same image, which needs the same CUDA on the host; nil when
+    /// nothing changes. Without it, a pod made by 0.18.0 would never learn to load Qwen4.
+    public static func freshenedImage(_ image: String?) -> String? {
+        guard let image, image.hasPrefix(llamaImageFamily), image != llamaImage else { return nil }
+        return llamaImage
     }
 
     public static func request(for model: ModlightModel, podKey: String, huggingFaceToken: String?,

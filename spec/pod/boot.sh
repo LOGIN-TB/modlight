@@ -76,13 +76,60 @@ else
 fi
 
 engine_log=/tmp/modlight-engine.log
+
+# The watchdog stops the pod after its grace period; keep the container alive until then.
+ended() {
+  echo "$1" > /tmp/modlight-engine.exit
+  sleep 900
+}
+
+# Some hosts start a pod without handing over the card (community A100 SXM, 2027-01-02: "system not
+# yet initialized"). vLLM exits then, but llama.cpp goes on, downloads the model and computes on the
+# processor while the pod bills. So CUDA is asked first, for about a minute, because a host may
+# still be getting ready. Every try is a process of its own: CUDA keeps a failed cuInit.
+# Only an error from CUDA itself ends the start. Without libcuda.so.1, or when asking fails in any
+# other way, the engine starts and sees for itself. One usable card is enough; whether several are
+# there is for the engine to say.
+gpu_check() {
+  python3 -I - 2>/dev/null <<'PY'
+import ctypes, os, signal
+signal.alarm(60)  # a cuInit that hangs is no answer
+try:
+    cuda = ctypes.CDLL(os.environ.get("MODLIGHT_CUDA_LIBRARY", "libcuda.so.1"))  # overridable for tests only
+except OSError:
+    print("skipped, no libcuda.so.1")
+    raise SystemExit
+def check(call, code):
+    if code:
+        text = ctypes.c_char_p()
+        cuda.cuGetErrorString(code, ctypes.byref(text))
+        print(f"bad {call}: {(text.value or b'unknown error').decode()} ({code})")
+        raise SystemExit
+count = ctypes.c_int(0)
+check("cuInit", cuda.cuInit(0))
+check("cuDeviceGetCount", cuda.cuDeviceGetCount(ctypes.byref(count)))
+print(f"ok {count.value}" if count.value else "bad cuDeviceGetCount: 0 cards")
+PY
+}
+for try in 1 2 3 4 5 6 7; do
+  gpu="$(gpu_check)"
+  [[ "$gpu" == bad* ]] || break
+  [[ "$try" == 1 ]] && log "the card is not usable yet, trying again for a minute" 2>&1 | tee -a "$engine_log" >&2
+  [[ "$try" == 7 ]] || sleep 10
+done
+if [[ "$gpu" == bad* ]]; then
+  log "no CUDA-capable device usable on this host, engine not started (${gpu#bad })" 2>&1 | tee -a "$engine_log" >&2
+  ended 1
+  exit 1
+fi
+
+log "GPU check: ${gpu:-no answer}" 2>&1 | tee -a "$engine_log" >&2
+
 log "starting $engine_name for $model_label as $MODLIGHT_SERVED_NAME" 2>&1 | tee -a "$engine_log" >&2
 # shellcheck disable=SC2086 # extra args are intentionally word-split
 "${engine[@]}" "${args[@]}" ${MODLIGHT_EXTRA_ARGS:-} > >(tee -a "$engine_log") 2>&1 &
 echo $! > /tmp/modlight-engine.pid
 wait "$(cat /tmp/modlight-engine.pid)"
 code=$?
-echo "$code" > /tmp/modlight-engine.exit
 log "engine exited with $code" 2>&1 | tee -a "$engine_log" >&2
-# The watchdog stops the pod after its grace period; keep the container alive until then.
-sleep 900
+ended "$code"
