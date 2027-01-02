@@ -15,11 +15,11 @@ Agenten nutzen weiter die Zugangsschlüssel, die du in ModLight anlegst. Geprüf
 3. Die Seite zeigt den Namen des Servers und einen Vergleichscode. Steht in ModLight derselbe Code, klick auf „Verbinden“.
 4. Geh zurück zu ModLight. Nach etwa einer halben Minute steht dort die Adresse, und bei „Tunnel“ steht „Verbunden“.
 
-Eine Anfrage gilt 15 Minuten. Danach klickst du noch einmal auf „Mit ModLight Cloud verbinden …“. Ist schon ein anderer Server verbunden, steht das vor dem Bestätigen auf der Seite: Die Adresse zieht dann auf den neuen um.
+Eine Anfrage gilt 15 Minuten. Danach klickst du noch einmal auf „Mit ModLight Cloud verbinden …“. Umfasst dein Abo mehrere Server, wählst du auf der Seite die Adresse aus. Ist unter ihr schon ein anderer Server verbunden, steht das vor dem Bestätigen da: Die Adresse zieht dann auf den neuen um.
 
 ## Mit einem Code verbinden
 
-Ein Server nimmt auch einen Aktivierungscode aus deinem Konto auf [modlight.ai](https://modlight.ai/account) an. Er sieht so aus: `MLC-XXXXX-XXXXX-XXXXX-X`. In der App trägst du ihn unter „Ich habe einen Aktivierungscode“ ein. Ohne App geht es mit einem Befehl im Container des Servers:
+Ein Server nimmt auch einen Aktivierungscode aus deinem Konto auf [modlight.ai](https://modlight.ai/account/) an. Er sieht so aus: `MLC-XXXXX-XXXXX-XXXXX-X`. In der App trägst du ihn unter „Ich habe einen Aktivierungscode“ ein. Ohne App geht es mit einem Befehl im Container des Servers:
 
 ```bash
 docker exec <container> modlight-cloud MLC-XXXXX-XXXXX-XXXXX-X
@@ -39,8 +39,8 @@ Mit „Diese Adresse in dieser App verwenden“ in den Server-Einstellungen erre
 
 Der Server meldet sich alle sechs Stunden bei modlight.cloud. Ist eine Zahlung offen, funktioniert die Adresse noch einige Tage. Endet das Abo, funktioniert die Adresse nicht mehr. Der Server selbst und alles darauf läuft weiter und bleibt in deinem Netz erreichbar.
 
-Ein Abo gilt für einen Server. Verbindest du einen anderen Server, wandert die Adresse dorthin; der erste zeigt dann „Anderswo aktiviert“. Beim Verbinden aus der App entsteht außerdem ein neuer Aktivierungscode, der bisherige gilt nicht mehr. „Trennen …“ beendet den Tunnel und löscht die Tunnel-Schlüssel des Servers. Das Abo verwaltest du unter „Abo verwalten“ bei modlight.cloud.
+Ein Abo kann mehrere Server umfassen, jeder mit eigener Adresse und eigenem Aktivierungscode. Weitere Server fügst du in deinem Konto auf [modlight.ai](https://modlight.ai/account/) hinzu und kündigst sie dort einzeln. Verbindest du einen anderen Server mit derselben Adresse, wandert sie dorthin; der erste zeigt dann „Anderswo aktiviert“. Beim Verbinden aus der App entsteht außerdem ein neuer Aktivierungscode für diese Adresse, der bisherige gilt nicht mehr. „Trennen …“ beendet den Tunnel und löscht die Tunnel-Schlüssel des Servers. Das Abo verwaltest du in deinem Konto.
 
 ## Datenschutz
 
-Die Verbindung ist bis modlight.cloud per https verschlüsselt und von dort per WireGuard durch den Tunnel. Weil https bei modlight.cloud endet, laufen Anfragen dort kurz unverschlüsselt durch. modlight.cloud speichert ihren Inhalt nicht. Gespeichert werden die Adresse, die Zeitpunkte der Meldungen und die Menge des Verkehrs. Verbindest du aus der App, bekommt modlight.ai den Namen des Servers für die Bestätigungsseite und vergisst ihn nach 15 Minuten. Wer keinen Dienst dazwischen möchte, nutzt weiter eine eigene Domain mit Reverse Proxy.
+Die Verbindung ist bis modlight.cloud per https verschlüsselt und von dort per WireGuard durch den Tunnel. Weil https bei modlight.cloud endet, laufen Anfragen dort kurz unverschlüsselt durch. modlight.cloud speichert ihren Inhalt nicht. Gespeichert werden die Adresse, die ModLight-Version und die Zeitpunkte der Meldungen. Verbindest du aus der App, bekommt modlight.ai den Namen des Servers für die Bestätigungsseite und vergisst ihn nach 15 Minuten. Wer keinen Dienst dazwischen möchte, nutzt weiter eine eigene Domain mit Reverse Proxy.
