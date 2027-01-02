@@ -16,6 +16,8 @@ const META = 'cloud'
 const ENV_CODE_META = 'cloudEnvCode'
 const HEARTBEAT_MS = 6 * 3600_000
 const RETRY_MS = 10 * 60_000
+/** Without a tunnel for this long, modlight.cloud is asked why: the address may have moved. */
+const ASK_WHEN_DOWN_MS = 3 * 60_000
 
 export interface CloudDeps {
   db: Db
@@ -29,6 +31,11 @@ export interface CloudDeps {
   version: string
   log?: (message: string) => void
   now?: () => Date
+  /**
+   * Runs the tunnel's change a moment later. The request that asked for it may have come through
+   * that very tunnel, and its answer has to get out first.
+   */
+  afterReply?: (change: () => void) => void
 }
 
 export class CloudService {
@@ -83,7 +90,8 @@ export class CloudService {
    */
   async activate(input: string, actor: string): Promise<CloudInfo> {
     const code = normalizeCode(input)
-    if (!code) throw new CloudError('invalid_code', 'An activation code looks like MLC-XXXXX-XXXXX-XXXXX-X. Copy it from your account at modlight.cloud.')
+    if (!code) throw new CloudError('invalid_code', 'An activation code looks like MLC-XXXXX-XXXXX-XXXXX-X. Copy it from your account at modlight.ai.')
+    const old = { hostname: this.state()?.hostname, token: this.d.settings.secret('cloudInstanceToken') }
     const keys = wireguardKeyPair()
     const answer = await this.d.client.activate(code, keys.publicKey, this.d.version)
     this.d.db.transaction(() => {
@@ -96,7 +104,11 @@ export class CloudService {
       audit(this.d.db, actor, 'cloud activated', answer.hostname)
     })()
     this.log(`cloud: activated as https://${answer.hostname}`)
-    this.reconcile()
+    this.reconcileAfterReply()
+    // At another address now: the one before is free again, instead of waiting for a server that left.
+    if (old.token && old.hostname && old.hostname !== answer.hostname) {
+      await this.d.client.disconnect(old.token).catch((error) => this.log(`cloud: ${old.hostname} not given back: ${(error as Error).message}`))
+    }
     return this.info()
   }
 
@@ -111,7 +123,7 @@ export class CloudService {
       this.d.settings.storeSecret('cloudInstanceToken', '')
       audit(this.d.db, actor, 'cloud disconnected', hostname)
     })()
-    this.reconcile()
+    this.reconcileAfterReply()
   }
 
   /**
@@ -139,7 +151,8 @@ export class CloudService {
     if (!state || state.status === 'replaced') return
     const last = state.lastHeartbeatAt ? Date.parse(state.lastHeartbeatAt) : 0
     const now = this.now().getTime()
-    if (now - last < HEARTBEAT_MS || now - this.lastAttempt < RETRY_MS) return
+    const down = this.d.tunnel !== null && this.d.tunnel.status().state !== 'connected'
+    if (now - last < (down ? ASK_WHEN_DOWN_MS : HEARTBEAT_MS) || now - this.lastAttempt < RETRY_MS) return
     this.lastAttempt = now
     await this.heartbeat()
   }
@@ -154,7 +167,7 @@ export class CloudService {
       this.save({ ...state, ...answer, lastHeartbeatAt: iso(this.now()), lastError: null })
     } catch (error) {
       if (error instanceof CloudError && error.code === 'unauthorized') {
-        this.log('cloud: this server was replaced; activate it again to use ModLight Cloud')
+        this.log('cloud: the address no longer belongs to this server (disconnected in the account, or moved to another device); activate it again to use ModLight Cloud')
         this.save({ ...state, status: 'replaced', lastError: error.message })
       } else {
         // Unreachable for now: the tunnel keeps running, the next try is in ten minutes.
@@ -162,6 +175,11 @@ export class CloudService {
       }
     }
     this.reconcile()
+  }
+
+  private reconcileAfterReply(): void {
+    if (this.d.afterReply) this.d.afterReply(() => this.reconcile())
+    else this.reconcile()
   }
 
   /** Starts, changes or stops the tunnel to match the stored state. */

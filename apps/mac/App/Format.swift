@@ -195,6 +195,10 @@ enum Describe {
             String(localized: "The server does not answer: \(message)")
         case .notPaired:
             String(localized: "The server no longer accepts this Mac. Pair it again under Server Settings.")
+        // What a server says about ModLight Cloud, in the language of this app.
+        case .refused(_, _, "invalid_code"): cloudError(.invalidCode)
+        case .refused(_, _, "subscription_inactive"): cloudError(.subscriptionInactive)
+        case .refused(_, _, "rate_limited"): cloudError(.rateLimited)
         case .refused(_, let message, _):
             message
         case .unexpected(let message):

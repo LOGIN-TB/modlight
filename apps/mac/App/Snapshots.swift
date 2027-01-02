@@ -183,6 +183,29 @@ enum Snapshots {
             render("server-settings", size: CGSize(width: 720, height: 1040), into: folder) {
                 ServerSettingsView(serverID: entry.id).environment(model)
             }
+            // ModLight Cloud: this Mac and a server side by side, connected, moved and lost.
+            let held = CloudStatus(activated: true, url: "https://wise-lynx.modlight.cloud", status: .active, tunnel: .connected, activatedAt: .distantPast)
+            _ = try? await model.manager.store.update { $0.cloud = .sample; $0.servers[0].cloudURL = URL(string: "https://wise-lynx.modlight.cloud") }
+            model.showCloudForSnapshots(CloudTunnelStatus(state: .connected, lastHandshakeAt: .now))
+            await model.reloadState()
+            server.showCloudForSnapshots(held, link: nil)
+            render("cloud-page", size: CGSize(width: 760, height: 900), into: folder) { CloudView().environment(model) }
+            render("server-settings-cloud", size: CGSize(width: 720, height: 420), into: folder) { ServerSettingsView(serverID: entry.id).environment(model) }
+            var moved = held
+            moved.url = "https://blue-falcon.modlight.cloud"
+            server.showCloudForSnapshots(moved, link: nil)
+            render("cloud-page-moved", size: CGSize(width: 760, height: 900), into: folder) { CloudView().environment(model) }
+            _ = try? await model.manager.store.update { $0.cloud = nil; $0.servers[0].baseURL = URL(string: "https://wise-lynx.modlight.cloud")! }
+            await model.reloadState()
+            server.showCloudForSnapshots(held, link: nil)
+            render("cloud-page-only", size: CGSize(width: 760, height: 760), into: folder) { CloudView().environment(model) }
+            server.showCloudForSnapshots(held, link: nil, status: .noDevice)
+            render("cloud-page-lost", size: CGSize(width: 760, height: 760), into: folder) { CloudView().environment(model) }
+            server.showCloudForSnapshots(held, link: .onServer(code: "MLC-7K3MQ-2XD4P-9TRWB-5"), status: .noDevice)
+            render("cloud-page-command", size: CGSize(width: 760, height: 860), into: folder) { CloudView().environment(model) }
+            render("server-address", size: CGSize(width: 480, height: 300), into: folder) { ServerAddressSheet(serverID: entry.id).environment(model) }
+            _ = try? await model.manager.store.update { $0.servers = [entry] }
+            await model.reloadState()
             for (name, link) in [("server-cloud", nil), ("server-cloud-waiting", CloudLinkProgress.waiting(.sample)),
                                  ("server-cloud-failed", .failed(Describe.cloudLinkError(.expired)))] {
                 server.showCloudForSnapshots(CloudStatus(), link: link)

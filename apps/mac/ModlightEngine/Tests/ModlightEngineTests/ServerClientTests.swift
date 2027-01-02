@@ -6,6 +6,9 @@ import Testing
 struct ServerAddressTests {
     @Test func aBareHostBecomesHttps() throws {
         #expect(try ServerAddress.normalize("modlight.example.com").absoluteString == "https://modlight.example.com")
+        #expect(try ServerAddress.normalize("localhost:8080").absoluteString == "http://localhost:8080")
+        #expect(try ServerAddress.normalize("192.168.1.20:8080/v1").absoluteString == "http://192.168.1.20:8080")
+        #expect(try ServerAddress.normalize("8.8.8.8:8080").absoluteString == "https://8.8.8.8:8080")
         #expect(try ServerAddress.normalize(" https://modlight.example.com/v1/ ").absoluteString == "https://modlight.example.com")
     }
 

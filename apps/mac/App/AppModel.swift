@@ -11,6 +11,8 @@ enum SidebarItem: Hashable {
     case connection
     case costs
     case settings
+    /// ModLight Cloud: every device of this app and its address.
+    case cloud
     /// Server mode: one server's connection, costs and settings.
     case serverConnection(UUID)
     case serverCosts(UUID)
@@ -105,6 +107,8 @@ final class AppModel {
 
     /// For the help snapshots: the tunnel's state is a sample.
     private var showsSampleCloud = false
+    /// When this Mac last asked modlight.cloud whether its address is still its own.
+    var askedAboutMacAddress = Date.distantPast
     private var gatewayTask: Task<Void, Never>?
     private var loops: [Task<Void, Never>] = []
 

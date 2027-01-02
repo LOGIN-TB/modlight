@@ -8,14 +8,32 @@ The server builds a WireGuard tunnel to modlight.cloud. Requests to its address 
 
 Agents keep using the access keys you create in ModLight. The key is checked on your server, not at modlight.cloud.
 
+## One address, one device
+
+Everything about it is in the app on the left under "ModLight Cloud": this Mac and every server you added to ModLight, each with its address and status. An address always belongs to exactly one device. You can move it to another one at any time.
+
 ## Connect
 
-1. In ModLight, open the server's settings and click "Connect to ModLight Cloud…". The browser opens modlight.ai.
+1. In ModLight, open "ModLight Cloud" on the left and click "Connect to ModLight Cloud…" at the device. The browser opens modlight.ai.
 2. Sign in there or create an account. Without a subscription, you book it at this point.
-3. The page shows the server's name and a comparison code. If ModLight shows the same code, click "Connect".
-4. Go back to ModLight. After about half a minute the address appears there, and "Tunnel" shows "Connected".
+3. The page shows the device's name and a comparison code. If ModLight shows the same code, click "Connect". With several addresses, you choose one first.
+4. Go back to ModLight. After about half a minute the address appears there with the status "Connected".
 
-A request is valid for 15 minutes. After that, click "Connect to ModLight Cloud…" again. If your subscription covers several servers, you choose the address on the page. If another server is already connected under it, the page says so before you confirm: the address then moves to the new one.
+A request is valid for 15 minutes. After that, click "Connect to ModLight Cloud…" again.
+
+If ModLight does not reach a server right now, it shows a command after you confirm. Run it on the computer the server runs on. ModLight then finds the server by itself.
+
+## Move
+
+Click "Move to Another Device" at the connected device and choose the new one. Confirm in the browser. The previous device is disconnected by itself; you need not disconnect it first. If the new device is not in this app, connect it there and choose the same address in the browser.
+
+Agents keep using the same address, but need a key from the new device.
+
+## Disconnect and connect again
+
+"Disconnect…" ends the tunnel and deletes the device's tunnel keys. The address stays yours and is free. "Connect to ModLight Cloud…" connects the same or another device with it again.
+
+If ModLight knows a server only by its cloud address, the app no longer reaches it after disconnecting. So it asks for the server's own address first, such as `http://localhost:8080` or `http://192.168.1.20:8080`. You can enter it at any time under "ModLight Cloud" or in the server's settings at "Address". The pairing stays.
 
 ## Connect with a code
 
@@ -33,13 +51,13 @@ With the installer, put the code in front of it: `curl -fsSL https://raw.githubu
 
 Under "Connection" of the server, "Agents connect" chooses "From anywhere (ModLight Cloud)". The address and the configuration files then use the cloud address, for example `https://blue-falcon.modlight.cloud/v1` for OpenCode and Codex. Claude Code uses the address without `/v1`.
 
-"Use This Address in This App" in the server's settings makes this Mac reach the server through ModLight Cloud too, also away from home. The pairing stays.
+The app itself uses the server's own address first. If the server does not answer there, for example away from home, the app takes the cloud address by itself.
 
 ## Connect this Mac
 
 From version 0.17, ModLight on the Mac can take an address itself, without a server. It is off until you connect it.
 
-1. Open Settings → Network & Access. Under "ModLight Cloud on this Mac", click "Connect to ModLight Cloud…" and confirm in the browser as for a server. An activation code works too.
+1. Open "ModLight Cloud" on the left. Under "This Mac", click "Connect to ModLight Cloud…" and confirm in the browser as for a server. An activation code works too.
 2. Under "Connection" you then find "From anywhere (ModLight Cloud)" with the address and a key of its own. Enter both in the agent away from this Mac. The ModLight key for this Mac is not accepted there.
 
 Only this Mac's models are reachable. Settings, your ModLight servers and other devices in your network are not.
@@ -48,14 +66,14 @@ Only this Mac's models are reachable. Settings, your ModLight servers and other 
 - **Switch off:** "Reachable from anywhere" ends the tunnel and keeps the address for later.
 - **New key:** "Create New Key…" replaces the key for access from anywhere, for example after you lost a laptop.
 
-This Mac answers only while it is awake and ModLight is running. For models that should be reachable around the clock, connect a ModLight server in Docker. The Mac counts like a server in the subscription: one address belongs to one device, and connecting the Mac with a server's address moves the address to the Mac.
+This Mac answers only while it is awake and ModLight is running. For models that should be reachable around the clock, connect a ModLight server in Docker. The Mac counts like a server in the subscription.
 
-## Subscription and disconnect
+## Subscription
 
-The server reports to modlight.cloud every six hours. If a payment is open, the address keeps working for a few more days. When the subscription ends, the address stops working; the server itself and everything on it keep running and stay reachable in your network.
+A connected device reports to modlight.cloud at least every six hours. If a payment is open, the address keeps working for a few more days. When the subscription ends, the address stops working; a server and everything on it keep running and stay reachable in your network.
 
-One subscription can cover several servers, each with its own address and its own activation code. You add further servers in your account at [modlight.ai](https://modlight.ai/account/) and cancel them there one by one. Connecting another server with the same address moves the address there; the first one then shows "Activated elsewhere". Connecting from the app also makes a new activation code for this address; the previous one stops working. "Disconnect…" ends the tunnel and deletes the server's tunnel keys. You manage the subscription in your account.
+One subscription can cover several addresses, one for each device. You add further addresses in your account at [modlight.ai](https://modlight.ai/account/) and cancel them there one by one. It also shows which device has which address right now. Connecting from the app makes a new activation code for this address; the previous one stops working.
 
 ## Privacy
 
-The connection is encrypted with https up to modlight.cloud and from there with WireGuard through the tunnel. Because https ends at modlight.cloud, requests pass through it unencrypted for a moment. modlight.cloud does not store their content; it keeps the address, the ModLight version and the times of the reports. When you connect from the app, modlight.ai receives the name of the server or the Mac for the confirmation page and forgets it after 15 minutes. Who wants no service in between can keep using their own domain with a reverse proxy instead.
+The connection is encrypted with https up to modlight.cloud and from there with WireGuard through the tunnel. Because https ends at modlight.cloud, requests pass through it unencrypted for a moment. modlight.cloud does not store their content; it keeps the address, the ModLight version and the times of the reports. When you connect from the app, modlight.ai receives the name of the server or the Mac for the confirmation page. If you confirm, your account keeps it until you disconnect the device or move the address. Who wants no service in between can keep using their own domain with a reverse proxy instead.

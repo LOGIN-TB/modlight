@@ -75,6 +75,7 @@ private struct Sidebar: View {
                 }
             }
             Section("ModLight") {
+                Label("ModLight Cloud", systemImage: "globe").tag(SidebarItem.cloud)
                 Label("Settings", systemImage: "gearshape").tag(SidebarItem.settings)
                 Button { model.showingAddServer = true } label: { Label("Add Server…", systemImage: "plus.circle") }
                     .buttonStyle(.borderless)
@@ -138,6 +139,10 @@ struct ServerStatusRow: View {
         case .unreachable:
             Label(server.lastContact.map { String(localized: "Not reachable · as of \(Format.time($0))") } ?? String(localized: "Not reachable"),
                   systemImage: "wifi.exclamationmark").font(.caption).foregroundStyle(.orange)
+        case .noDevice:
+            Label("Not connected to ModLight Cloud", systemImage: "wifi.exclamationmark").font(.caption).foregroundStyle(.orange)
+        case .tunnelDown:
+            Label("Tunnel to ModLight Cloud down", systemImage: "wifi.exclamationmark").font(.caption).foregroundStyle(.orange)
         case .notPaired:
             Label("Pairing revoked", systemImage: "key.slash").font(.caption).foregroundStyle(.red)
         }
@@ -156,6 +161,7 @@ private struct Detail: View {
             } else { NoModelView() }
         case .connection: ConnectionView()
         case .costs: CostsView()
+        case .cloud: CloudView()
         case .settings: SettingsContent().navigationTitle("Settings")
         case .serverConnection(let id): ServerConnectionView(serverID: id)
         case .serverCosts(let id): CostsView(source: .server(id))

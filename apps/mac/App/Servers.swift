@@ -17,11 +17,22 @@ final class ServerMirror: Identifiable {
         case connecting
         case online
         case unreachable(String)
+        /// Known only by its address under modlight.cloud, which is not this server's (any more).
+        case noDevice
+        /// At its address under modlight.cloud, but its tunnel there is down.
+        case tunnelDown
         /// The server refused this app's device token (revoked, or the server was reset).
         case notPaired
     }
 
-    var entry: ServerEntry
+    var entry: ServerEntry {
+        didSet { if !entry.addresses.contains(reachedAt) { reachedAt = entry.baseURL } }
+    }
+    /// The address that answered last. The app changes over by itself when it stops answering.
+    private(set) var reachedAt: URL
+    var viaCloud: Bool { entry.isCloud(reachedAt) }
+    /// Hosts under modlight.cloud that other devices of this app have now.
+    fileprivate var taken: Set<String> = []
     private(set) var snapshot: ServerSnapshot?
     private(set) var status: Status = .connecting
     private(set) var lastContact: Date?
@@ -35,28 +46,45 @@ final class ServerMirror: Identifiable {
 
     init(entry: ServerEntry) {
         self.entry = entry
+        self.reachedAt = entry.baseURL
         self.entryID = entry.id
     }
 
     func client(_ keychain: KeychainStore) -> ServerClient {
-        ServerClient(baseURL: entry.baseURL, token: try? keychain.read(.serverToken(entry.id)))
+        ServerClient(baseURL: reachedAt, token: try? keychain.read(.serverToken(entry.id)))
     }
 
     func refresh(_ keychain: KeychainStore) async {
-        do {
-            snapshot = try await client(keychain).state()
+        let asked = entry
+        let answer = await ServerReach.read(asked, first: reachedAt, taken: taken, token: try? keychain.read(.serverToken(entry.id)))
+        // Its addresses changed meanwhile: this answer is about the old ones.
+        guard asked.addresses == entry.addresses else { return }
+        switch answer {
+        case .success(let answer):
+            reachedAt = answer.url
+            snapshot = answer.snapshot
             status = .online
             lastContact = .now
-        } catch .notPaired {
-            status = .notPaired
-        } catch {
-            status = .unreachable(Describe.serverError(error))
+        case .failure(.server(.notPaired)): status = .notPaired
+        case .failure(.server(let error)): status = .unreachable(Describe.serverError(error))
+        case .failure(.noDevice): status = .noDevice
+        case .failure(.tunnelDown): status = .tunnelDown
         }
     }
 
-    func showCloudForSnapshots(_ cloud: CloudStatus, link: CloudLinkProgress?) {
+    /// Reaches it at its own address, if that answers: before the one under modlight.cloud goes.
+    fileprivate func leaveCloudAddress(_ keychain: KeychainStore) async -> Bool {
+        guard viaCloud else { return true }
+        guard let own = entry.ownURL,
+              let state = try? await ServerClient(baseURL: own, token: try? keychain.read(.serverToken(entry.id))).state() else { return false }
+        (reachedAt, snapshot) = (own, state)
+        return true
+    }
+
+    func showCloudForSnapshots(_ cloud: CloudStatus, link: CloudLinkProgress?, status: Status = .online) {
         snapshot?.cloud = cloud
         cloudLink = link
+        self.status = status
     }
 
     /// Sample data for the help snapshots; never used against a real server.
@@ -78,8 +106,10 @@ enum CloudLinkProgress: Equatable {
     case starting
     /// The user confirms in the browser.
     case waiting(CloudLink)
-    /// Confirmed; the server is activating.
+    /// Confirmed; the device is activating.
     case activating
+    /// Confirmed, but this app cannot reach the server: the user runs this code on it.
+    case onServer(code: String)
     case failed(String)
 }
 
@@ -87,32 +117,214 @@ extension AppModel {
     // MARK: ModLight Cloud
 
     /// Connects a server to ModLight Cloud: opens the browser to sign in and confirm, waits for that,
-    /// and activates the server with the code it gets.
-    func connectCloud(_ id: UUID) {
+    /// and activates the server with the code it gets. A server this app cannot reach is no obstacle:
+    /// the user then gets a command to run on it. `address` is the one to use, e.g. when it moves here.
+    func connectCloud(_ id: UUID, address: URL? = nil) {
         guard let server = server(id) else { return }
         server.cloudLinkTask?.cancel()
-        server.cloudLinkTask = linkCloud(name: server.entry.name, progress: { server.cloudLink = $0 }) { [keychain] code in
-            _ = try await server.client(keychain).activateCloud(code: code)
-            await server.refresh(keychain)
+        server.cloudLinkTask = linkCloud(name: server.entry.name, address: address ?? lastCloudAddress(.server(id)),
+                                         progress: { server.cloudLink = $0 }) { [weak self] approval in
+            guard let self else { return nil }
+            if server.status != .online {
+                await rememberCloudAddress(approval.address, of: id)
+                return .onServer(code: approval.code)
+            }
+            if let problem = await activateCloud(id, code: approval.code, address: approval.address) { return .failed(problem) }
+            return nil
         }
     }
 
-    /// The way through the browser, for a server and for this Mac: `activate` gets the code.
-    private func linkCloud(name: String, progress: @escaping @MainActor (CloudLinkProgress?) -> Void,
-                           activate: @escaping @MainActor (String) async throws -> Void) -> Task<Void, Never> {
+    /// Activates a server this app reaches. Returns what went wrong.
+    func activateCloud(_ id: UUID, code: String, address: URL? = nil) async -> String? {
+        guard let server = server(id) else { return nil }
+        do {
+            _ = try await server.client(keychain).activateCloud(code: code)
+        } catch {
+            // Reached through the very tunnel that changes with this: the answer may be lost with it.
+            guard server.viaCloud, address != nil, Self.lostWithTheTunnel(error) else { return Describe.serverError(error) }
+        }
+        await rememberCloudAddress(address, of: id)
+        await refreshServer(id)
+        return nil
+    }
+
+    private static func lostWithTheTunnel(_ error: ServerError) -> Bool {
+        switch error {
+        case .unreachable, .refused(status: 402, _, _), .refused(status: 502...504, _, _): true
+        default: false
+        }
+    }
+
+    enum CloudDisconnect: Equatable {
+        case done
+        /// This app would lose the server: it knows no other address that answers.
+        case onlyWay
+        case failed(String)
+    }
+
+    /// Lets go of a server's address under modlight.cloud. When this app uses it too, it changes
+    /// over to the server's own address first; without one it asks (`onlyWay`) unless `anyway`.
+    func disconnectCloud(_ id: UUID, anyway: Bool = false) async -> CloudDisconnect {
+        guard let server = server(id) else { return .done }
+        if !(await server.leaveCloudAddress(keychain)), !anyway { return .onlyWay }
+        do {
+            try await server.client(keychain).disconnectCloud()
+        } catch {
+            guard server.viaCloud, Self.lostWithTheTunnel(error) else { return .failed(Describe.serverError(error)) }
+        }
+        cancelCloudLink(id)
+        await refreshServer(id)
+        return .done
+    }
+
+    // MARK: Which device has which address
+
+    /// A device's address under modlight.cloud, while its subscription carries it.
+    private func cloudHold(_ source: Source) -> (host: String, since: Date)? {
+        let url: String?, since: Date?
+        switch source {
+        case .local: (url, since) = (state.cloud?.gatewayURL == nil ? nil : state.cloud?.url, state.cloud?.activatedAt)
+        case .server(let id): (url, since) = (server(id)?.snapshot?.cloud?.reachableURL, server(id)?.snapshot?.cloud?.activatedAt)
+        }
+        return url.flatMap(URL.init(string:))?.host().map { ($0, since ?? .distantPast) }
+    }
+
+    /// The device connected last at an address. The one before learns of it only minutes later.
+    func cloudHolder(of host: String) -> Source? {
+        ([Source.local] + servers.map { .server($0.id) })
+            .compactMap { source in cloudHold(source).map { (source, $0) } }
+            .filter { $0.1.host == host }.max { $0.1.since < $1.1.since }?.0
+    }
+
+    /// The other device of this app that has this device's address now.
+    func cloudMovedTo(_ source: Source) -> Source? {
+        guard let host = lastKnownCloudHost(source), let holder = cloudHolder(of: host), holder != source else { return nil }
+        return holder
+    }
+
+    func lastKnownCloudHost(_ source: Source) -> String? {
+        switch source {
+        case .local: state.cloud?.config.hostname
+        case .server(let id):
+            server(id).flatMap { s in
+                s.snapshot?.cloud?.url.flatMap(URL.init(string:))?.host() ?? s.entry.addresses.last(where: s.entry.isCloud)?.host()
+            }
+        }
+    }
+
+    /// The address to offer when a device connects again: the one it had, unless it has moved on.
+    private func lastCloudAddress(_ source: Source) -> URL? {
+        guard cloudMovedTo(source) == nil else { return nil }
+        return lastKnownCloudHost(source).flatMap { URL(string: "https://\($0)") }
+    }
+
+    func markTakenAddresses() {
+        for server in servers {
+            let taken = Set(server.entry.addresses.filter(server.entry.isCloud).compactMap { $0.host() }.filter {
+                cloudHolder(of: $0).map { $0 != .server(server.id) } ?? false
+            })
+            if taken != server.taken { server.taken = taken }
+        }
+    }
+
+    /// Keeps the address a server has under modlight.cloud as the second way to it. Known only by
+    /// such an address, it is then known by the new one.
+    private func rememberCloudAddress(_ url: URL?, of id: UUID) async {
+        guard let url, let old = server(id)?.entry else { return }
+        var entry = old
+        entry.cloudURL = url
+        if old.ownURL == nil { entry.baseURL = url }
+        await store(entry, was: old)
+    }
+
+    /// This Mac's address went to a server, or waits for one to take it with a command: this Mac asks
+    /// modlight.cloud, so it does not go on claiming the address and keep the app from the server.
+    private func askAboutMacAddress() async {
+        guard let host = state.cloud?.config.hostname, state.cloud?.status != .replaced else { return }
+        let leaving = cloudMovedTo(.local) != nil || servers.contains {
+            if case .onServer = $0.cloudLink { $0.entry.cloudURL?.host() == host } else { false }
+        }
+        guard leaving, Date.now.timeIntervalSince(askedAboutMacAddress) > 15 else { return }
+        askedAboutMacAddress = .now
+        await cloud.askNow()
+        await reloadState()
+    }
+
+    /// After looking at the servers: what each says about its own address.
+    private func keepCloudAddresses() async {
+        await askAboutMacAddress()
+        for server in servers where server.status == .online {
+            guard let cloud = server.snapshot?.cloud else { continue }
+            if cloud.activated, case .onServer = server.cloudLink { server.cloudLink = nil }
+            let moved = cloudMovedTo(.server(server.id)) != nil
+            if let url = cloud.reachableURL.flatMap(URL.init(string:)), !moved {
+                await rememberCloudAddress(url, of: server.id)
+            } else if server.entry.cloudURL != nil {
+                var entry = server.entry
+                entry.cloudURL = nil
+                await store(entry, was: server.entry)
+            }
+        }
+    }
+
+    private func store(_ entry: ServerEntry, was old: ServerEntry) async {
+        guard entry != old else { return }
+        _ = try? await manager.store.update { state in
+            guard let index = state.servers.firstIndex(where: { $0.id == entry.id }) else { return }
+            (state.servers[index].baseURL, state.servers[index].cloudURL) = (entry.baseURL, entry.cloudURL)
+        }
+        await reloadState()
+    }
+
+    /// Another address for a server, e.g. its own when this app knew only the one under modlight.cloud.
+    /// The pairing stays: the device token belongs to the server, not the address. It is sent there
+    /// only once a ModLight server has answered. Returns what went wrong.
+    func changeAddress(_ id: UUID, to input: String) async -> String? {
+        guard let server = server(id) else { return nil }
+        let url: URL
+        do { url = try ServerAddress.normalize(input) } catch { return Describe.address(error) }
+        if ServerAddress.isCloud(url) {
+            return String(localized: "This is an address of ModLight Cloud. Enter the one the server has without it, e.g. http://localhost:8080.")
+        }
+        do {
+            _ = try await ServerClient(baseURL: url, token: nil).health()
+            _ = try await ServerClient(baseURL: url, token: try? keychain.read(.serverToken(id))).state()
+        } catch .notPaired {
+            return String(localized: "A ModLight server answers there, but it does not know this Mac. Is it another server?")
+        } catch {
+            return Describe.serverError(error)
+        }
+        let old = server.entry
+        var entry = old
+        entry.baseURL = url
+        if old.ownURL == nil, old.baseURL != url { entry.cloudURL = entry.cloudURL ?? old.baseURL }
+        await store(entry, was: old)
+        await refreshServer(id)
+        return nil
+    }
+
+    /// A ModLight server on this Mac, e.g. in Docker: the address people most often look for.
+    func serverOnThisMac() async -> String? {
+        let address = "http://localhost:8080"
+        return (try? await ServerClient(baseURL: URL(string: address)!, token: nil).health()) == nil ? nil : address
+    }
+
+    /// The way through the browser, for a server and for this Mac. `activate` gets the code and says
+    /// what is left to show; nil when all is done.
+    private func linkCloud(name: String, address: URL?, progress: @escaping @MainActor (CloudLinkProgress?) -> Void,
+                           activate: @escaping @MainActor (CloudLinkApproval) async throws -> CloudLinkProgress?) -> Task<Void, Never> {
         progress(.starting)
         return Task {
             do {
                 let portal = CloudLinkClient(base: Self.cloudPortal)
-                let link = try await portal.start(name: name, locale: Bundle.main.preferredLocalizations.first)
+                let link = try await portal.start(name: name, locale: Bundle.main.preferredLocalizations.first, address: address)
                 guard !Task.isCancelled else { return }
                 progress(.waiting(link))
                 NSWorkspace.shared.open(link.url)
-                let code = try await portal.activationCode(for: link)
+                let approval = try await portal.approval(for: link)
                 guard !Task.isCancelled else { return }
                 progress(.activating)
-                try await activate(code)
-                progress(nil)
+                progress(try await activate(approval))
             } catch {
                 guard !Task.isCancelled else { return }
                 let reason = switch error {
@@ -143,11 +355,20 @@ extension AppModel {
 
     // MARK: ModLight Cloud on this Mac
 
-    func connectMacCloud() {
+    func connectMacCloud(address: URL? = nil) {
         cloudLinkTask?.cancel()
-        cloudLinkTask = linkCloud(name: Host.current().localizedName ?? "Mac", progress: { [weak self] in self?.cloudLink = $0 }) { [weak self] code in
-            try await self?.cloud.activate(code: code)
+        cloudLinkTask = linkCloud(name: Host.current().localizedName ?? "Mac", address: address ?? lastCloudAddress(.local),
+                                  progress: { [weak self] in self?.cloudLink = $0 }) { [weak self] approval in
+            try await self?.cloud.activate(code: approval.code)
             await self?.reloadState()
+            return nil
+        }
+    }
+
+    func connectCloud(_ source: Source, address: URL? = nil) {
+        switch source {
+        case .local: connectMacCloud(address: address)
+        case .server(let id): connectCloud(id, address: address)
         }
     }
 
@@ -372,16 +593,20 @@ extension AppModel {
     }
 
     func refreshServers() async {
+        markTakenAddresses()
         await withTaskGroup(of: Void.self) { group in
             for server in servers {
                 let keychain = keychain
                 group.addTask { await server.refresh(keychain) }
             }
         }
+        await keepCloudAddresses()
     }
 
     func refreshServer(_ id: UUID) async {
+        markTakenAddresses()
         await server(id)?.refresh(keychain)
+        await keepCloudAddresses()
     }
 
     /// Pairs with a server and remembers it. The device token goes to the keychain.
@@ -428,16 +653,6 @@ extension AppModel {
             if let index = state.servers.firstIndex(where: { $0.id == id }) { state.servers[index].name = trimmed }
         }
         await reloadState()
-    }
-
-    /// Reaches the server at another address from now on, e.g. its ModLight Cloud address instead of
-    /// one in the home network. The pairing stays: the device token belongs to the server, not the address.
-    func moveServer(_ id: UUID, to url: URL) async {
-        _ = try? await manager.store.update { state in
-            if let index = state.servers.firstIndex(where: { $0.id == id }) { state.servers[index].baseURL = url }
-        }
-        await reloadState()
-        await refreshServer(id)
     }
 
     /// Changes the server's settings; returns an error sentence, or nil.

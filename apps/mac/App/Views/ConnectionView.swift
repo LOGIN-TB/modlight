@@ -86,7 +86,7 @@ struct ConnectionView: View {
                 } header: {
                     Text("From anywhere (ModLight Cloud)")
                 } footer: {
-                    Text("For agents away from this Mac. This address takes only this key, and this key works only here. It answers while this Mac is awake and ModLight is running. A stopped pod starts for it only if you allow that under Settings → Network & Access.")
+                    Text("For agents away from this Mac. This address takes only this key, and this key works only here. It answers while this Mac is awake and ModLight is running. A stopped pod starts for it only if you allow that under ModLight Cloud.")
                         .font(.caption).foregroundStyle(.secondary)
                 }
             }

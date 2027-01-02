@@ -15,6 +15,8 @@ extension KeychainStore.Item {
 public actor MacCloud {
     static let heartbeatEvery: TimeInterval = 6 * 3600
     static let retryAfter: TimeInterval = 600
+    /// Without a tunnel for this long, modlight.cloud is asked why: the address may have moved.
+    static let askWhenDownFor: TimeInterval = 180
 
     private let store: StateStore
     private let keychain: KeychainStore
@@ -34,6 +36,9 @@ public actor MacCloud {
     private var lastAttempt = Date.distantPast
     /// An activation or a disconnect is under way: `tick` waits with its report.
     private var changing = false
+    /// modlight.cloud was asked since ModLight started. Until then this Mac only believes that the
+    /// address is its own: it may have moved while ModLight was closed.
+    private var asked = false
 
     public init(manager: PodManager, keychain: KeychainStore, client: CloudClient = CloudClient(), tunnel: CloudTunnel,
                 version: String, now: @escaping @Sendable () -> Date = { .now }) {
@@ -57,6 +62,7 @@ public actor MacCloud {
         guard let code = normalizedCloudCode(input) else { throw .invalidCode }
         changing = true
         defer { changing = false }
+        let old = (host: await store.current().cloud?.config.hostname, token: try? keychain.read(.cloudInstanceToken))
         let pair = Curve25519.KeyAgreement.PrivateKey()
         let answer = try await client.activate(code: code, publicKey: pair.publicKey.rawRepresentation.base64EncodedString(), version: version)
         do {
@@ -67,7 +73,10 @@ public actor MacCloud {
         let t = now()
         let state = MacCloudState(instanceId: answer.instanceId, config: answer.config, activatedAt: t, lastHeartbeatAt: t)
         _ = try? await store.update { $0.cloud = state }
+        asked = true
         await reconcile()
+        // At another address now: the one before is free again, instead of waiting for a Mac that left.
+        if let token = old.token, let host = old.host, host != answer.config.hostname { try? await client.disconnect(token: token) }
     }
 
     /// Lets go of the address: the tunnel stops at once, the cloud is told if it answers, the keys go.
@@ -98,14 +107,23 @@ public actor MacCloud {
         await reconcile()
         guard let state = await store.current().cloud, state.status != .replaced else { return }
         let t = now()
-        guard t.timeIntervalSince(state.lastHeartbeatAt ?? .distantPast) >= Self.heartbeatEvery,
-              t.timeIntervalSince(lastAttempt) >= Self.retryAfter else { return }
+        let down = state.enabled ? await tunnel.status().state != .connected : false
+        let due = t.timeIntervalSince(state.lastHeartbeatAt ?? .distantPast) >= (down ? Self.askWhenDownFor : Self.heartbeatEvery)
+        guard !asked || due, t.timeIntervalSince(lastAttempt) >= Self.retryAfter else { return }
         lastAttempt = t
+        await heartbeat()
+    }
+
+    /// Another device took this Mac's address a moment ago: modlight.cloud confirms it, so this Mac
+    /// stops claiming it.
+    public func askNow() async {
+        guard !changing, await store.current().cloud?.status != .replaced else { return }
         await heartbeat()
     }
 
     func heartbeat() async {
         guard let before = await store.current().cloud, let token = try? keychain.read(.cloudInstanceToken) else { return }
+        asked = true
         let change: @Sendable (inout MacCloudState) -> Void
         do {
             let report = try await client.heartbeat(token: token, version: version, handshakeAt: await tunnel.status().lastHandshakeAt)

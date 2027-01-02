@@ -11,14 +11,26 @@ public struct ServerEntry: Codable, Sendable, Equatable, Identifiable, Hashable 
     public var name: String
     /// Root address without `/v1`, e.g. `https://modlight.example.com`.
     public var baseURL: URL
+    /// Its address under modlight.cloud, as the server itself last said. The second way to it.
+    public var cloudURL: URL?
     public var addedAt: Date
 
-    public init(id: UUID = UUID(), name: String, baseURL: URL, addedAt: Date = Date()) {
+    public init(id: UUID = UUID(), name: String, baseURL: URL, cloudURL: URL? = nil, addedAt: Date = Date()) {
         self.id = id
         self.name = name
         self.baseURL = baseURL
+        self.cloudURL = cloudURL
         self.addedAt = addedAt
     }
+
+    /// Every address this app knows for it, its own first.
+    public var addresses: [URL] { [baseURL] + (cloudURL.map { $0 == baseURL ? [] : [$0] } ?? []) }
+
+    /// An address under modlight.cloud: it belongs to whichever device is connected there.
+    public func isCloud(_ url: URL) -> Bool { url == cloudURL || ServerAddress.isCloud(url) }
+
+    /// The server's own address, nil when this app knows it only through ModLight Cloud.
+    public var ownURL: URL? { isCloud(baseURL) ? nil : baseURL }
 
     /// The address agents use.
     public var gatewayURL: String { baseURL.absoluteString.trimmingTrailingSlash + "/v1" }
@@ -42,11 +54,15 @@ public enum ServerAddress {
         case insecure
     }
 
-    /// `modlight.example.com` → `https://modlight.example.com`; trailing `/v1` and `/` are dropped.
+    /// `modlight.example.com` → `https://modlight.example.com`, `localhost:8080` → `http://localhost:8080`; trailing `/v1` and `/` are dropped.
     public static func normalize(_ input: String) throws(Problem) -> URL {
         var text = input.trimmingCharacters(in: .whitespacesAndNewlines)
         if text.isEmpty { throw .invalid }
-        if !text.contains("://") { text = "https://" + text }
+        if !text.contains("://") {
+            // A server on this Mac or in the private network answers plain http; anything else needs https.
+            let local = URL(string: "http://" + text)?.host().map(isLocalOrPrivate) ?? false
+            text = (local ? "http://" : "https://") + text
+        }
         text = text.trimmingTrailingSlash
         if text.hasSuffix("/v1") { text = String(text.dropLast(3)).trimmingTrailingSlash }
         guard let url = URL(string: text), let scheme = url.scheme?.lowercased(), let host = url.host(), !host.isEmpty,
@@ -69,6 +85,8 @@ public enum ServerAddress {
         }
         return h.hasPrefix("fd") || h.hasPrefix("fc") || h.hasPrefix("fe80:")
     }
+
+    public static func isCloud(_ url: URL) -> Bool { url.host()?.lowercased().hasSuffix(".modlight.cloud") == true }
 
     /// Whether the address sends the token unencrypted (allowed only on private networks).
     public static func isUnencrypted(_ url: URL) -> Bool { url.scheme?.lowercased() == "http" }

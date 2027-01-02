@@ -8,14 +8,32 @@ Der Server baut einen WireGuard-Tunnel zu modlight.cloud auf. Anfragen an seine 
 
 Agenten nutzen weiter die Zugangsschlüssel, die du in ModLight anlegst. Geprüft wird der Schlüssel auf deinem Server, nicht bei modlight.cloud.
 
+## Eine Adresse, ein Gerät
+
+Alles dazu steht in der App links unter „ModLight Cloud“: dieser Mac und jeder Server, den du in ModLight eingetragen hast, jeweils mit Adresse und Status. Eine Adresse gehört immer zu genau einem Gerät. Du kannst sie jederzeit auf ein anderes umziehen.
+
 ## Verbinden
 
-1. Öffne in ModLight die Einstellungen des Servers und klick auf „Mit ModLight Cloud verbinden …“. Der Browser öffnet modlight.ai.
+1. Öffne in ModLight links „ModLight Cloud“ und klick beim Gerät auf „Mit ModLight Cloud verbinden …“. Der Browser öffnet modlight.ai.
 2. Melde dich dort an oder leg ein Konto an. Hast du noch kein Abo, buchst du es an dieser Stelle.
-3. Die Seite zeigt den Namen des Servers und einen Vergleichscode. Steht in ModLight derselbe Code, klick auf „Verbinden“.
-4. Geh zurück zu ModLight. Nach etwa einer halben Minute steht dort die Adresse, und bei „Tunnel“ steht „Verbunden“.
+3. Die Seite zeigt den Namen des Geräts und einen Vergleichscode. Steht in ModLight derselbe Code, klick auf „Verbinden“. Hast du mehrere Adressen, wählst du vorher eine aus.
+4. Geh zurück zu ModLight. Nach etwa einer halben Minute steht dort die Adresse mit dem Status „Verbunden“.
 
-Eine Anfrage gilt 15 Minuten. Danach klickst du noch einmal auf „Mit ModLight Cloud verbinden …“. Umfasst dein Abo mehrere Server, wählst du auf der Seite die Adresse aus. Ist unter ihr schon ein anderer Server verbunden, steht das vor dem Bestätigen da: Die Adresse zieht dann auf den neuen um.
+Eine Anfrage gilt 15 Minuten. Danach klickst du noch einmal auf „Mit ModLight Cloud verbinden …“.
+
+Erreicht ModLight einen Server gerade nicht, zeigt es nach dem Bestätigen einen Befehl. Führ ihn auf dem Rechner aus, auf dem der Server läuft. ModLight findet den Server danach von selbst.
+
+## Umziehen
+
+Klick beim verbundenen Gerät auf „Auf anderes Gerät umziehen“ und wähl das neue. Bestätige im Browser. Das bisherige Gerät wird dabei von selbst getrennt, du musst es vorher nicht trennen. Ist das neue Gerät nicht in dieser App, verbinde es dort und wähl im Browser dieselbe Adresse.
+
+Agenten nutzen danach weiter dieselbe Adresse, brauchen aber einen Schlüssel des neuen Geräts.
+
+## Trennen und neu verbinden
+
+„Trennen …“ beendet den Tunnel und löscht die Tunnel-Schlüssel des Geräts. Die Adresse bleibt deine und ist frei. Mit „Mit ModLight Cloud verbinden …“ verbindest du dasselbe oder ein anderes Gerät wieder mit ihr.
+
+Kennt ModLight einen Server nur unter seiner Cloud-Adresse, erreicht die App ihn nach dem Trennen nicht mehr. Sie fragt deshalb vorher nach seiner eigenen Adresse, etwa `http://localhost:8080` oder `http://192.168.1.20:8080`. Du kannst sie jederzeit unter „ModLight Cloud“ oder in den Server-Einstellungen bei „Adresse“ eintragen. Die Kopplung bleibt bestehen.
 
 ## Mit einem Code verbinden
 
@@ -33,13 +51,13 @@ Beim Installer stellst du den Code davor: `curl -fsSL https://raw.githubusercont
 
 Unter „Verbindung“ des Servers wählst du bei „Agenten verbinden sich“ die Option „Von überall (ModLight Cloud)“. Adresse und Konfigurationsdateien nutzen dann die Cloud-Adresse, für OpenCode und Codex etwa `https://blue-falcon.modlight.cloud/v1`. Claude Code nimmt die Adresse ohne `/v1`.
 
-Mit „Diese Adresse in dieser App verwenden“ in den Server-Einstellungen erreicht auch dieser Mac den Server über ModLight Cloud, also auch unterwegs. Die Kopplung bleibt bestehen.
+Die App selbst nutzt zuerst die eigene Adresse des Servers. Antwortet er dort nicht, etwa unterwegs, nimmt sie von selbst die Cloud-Adresse.
 
 ## Diesen Mac verbinden
 
 Ab Version 0.17 kann ModLight auf dem Mac selbst eine Adresse bekommen, ohne Server. Das ist ausgeschaltet, bis du den Mac verbindest.
 
-1. Öffne Einstellungen → Netzwerk & Zugang. Klick unter „ModLight Cloud auf diesem Mac“ auf „Mit ModLight Cloud verbinden …“ und bestätige im Browser wie bei einem Server. Ein Aktivierungscode geht auch.
+1. Öffne links „ModLight Cloud“. Klick unter „Dieser Mac“ auf „Mit ModLight Cloud verbinden …“ und bestätige im Browser wie bei einem Server. Ein Aktivierungscode geht auch.
 2. Unter „Verbindung“ steht danach „Von überall (ModLight Cloud)“ mit der Adresse und einem eigenen Schlüssel. Trag beides beim Agenten außerhalb dieses Macs ein. Der ModLight-Schlüssel für diesen Mac wird dort nicht angenommen.
 
 Erreichbar sind nur die Modelle dieses Macs. Einstellungen, deine ModLight-Server und andere Geräte in deinem Netz sind es nicht.
@@ -48,14 +66,14 @@ Erreichbar sind nur die Modelle dieses Macs. Einstellungen, deine ModLight-Serve
 - **Ausschalten:** „Von überall erreichbar“ beendet den Tunnel und behält die Adresse für später.
 - **Neuer Schlüssel:** „Neuen Schlüssel erstellen …“ ersetzt den Schlüssel für den Zugriff von überall, etwa wenn ein Laptop verloren ging.
 
-Dieser Mac antwortet nur, solange er wach ist und ModLight läuft. Sollen Modelle rund um die Uhr erreichbar sein, verbinde einen ModLight-Server in Docker. Im Abo zählt der Mac wie ein Server: Eine Adresse gehört zu einem Gerät. Verbindest du den Mac mit der Adresse eines Servers, zieht die Adresse auf den Mac um.
+Dieser Mac antwortet nur, solange er wach ist und ModLight läuft. Sollen Modelle rund um die Uhr erreichbar sein, verbinde einen ModLight-Server in Docker. Im Abo zählt der Mac wie ein Server.
 
-## Abo und Trennen
+## Abo
 
-Der Server meldet sich alle sechs Stunden bei modlight.cloud. Ist eine Zahlung offen, funktioniert die Adresse noch einige Tage. Endet das Abo, funktioniert die Adresse nicht mehr. Der Server selbst und alles darauf läuft weiter und bleibt in deinem Netz erreichbar.
+Ein verbundenes Gerät meldet sich mindestens alle sechs Stunden bei modlight.cloud. Ist eine Zahlung offen, funktioniert die Adresse noch einige Tage. Endet das Abo, funktioniert die Adresse nicht mehr. Ein Server und alles darauf läuft weiter und bleibt in deinem Netz erreichbar.
 
-Ein Abo kann mehrere Server umfassen, jeder mit eigener Adresse und eigenem Aktivierungscode. Weitere Server fügst du in deinem Konto auf [modlight.ai](https://modlight.ai/account/) hinzu und kündigst sie dort einzeln. Verbindest du einen anderen Server mit derselben Adresse, wandert sie dorthin; der erste zeigt dann „Anderswo aktiviert“. Beim Verbinden aus der App entsteht außerdem ein neuer Aktivierungscode für diese Adresse, der bisherige gilt nicht mehr. „Trennen …“ beendet den Tunnel und löscht die Tunnel-Schlüssel des Servers. Das Abo verwaltest du in deinem Konto.
+Ein Abo kann mehrere Adressen umfassen, für jedes Gerät eine. Weitere Adressen fügst du in deinem Konto auf [modlight.ai](https://modlight.ai/account/) hinzu und kündigst sie dort einzeln. Dort siehst du auch, welches Gerät gerade welche Adresse hat. Beim Verbinden aus der App entsteht ein neuer Aktivierungscode für diese Adresse, der bisherige gilt nicht mehr.
 
 ## Datenschutz
 
-Die Verbindung ist bis modlight.cloud per https verschlüsselt und von dort per WireGuard durch den Tunnel. Weil https bei modlight.cloud endet, laufen Anfragen dort kurz unverschlüsselt durch. modlight.cloud speichert ihren Inhalt nicht. Gespeichert werden die Adresse, die ModLight-Version und die Zeitpunkte der Meldungen. Verbindest du aus der App, bekommt modlight.ai den Namen des Servers oder des Macs für die Bestätigungsseite und vergisst ihn nach 15 Minuten. Wer keinen Dienst dazwischen möchte, nutzt weiter eine eigene Domain mit Reverse Proxy.
+Die Verbindung ist bis modlight.cloud per https verschlüsselt und von dort per WireGuard durch den Tunnel. Weil https bei modlight.cloud endet, laufen Anfragen dort kurz unverschlüsselt durch. modlight.cloud speichert ihren Inhalt nicht. Gespeichert werden die Adresse, die ModLight-Version und die Zeitpunkte der Meldungen. Verbindest du aus der App, bekommt modlight.ai den Namen des Servers oder des Macs für die Bestätigungsseite. Bestätigst du, speichert dein Konto ihn, bis du das Gerät trennst oder die Adresse umzieht. Wer keinen Dienst dazwischen möchte, nutzt weiter eine eigene Domain mit Reverse Proxy.

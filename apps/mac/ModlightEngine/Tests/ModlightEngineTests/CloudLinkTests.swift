@@ -27,6 +27,18 @@ struct CloudLinkTests {
         #expect(link.expiresAt == now.addingTimeInterval(900))
     }
 
+    @Test func asksForTheAddressTheUserChose() async throws {
+        let transport = FakeTransport([.status(200, Self.started)])
+        _ = try await CloudLinkClient(transport: transport).start(name: "NAS", locale: nil, address: URL(string: "https://blue-falcon.modlight.cloud"))
+        #expect(try body(try #require(await transport.requests.first)) == ["name": "NAS", "address": "blue-falcon.modlight.cloud"])
+    }
+
+    @Test(arguments: ["", #","address":"http://blue-falcon.modlight.cloud""#, #","address":"not an address""#])
+    func anOlderPortalNamesNoAddress(extra: String) async throws {
+        let client = CloudLinkClient(transport: FakeTransport([.status(200, #"{"status":"approved","activationCode":"MLC-1"\#(extra)}"#)]))
+        #expect(try await client.approval(for: link(), sleep: { _ in }) == CloudLinkApproval(code: "MLC-1", address: nil))
+    }
+
     @Test(arguments: ["https://example.com/account/connect/6f0c", "http://modlight.ai/account/connect/6f0c", "file:///etc/hosts"])
     func opensOnlyThePortal(address: String) async {
         let answer = Self.started.replacingOccurrences(of: "https://modlight.ai/account/connect/6f0c?lang=de", with: address)
@@ -43,10 +55,10 @@ struct CloudLinkTests {
     @Test func waitsThroughPendingAndLostConnections() async throws {
         let transport = FakeTransport([
             .status(200, #"{"status":"pending"}"#), .failure(URLError(.networkConnectionLost)), .status(502, "<html>"), .status(429, "{}"),
-            .status(200, #"{"status":"approved","activationCode":"MLC-00000-00000-00000-0"}"#),
+            .status(200, #"{"status":"approved","activationCode":"MLC-00000-00000-00000-0","address":"https://blue-falcon.modlight.cloud"}"#),
         ])
-        let code = try await CloudLinkClient(transport: transport).activationCode(for: link(), sleep: { _ in })
-        #expect(code == "MLC-00000-00000-00000-0")
+        let approval = try await CloudLinkClient(transport: transport).approval(for: link(), sleep: { _ in })
+        #expect(approval == CloudLinkApproval(code: "MLC-00000-00000-00000-0", address: URL(string: "https://blue-falcon.modlight.cloud")))
         let requests = await transport.requests
         #expect(requests.count == 5)
         #expect(try body(requests[0]) == ["secret": "s3cret-s3cret-s3cret"])
@@ -55,18 +67,18 @@ struct CloudLinkTests {
     @Test(arguments: [("denied", CloudLinkError.denied), ("expired", .expired), ("inactive", .inactive)])
     func ends(status: String, expected: CloudLinkError) async {
         let client = CloudLinkClient(transport: FakeTransport([.status(200, #"{"status":"\#(status)"}"#)]))
-        await #expect(throws: expected) { try await client.activationCode(for: link(), sleep: { _ in }) }
+        await #expect(throws: expected) { try await client.approval(for: link(), sleep: { _ in }) }
     }
 
     @Test func givesUpWhenTheRequestIsOver() async {
         let transport = FakeTransport([])
         let client = CloudLinkClient(transport: transport)
-        await #expect(throws: CloudLinkError.expired) { try await client.activationCode(for: link(expiresAt: .now.addingTimeInterval(-1)), sleep: { _ in }) }
+        await #expect(throws: CloudLinkError.expired) { try await client.approval(for: link(expiresAt: .now.addingTimeInterval(-1)), sleep: { _ in }) }
         #expect(await transport.requests.isEmpty)
     }
 
     @Test func cancelling() async {
-        let task = Task { try await CloudLinkClient(transport: FakeTransport([])).activationCode(for: link()) }
+        let task = Task { try await CloudLinkClient(transport: FakeTransport([])).approval(for: link()) }
         task.cancel()
         await #expect(throws: CloudLinkError.cancelled) { try await task.value }
     }

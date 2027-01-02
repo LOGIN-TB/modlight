@@ -155,7 +155,7 @@ struct ServerConnectionView: View {
                     if let cloud = server.snapshot?.cloud?.gatewayURL, cloud != server.entry.gatewayURL {
                         Picker("Agents connect", selection: $viaCloud) {
                             Text("From anywhere (ModLight Cloud)").tag(true)
-                            Text("At this app's address").tag(false)
+                            Text("At its own address").tag(false)
                         }
                     }
                     CopyRow(title: "Address", value: agentURL(server), copied: $copied)
@@ -381,6 +381,12 @@ struct ServerStatusLine: View {
                     }
                 }
             } icon: { Image(systemName: "wifi.exclamationmark").foregroundStyle(.orange) }
+        case .noDevice:
+            Label("No longer reachable: its ModLight Cloud address is not connected to this server any more, and this app knows no other one.", systemImage: "wifi.exclamationmark")
+                .foregroundStyle(.orange)
+        case .tunnelDown:
+            Label("Not reachable: the server's tunnel to ModLight Cloud is down. Is the server running and online?", systemImage: "wifi.exclamationmark")
+                .foregroundStyle(.orange)
         case .notPaired:
             Label("The server no longer accepts this Mac. Remove it and pair again with a new code.", systemImage: "key.slash")
                 .foregroundStyle(.red)
@@ -408,15 +414,13 @@ struct ServerSettingsView: View {
                 Section {
                     ServerStatusLine(server: server)
                     TextField("Name", text: $name).onSubmit { Task { await model.renameServer(serverID, to: name) } }
-                    LabeledContent("Address", value: server.entry.baseURL.absoluteString)
-                    if ServerAddress.isUnencrypted(server.entry.baseURL) {
+                    ServerAddressRow(server: server)
+                    if let own = server.entry.ownURL, ServerAddress.isUnencrypted(own) {
                         Label("Unencrypted connection. Use this only on a network you trust.", systemImage: "lock.open")
                             .font(.caption).foregroundStyle(.orange)
                     }
                 }
-                if settings != nil {
-                    ServerCloudSection(serverID: serverID)
-                }
+                Section("From anywhere") { CloudSummaryRow(source: .server(serverID)) }
                 if let settings {
                     ServerProvidersSection(serverID: serverID)
                     rulesSection(settings)
@@ -514,100 +518,5 @@ struct ServerSettingsView: View {
     private func loadDevices() async {
         guard let server else { return }
         devices = (try? await server.client(model.keychain).devices()) ?? []
-    }
-}
-
-/// ModLight Cloud in a server's settings: connect through the browser or with a code, the address from anywhere, the
-/// state of subscription and tunnel, disconnect.
-struct ServerCloudSection: View {
-    @Environment(AppModel.self) private var model
-    let serverID: UUID
-    @State private var working = false
-    @State private var message: String?
-    @State private var copied: String?
-    @State private var confirmingDisconnect = false
-
-    private var server: ServerMirror? { model.server(serverID) }
-    private var cloud: CloudStatus? { server?.snapshot?.cloud }
-
-    var body: some View {
-        if let server, server.snapshot != nil {
-            Section {
-                if let cloud, cloud.activated {
-                    if let url = cloud.url { CopyRow(title: "Address from anywhere", value: url, copied: $copied) }
-                    CloudStatusRows(status: cloud.status, tunnel: cloud.tunnel)
-                    if let error = cloud.lastError, cloud.tunnel != .connected {
-                        Text(error).font(.caption).foregroundStyle(.secondary)
-                    }
-                    if let reachable = cloud.reachableURL, server.entry.gatewayURL != cloud.gatewayURL,
-                       let url = URL(string: reachable) {
-                        Button("Use This Address in This App") { Task { await model.moveServer(serverID, to: url) } }
-                            .help("This Mac then reaches the server through ModLight Cloud, also away from home.")
-                    }
-                    if cloud.status == .expired || cloud.status == .replaced || server.cloudLink != nil { connect(server) }
-                    HStack {
-                        if let account = URL(string: cloud.accountUrl) {
-                            Link(destination: account) { Label("Manage Subscription", systemImage: "arrow.up.forward.square") }
-                        }
-                        Spacer()
-                        Button("Disconnect…", role: .destructive) { confirmingDisconnect = true }
-                            .disabled(working || server.status != .online)
-                    }
-                } else if cloud == nil {
-                    Text("This server is older than 0.15. Update it to use ModLight Cloud.")
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text("Reach this server from anywhere at its own address under modlight.cloud, without a public IP address or an open port. The server opens the connection itself.")
-                        .fixedSize(horizontal: false, vertical: true)
-                    connect(server)
-                }
-                if let message { Label(message, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
-            } header: {
-                Text("ModLight Cloud")
-            } footer: {
-                Text("Agents keep using their access keys. The connection is encrypted up to modlight.cloud and from there through the tunnel to the server.")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            .confirmationDialog("Disconnect from ModLight Cloud?", isPresented: $confirmingDisconnect) {
-                Button("Disconnect", role: .destructive) { Task { await disconnect() } }
-            } message: {
-                Text("The address under modlight.cloud stops working for this server. The subscription stays; you can connect the server again at any time.")
-            }
-        }
-    }
-
-    private func connect(_ server: ServerMirror) -> some View {
-        CloudConnectControls(
-            link: server.cloudLink, disabled: working || server.status != .online,
-            help: "Opens modlight.ai in the browser. There you sign in, book if needed, and confirm. The server's name is shown there.",
-            activating: "Confirmed. The server is connecting…",
-            connect: { model.connectCloud(serverID) }, cancel: { model.cancelCloudLink(serverID) },
-            activate: { await activate($0) })
-    }
-
-    private func activate(_ code: String) async -> String? {
-        guard let server else { return nil }
-        var problem: String?
-        do {
-            _ = try await server.client(model.keychain).activateCloud(code: code)
-            model.cancelCloudLink(serverID)
-        } catch {
-            problem = Describe.serverError(error)
-        }
-        await model.refreshServer(serverID)
-        return problem
-    }
-
-    private func disconnect() async {
-        guard let server else { return }
-        working = true
-        defer { working = false }
-        do {
-            try await server.client(model.keychain).disconnectCloud()
-            message = nil
-        } catch {
-            message = Describe.serverError(error)
-        }
-        await model.refreshServer(serverID)
     }
 }

@@ -60,6 +60,53 @@ struct MacCloudPieceTests {
         await #expect(throws: CloudError.unreachable) { try await client.heartbeat(token: "tok", version: "1", handshakeAt: nil) }
     }
 
+    /// Keys in the login keychain, so only on a developer Mac.
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["CI"] == nil))
+    func anotherAddressFreesTheOldOneAndALostTunnelAsksSoon() async throws {
+        let keychain = KeychainStore(service: "app.modlight.tests.\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appending(path: "modlight-move-\(UUID())")
+        defer {
+            for item in [KeychainStore.Item.cloudGatewayKey, .cloudInstanceToken, .cloudWireguardKey] { try? keychain.delete(item) }
+            try? FileManager.default.removeItem(at: folder)
+        }
+        final class Clock: @unchecked Sendable { var now = Date(timeIntervalSince1970: 1_800_000_000) }
+        let clock = Clock()
+        let second = activationAnswer(hostname: "wise-lynx.modlight.cloud").replacingOccurrences(of: "mlt-xxxx", with: "mlt-yyyy")
+        let api = FakeTransport([.status(200, activationAnswer()), .status(200, second), .status(204, ""), .status(401, "{}"), .status(401, "{}"), .status(401, "{}")])
+        let manager = PodManager(store: StateStore(url: folder.appending(path: "state.json")), keychain: keychain, transport: FakeTransport([]))
+        // A program that never gets a handshake: the tunnel stays down.
+        let cloud = MacCloud(manager: manager, keychain: keychain, client: CloudClient(transport: api),
+                             tunnel: CloudTunnel(program: ["/bin/sh", "-c", "sleep 30"]), version: "0.17.0", now: { clock.now })
+        try await cloud.activate(code: "MLC-AB12C-DE34F-GH56J-K")
+        try await cloud.activate(code: "MLC-AB12C-DE34F-GH56J-K")
+        #expect(await manager.state().cloud?.config.hostname == "wise-lynx.modlight.cloud")
+        let freed = try #require(await api.requests.last)
+        #expect(freed.url?.path() == "/api/v1/instance/disconnect")
+        #expect(freed.value(forHTTPHeaderField: "Authorization") == "Bearer mlt-xxxxxxxxxxxxxxxxxxxx", "the old address, not the new one")
+
+        await cloud.tick()
+        #expect(await api.requests.count == 3, "just connected: give the tunnel its time")
+        clock.now += 200
+        await cloud.tick()
+        #expect(await manager.state().cloud?.status == .replaced, "told within minutes, not after six hours")
+        #expect(await api.requests.count == 4)
+
+        // ModLight starts again after the address moved meanwhile: the first look asks at once.
+        _ = try await manager.store.update { $0.cloud?.status = .active; $0.cloud?.lastHeartbeatAt = clock.now }
+        let again = MacCloud(manager: manager, keychain: keychain, client: CloudClient(transport: api),
+                             tunnel: CloudTunnel(program: ["/bin/sh", "-c", "sleep 30"]), version: "0.17.0", now: { clock.now })
+        await again.tick()
+        #expect(await manager.state().cloud?.status == .replaced, "asked when it starts")
+        // And at once when the app sees the address at another device.
+        _ = try await manager.store.update { $0.cloud?.status = .active }
+        await again.askNow()
+        #expect(await manager.state().cloud?.status == .replaced)
+        await again.askNow()
+        #expect(await api.requests.count == 6, "known: nothing left to ask")
+        await again.setEnabled(false)
+        await cloud.setEnabled(false)
+    }
+
     @Test func aStateFileFromBeforeStillLoadsAndOffIsTheDefault() throws {
         let old = try JSONDecoder().decode(ModlightState.self, from: Data(#"{"settings":{"allowLAN":true}}"#.utf8))
         #expect(old.cloud == nil && old.settings.cloudMayStartPods == false && old.settings.allowLAN)

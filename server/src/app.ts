@@ -63,6 +63,7 @@ export async function buildServer(o: BuildOptions): Promise<Server> {
   const cloud = new CloudService({
     db: o.db, settings, store, client: new CloudClient(o.cloud?.baseURL, o.fetch), tunnel: o.cloud?.tunnel ?? null,
     port: o.cloud?.port ?? 8080, version: VERSION, log: (message) => app.log.info(message),
+    ...(o.cloud?.tunnel ? { afterReply: (change: () => void) => { setTimeout(change, 1000).unref() } } : {}),
   })
   await registerAdmin(app, {
     db: o.db, tokens, pairing, settings, store, manager, cloud, wrongKeyDelayMs: delay,

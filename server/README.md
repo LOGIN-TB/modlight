@@ -100,7 +100,7 @@ docker exec <container> modlight-cloud disconnect
 ```
 
 Or `MODLIGHT_CLOUD_CODE` in the environment (activates once, on the first start), or
-**Server Settings → ModLight Cloud** in the app. The server makes a key pair and sends only the
+**ModLight Cloud** in the app’s sidebar. The server makes a key pair and sends only the
 public half; the private key stays in the data volume, encrypted with the master key. It reports to
 modlight.cloud every six hours; when the subscription ends, the tunnel closes and the server keeps
 running as before.

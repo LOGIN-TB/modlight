@@ -1317,6 +1317,36 @@
         }
       }
     },
+    "A Device Not in This App…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Gerät, das nicht in dieser App ist …"
+          }
+        }
+      }
+    },
+    "A ModLight server answers on this Mac: %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf diesem Mac antwortet ein ModLight-Server: %@"
+          }
+        }
+      }
+    },
+    "A ModLight server answers there, but it does not know this Mac. Is it another server?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort antwortet ein ModLight-Server, aber er kennt diesen Mac nicht. Ist es ein anderer Server?"
+          }
+        }
+      }
+    },
     "A ModLight server keeps models reachable for agents while this Mac is off. It runs as one container, for example on a VPS, a NAS or with Coolify:": {
       "localizations": {
         "de": {
@@ -1493,16 +1523,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Aktivieren"
-          }
-        }
-      }
-    },
-    "Activated elsewhere: connect again to use it here": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Anderswo aktiviert: erneut verbinden, um es hier zu nutzen"
           }
         }
       }
@@ -1803,6 +1823,16 @@
         }
       }
     },
+    "Address moved to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse umgezogen zu %@"
+          }
+        }
+      }
+    },
     "Address on this Mac": {
       "localizations": {
         "de": {
@@ -1979,6 +2009,16 @@
         }
       }
     },
+    "An address under modlight.cloud makes a device reachable from anywhere, without an open port. Each address belongs to one device at a time and can move to another whenever you like.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit einer Adresse bei modlight.cloud ist ein Gerät von überall erreichbar, ohne offenen Port. Jede Adresse gehört immer zu einem Gerät und kann jederzeit auf ein anderes umziehen."
+          }
+        }
+      }
+    },
     "An agent sends the whole conversation with every request, so input tokens dominate. Tokens the provider already has in its cache cost a fraction. ModLight sends a cache key per agent and system prompt so that requests land where the prefix is cached.": {
       "localizations": {
         "de": {
@@ -2135,6 +2175,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bei einem Limit stoppt der Server seine Pods, startet oder weckt sie nicht wieder und lehnt Anfragen an API-Modelle bis zum nächsten Tag oder Monat ab. Tage zählen in der Zeitzone des Servers."
+          }
+        }
+      }
+    },
+    "At its own address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unter seiner eigenen Adresse"
           }
         }
       }
@@ -2335,6 +2385,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Limits ändern …"
+          }
+        }
+      }
+    },
+    "Change…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ändern …"
           }
         }
       }
@@ -2579,6 +2639,16 @@
         }
       }
     },
+    "Connect the other device and choose %@ in the browser: on another Mac in ModLight under ModLight Cloud, on a server with the command from your account. This device is disconnected by itself; you need not disconnect it first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verbinde das andere Gerät und wähle im Browser %@: auf einem anderen Mac in ModLight unter „ModLight Cloud“, auf einem Server mit dem Befehl aus deinem Konto. Dieses Gerät wird dabei von selbst getrennt, du musst es vorher nicht trennen."
+          }
+        }
+      }
+    },
     "Connect to ModLight Cloud…": {
       "localizations": {
         "de": {
@@ -2685,6 +2755,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Weiter"
+          }
+        }
+      }
+    },
+    "Continue in the Browser…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter im Browser …"
           }
         }
       }
@@ -3189,6 +3269,26 @@
         }
       }
     },
+    "Disconnect %@ from ModLight Cloud?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ von ModLight Cloud trennen?"
+          }
+        }
+      }
+    },
+    "Disconnect Anyway": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trotzdem trennen"
+          }
+        }
+      }
+    },
     "Disconnect from ModLight Cloud?": {
       "localizations": {
         "de": {
@@ -3385,6 +3485,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Engine-Log von %@"
+          }
+        }
+      }
+    },
+    "Enter Address…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse eingeben …"
+          }
+        }
+      }
+    },
+    "Enter Its Own Address…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Adresse eingeben …"
+          }
+        }
+      }
+    },
+    "Enter its own address, e.g. http://localhost:8080. The pairing stays.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib seine eigene Adresse ein, z. B. http://localhost:8080. Die Kopplung bleibt bestehen."
           }
         }
       }
@@ -3605,12 +3735,12 @@
         }
       }
     },
-    "For agents away from this Mac. This address takes only this key, and this key works only here. It answers while this Mac is awake and ModLight is running. A stopped pod starts for it only if you allow that under Settings → Network & Access.": {
+    "For agents away from this Mac. This address takes only this key, and this key works only here. It answers while this Mac is awake and ModLight is running. A stopped pod starts for it only if you allow that under ModLight Cloud.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Für Agenten außerhalb dieses Macs. Diese Adresse nimmt nur diesen Schlüssel an, und der Schlüssel gilt nur hier. Sie antwortet, solange dieser Mac wach ist und ModLight läuft. Ein gestoppter Pod startet darüber nur, wenn du das unter Einstellungen → Netzwerk & Zugang erlaubst."
+            "value": "Für Agenten außerhalb dieses Macs. Diese Adresse nimmt nur diesen Schlüssel an, und der Schlüssel gilt nur hier. Sie antwortet, solange dieser Mac wach ist und ModLight läuft. Ein gestoppter Pod startet darüber nur, wenn du das unter „ModLight Cloud“ erlaubst."
           }
         }
       }
@@ -4145,6 +4275,16 @@
         }
       }
     },
+    "It does not answer there right now. This app uses its ModLight Cloud address meanwhile.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dort antwortet er gerade nicht. Die App nutzt so lange seine Adresse bei ModLight Cloud."
+          }
+        }
+      }
+    },
     "It stops earlier when no requests come in for %lld minutes, and by itself if the server %@ is unreachable for more than %lld minutes. It keeps running when this Mac sleeps or ModLight quits. You can extend it while it runs.": {
       "localizations": {
         "de": {
@@ -4233,6 +4373,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Key läuft ab"
+          }
+        }
+      }
+    },
+    "Key for agents": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel für Agenten"
           }
         }
       }
@@ -4587,16 +4737,6 @@
         }
       }
     },
-    "ModLight Cloud on this Mac": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ModLight Cloud auf diesem Mac"
-          }
-        }
-      }
-    },
     "ModLight Help": {
       "localizations": {
         "de": {
@@ -4647,6 +4787,16 @@
         }
       }
     },
+    "ModLight does not reach the server right now. After you confirm in the browser, it shows a command to run on the server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight erreicht den Server gerade nicht. Nach deiner Bestätigung im Browser zeigt es dir einen Befehl, den du auf dem Server ausführst."
+          }
+        }
+      }
+    },
     "ModLight gives the coding agent on this Mac, for example OpenCode or Claude Code, language models of your choice, behind one address and one key. You decide where each model runs.": {
       "localizations": {
         "de": {
@@ -4683,6 +4833,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "ModLight-Key"
+          }
+        }
+      }
+    },
+    "ModLight looks for the server and continues by itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight sucht den Server und macht von selbst weiter."
           }
         }
       }
@@ -4893,6 +5053,22 @@
         }
       }
     },
+    "Move %@ to %@?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ umziehen zu „%2$@“?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "Move %1$@ to %2$@?"
+          }
+        }
+      }
+    },
     "Move ModLight": {
       "localizations": {
         "de": {
@@ -4913,12 +5089,32 @@
         }
       }
     },
+    "Move to Another Device": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf anderes Gerät umziehen"
+          }
+        }
+      }
+    },
     "Move to Applications": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "In Programme verschieben"
+          }
+        }
+      }
+    },
+    "Move to a device that is not in this app": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf ein Gerät umziehen, das nicht in dieser App ist"
           }
         }
       }
@@ -5179,6 +5375,16 @@
         }
       }
     },
+    "No longer reachable: its ModLight Cloud address is not connected to this server any more, and this app knows no other one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht mehr erreichbar: Die Adresse bei ModLight Cloud ist nicht mehr mit diesem Server verbunden, und die App kennt keine andere."
+          }
+        }
+      }
+    },
     "No model": {
       "localizations": {
         "de": {
@@ -5259,6 +5465,46 @@
         }
       }
     },
+    "Not connected": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verbunden"
+          }
+        }
+      }
+    },
+    "Not connected to ModLight Cloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht mit ModLight Cloud verbunden"
+          }
+        }
+      }
+    },
+    "Not connected. Once connected, only the models on this Mac are reachable, with a key of their own. Settings, your ModLight servers and other devices in your network are not.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verbunden. Nach dem Verbinden sind nur die Modelle dieses Macs erreichbar, mit einem eigenen Schlüssel. Einstellungen, deine ModLight-Server und andere Geräte in deinem Netz sind es nicht."
+          }
+        }
+      }
+    },
+    "Not connected. Once connected, the server answers from anywhere, with the access keys it already has.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht verbunden. Nach dem Verbinden antwortet der Server von überall, mit den Zugangsschlüsseln, die er schon hat."
+          }
+        }
+      }
+    },
     "Not reachable": {
       "localizations": {
         "de": {
@@ -5285,6 +5531,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nicht erreichbar. Die Modelle dort laufen nach den Regeln des Servers weiter."
+          }
+        }
+      }
+    },
+    "Not reachable: the server's tunnel to ModLight Cloud is down. Is the server running and online?": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht erreichbar: Der Tunnel des Servers zu ModLight Cloud steht nicht. Läuft der Server, und ist er online?"
           }
         }
       }
@@ -5419,6 +5675,16 @@
         }
       }
     },
+    "OK": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        }
+      }
+    },
     "Off": {
       "localizations": {
         "de": {
@@ -5509,6 +5775,16 @@
         }
       }
     },
+    "One step left: run this command on the computer the server runs on.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch ein Schritt: Führe diesen Befehl auf dem Rechner aus, auf dem der Server läuft."
+          }
+        }
+      }
+    },
     "Only %@ of the input came from the cache. ModLight now sends a cache key per agent; at 70 %% today would have cost about %@.": {
       "localizations": {
         "de": {
@@ -5555,6 +5831,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nur dieser Mac"
+          }
+        }
+      }
+    },
+    "Only through ModLight Cloud": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur über ModLight Cloud"
+          }
+        }
+      }
+    },
+    "Open": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffnen"
           }
         }
       }
@@ -5645,6 +5941,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Einstellungen öffnen"
+          }
+        }
+      }
+    },
+    "Open Your Account": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Konto öffnen"
           }
         }
       }
@@ -6195,32 +6501,12 @@
         }
       }
     },
-    "Reach the models on this Mac from anywhere at an address of its own under modlight.cloud, without an open port. ModLight opens the connection itself.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erreiche die Modelle auf diesem Mac von überall unter einer eigenen Adresse bei modlight.cloud, ohne offenen Port. ModLight baut die Verbindung selbst auf."
-          }
-        }
-      }
-    },
     "Reach this server from anywhere at its own address under modlight.cloud, without a public IP address or an open port. The server opens the connection itself.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Erreiche diesen Server von überall unter einer eigenen Adresse bei modlight.cloud, ohne öffentliche IP-Adresse und ohne offenen Port. Der Server baut die Verbindung selbst auf."
-          }
-        }
-      }
-    },
-    "Reachable are only this Mac's models, with a key of their own. Settings, your ModLight servers and other devices in your network are not.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erreichbar sind nur die Modelle dieses Macs, mit einem eigenen Schlüssel. Einstellungen, deine ModLight-Server und andere Geräte in deinem Netz sind es nicht."
           }
         }
       }
@@ -6251,6 +6537,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf diesem Mac erreichbar"
+          }
+        }
+      }
+    },
+    "Reachable only while this Mac is awake and ModLight is running. For models that should answer around the clock, connect a ModLight server instead.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erreichbar nur, solange dieser Mac wach ist und ModLight läuft. Sollen Modelle rund um die Uhr antworten, verbinde einen ModLight-Server."
           }
         }
       }
@@ -7133,6 +7429,16 @@
         }
       }
     },
+    "Server on this Mac or in your network": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Server auf diesem Mac oder in deinem Netz"
+          }
+        }
+      }
+    },
     "Server removed": {
       "localizations": {
         "de": {
@@ -7279,6 +7585,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Kleinere 4-Bit-Varianten dieses Modells"
+          }
+        }
+      }
+    },
+    "Somewhere else? Then connect it to ModLight Cloud again:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Steht er woanders? Dann verbinde ihn neu mit ModLight Cloud:"
           }
         }
       }
@@ -7551,6 +7867,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Starten …"
+          }
+        }
+      }
+    },
+    "Status": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Status"
           }
         }
       }
@@ -8085,22 +8411,28 @@
         }
       }
     },
-    "The address under modlight.cloud stops working for this Mac, and its key is deleted. The subscription stays; you can connect again at any time.": {
+    "The address %@ belongs to %@ now.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Adresse bei modlight.cloud funktioniert für diesen Mac nicht mehr, und ihr Schlüssel wird gelöscht. Das Abo bleibt bestehen; du kannst dich jederzeit wieder verbinden."
+            "value": "Die Adresse %1$@ gehört jetzt zu „%2$@“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "The address %1$@ belongs to %2$@ now."
           }
         }
       }
     },
-    "The address under modlight.cloud stops working for this server. The subscription stays; you can connect the server again at any time.": {
+    "The address in your network or on the internet, not the one under modlight.cloud. It is in the server's log, in the box MODLIGHT SERVER – CONNECTION. The pairing stays.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Die Adresse bei modlight.cloud funktioniert für diesen Server nicht mehr. Das Abo bleibt bestehen; du kannst den Server jederzeit wieder verbinden."
+            "value": "Die Adresse in deinem Netz oder im Internet, nicht die bei modlight.cloud. Sie steht im Log des Servers im Kasten MODLIGHT SERVER. Die Kopplung bleibt bestehen."
           }
         }
       }
@@ -8507,6 +8839,16 @@
         }
       }
     },
+    "The server is no longer reachable from anywhere. The address stays yours and is free for any device; you can connect the server again at any time. To move the address, you need not disconnect.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server ist dann nicht mehr von überall erreichbar. Die Adresse bleibt deine und ist frei für jedes Gerät. Du kannst den Server jederzeit wieder verbinden. Zum Umziehen der Adresse musst du nichts trennen."
+          }
+        }
+      }
+    },
     "The server no longer accepts this Mac. Pair it again under Server Settings.": {
       "localizations": {
         "de": {
@@ -8553,6 +8895,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Server bezahlt RunPod dann vom selben Konto. Regeln sind Währung, Tages- und Monatslimit, Notbremse, Starten bei Anfrage, Löschen ungenutzter Festplatten, Region und die Zeitzone dieses Macs."
+          }
+        }
+      }
+    },
+    "The server's own address": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eigene Adresse des Servers"
+          }
+        }
+      }
+    },
+    "The subscription has ended, so this address does not work.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Abo ist beendet, deshalb funktioniert diese Adresse nicht."
           }
         }
       }
@@ -8677,6 +9039,16 @@
         }
       }
     },
+    "This Mac is no longer reachable from anywhere, and the key for it is deleted. The address stays yours and is free for any device; you can connect this Mac again at any time. To move the address, you need not disconnect.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac ist dann nicht mehr von überall erreichbar, und der Schlüssel dafür wird gelöscht. Die Adresse bleibt deine und ist frei für jedes Gerät. Du kannst diesen Mac jederzeit wieder verbinden. Zum Umziehen der Adresse musst du nichts trennen."
+          }
+        }
+      }
+    },
     "This Mac manages %@ from now on: it keeps the pod running, stops it when idle and counts its costs. %@ lets go within a minute; agents there are told to use this Mac.": {
       "localizations": {
         "de": {
@@ -8709,6 +9081,66 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieser Aktivierungscode ist ungültig. Kopiere ihn noch einmal aus deinem Konto auf modlight.ai."
+          }
+        }
+      }
+    },
+    "This address is no longer connected here: it was disconnected in your account, or it moved to another device.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Adresse ist hier nicht mehr verbunden: Sie wurde in deinem Konto getrennt oder ist auf ein anderes Gerät umgezogen."
+          }
+        }
+      }
+    },
+    "This app knows the server only by this address. Add the server's own address, so you can still reach it when this one is disconnected or moves.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App kennt den Server nur unter dieser Adresse. Ergänze seine eigene Adresse, damit du ihn auch nach dem Trennen oder Umziehen erreichst."
+          }
+        }
+      }
+    },
+    "This app knows the server only by this address. Enter the server's own address first, or the app no longer reaches it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App kennt den Server nur unter dieser Adresse. Gib vorher seine eigene Adresse ein, sonst erreicht die App ihn nicht mehr."
+          }
+        }
+      }
+    },
+    "This app reaches %@ only through ModLight Cloud right now. Enter the server's own address first. Without it, you can connect the server again only with a command on the server itself.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese App erreicht „%@“ gerade nur über ModLight Cloud. Gib zuerst die eigene Adresse des Servers ein. Ohne sie lässt er sich nur mit einem Befehl auf dem Server selbst wieder verbinden."
+          }
+        }
+      }
+    },
+    "This app would lose the server": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die App würde den Server verlieren"
+          }
+        }
+      }
+    },
+    "This is an address of ModLight Cloud. Enter the one the server has without it, e.g. http://localhost:8080.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist eine Adresse von ModLight Cloud. Gib die ein, die der Server ohne sie hat, z. B. http://localhost:8080."
           }
         }
       }
@@ -8983,6 +9415,16 @@
         }
       }
     },
+    "Tunnel to ModLight Cloud down": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tunnel zu ModLight Cloud steht nicht"
+          }
+        }
+      }
+    },
     "US dollar ($)": {
       "localizations": {
         "de": {
@@ -9019,6 +9461,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unbekannt"
+          }
+        }
+      }
+    },
+    "Unknown: the server is not reachable": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unbekannt: Der Server ist nicht erreichbar"
           }
         }
       }
@@ -9119,6 +9571,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die Auslastung erscheint, sobald der Pod antwortet."
+          }
+        }
+      }
+    },
+    "Use": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzung"
           }
         }
       }
@@ -9403,12 +9865,12 @@
         }
       }
     },
-    "Works only while this Mac is awake and ModLight is running. For models that should answer around the clock, connect a ModLight server instead.": {
+    "With Coolify or another panel, open the container's terminal and run: modlight-cloud %@": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Funktioniert nur, solange dieser Mac wach ist und ModLight läuft. Sollen Modelle rund um die Uhr antworten, verbinde stattdessen einen ModLight-Server."
+            "value": "In Coolify oder einer anderen Oberfläche: Öffne das Terminal des Containers und führe aus: modlight-cloud %@"
           }
         }
       }
@@ -9463,6 +9925,22 @@
         }
       }
     },
+    "You confirm the move in the browser. The address then leads to %@, and %@ is disconnected by itself. Agents using this address need a key from %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du bestätigst den Umzug im Browser. Die Adresse führt dann zu „%1$@“, und „%2$@“ wird von selbst getrennt. Agenten, die diese Adresse nutzen, brauchen einen Schlüssel von „%3$@“."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "You confirm the move in the browser. The address then leads to %1$@, and %2$@ is disconnected by itself. Agents using this address need a key from %3$@."
+          }
+        }
+      }
+    },
     "You declined the connection in the browser. Nothing was connected.": {
       "localizations": {
         "de": {
@@ -9489,6 +9967,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein %@"
+          }
+        }
+      }
+    },
+    "Your Addresses and Subscription": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Adressen und dein Abo"
           }
         }
       }

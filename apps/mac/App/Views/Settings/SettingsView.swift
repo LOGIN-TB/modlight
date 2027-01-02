@@ -174,7 +174,7 @@ struct NetworkSettings: View {
                      : "Only programs on this Mac can connect. Switch on the local network to use your models from a second computer.")
                     .font(.caption).foregroundStyle(.secondary)
             }
-            MacCloudSection()
+            Section("From anywhere") { CloudSummaryRow(source: .local) }
             Section {
                 LabeledContent("ModLight key", value: model.gatewayKey.map { String($0.prefix(7)) + "…" } ?? String(localized: "Not set"))
                 Button("Create New ModLight Key…") { confirmingNewKey = true }

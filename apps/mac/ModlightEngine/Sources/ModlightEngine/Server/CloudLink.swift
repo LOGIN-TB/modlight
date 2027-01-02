@@ -21,6 +21,13 @@ public struct CloudLink: Sendable, Equatable {
     }
 }
 
+/// What the portal hands out once the user has confirmed.
+public struct CloudLinkApproval: Sendable, Equatable {
+    public var code: String
+    /// The address the user chose; nil from a portal that does not say.
+    public var address: URL?
+}
+
 public enum CloudLinkError: Error, Sendable, Equatable {
     case unreachable(String)
     case tooMany
@@ -45,11 +52,13 @@ public struct CloudLinkClient: Sendable {
         self.transport = transport
     }
 
-    /// Asks for a request to confirm. `name` is what the user calls the server; the page shows it.
-    public func start(name: String, locale: String?, now: Date = .now) async throws(CloudLinkError) -> CloudLink {
+    /// Asks for a request to confirm. `name` is what the user calls the device; the page shows it.
+    /// `address` is the one meant for it, when the user already said so: the page then starts with it.
+    public func start(name: String, locale: String?, address: URL? = nil, now: Date = .now) async throws(CloudLinkError) -> CloudLink {
         struct Answer: Decodable { var secret: String, code: String, url: String, expiresIn: Double, interval: Double }
         var body = ["name": String(name.prefix(60))]
         if let locale { body["locale"] = locale }
+        if let host = address?.host() { body["address"] = host }
         let (status, data) = try await post("link/start", body)
         guard status == 200 else { throw status == 429 ? .tooMany : .refused(status) }
         // Only a page of the portal itself is opened in the browser.
@@ -61,10 +70,10 @@ public struct CloudLinkClient: Sendable {
 
     /// Waits until the user has confirmed and returns the activation code, which the portal hands out once.
     /// A lost connection or a busy portal in between does not end the wait.
-    public func activationCode(for link: CloudLink, now: @Sendable () -> Date = { .now },
+    public func approval(for link: CloudLink, now: @Sendable () -> Date = { .now },
                                sleep: @Sendable (TimeInterval) async throws -> Void = { try await Task.sleep(for: .seconds($0)) })
-        async throws(CloudLinkError) -> String {
-        struct Answer: Decodable { var status: String, activationCode: String? }
+        async throws(CloudLinkError) -> CloudLinkApproval {
+        struct Answer: Decodable { var status: String, activationCode: String?, address: String? }
         while now() < link.expiresAt {
             do { try await sleep(link.interval) } catch { throw .cancelled }
             let status: Int
@@ -79,7 +88,8 @@ public struct CloudLinkClient: Sendable {
             case "pending": continue
             case "approved":
                 guard let code = answer.activationCode else { throw .refused(status) }
-                return code
+                let address = answer.address.flatMap(URL.init(string:)).flatMap { $0.scheme == "https" && $0.host() != nil ? $0 : nil }
+                return CloudLinkApproval(code: code, address: address)
             case "denied": throw .denied
             case "inactive": throw .inactive
             default: throw .expired
