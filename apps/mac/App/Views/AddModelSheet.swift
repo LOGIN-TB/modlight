@@ -366,6 +366,8 @@ struct AddModelSheet: View {
     }
 
     private func recompute(_ info: ModelInfo) {
+        // Opening a saved model sets its values before the cards are here; its card must survive that.
+        guard !catalog.isEmpty else { return }
         let previous = selectedOption?.choice ?? options.first { $0.id == chosen }?.choice ?? choice(from: chosen)
         options = GPUSuggestion.options(for: info, catalog: catalog, goal: goal, context: context, hosting: hosting)
         let result = GPUSuggestion.reselect(previous: previous, userPicked: userPicked, options: options)
@@ -375,9 +377,12 @@ struct AddModelSheet: View {
             selectionNote = nil
         case .moreCards(_, let to):
             selectionNote = String(localized: "Your card needs \(to.count) of itself for \(Format.tokens(context)) tokens; the selection follows.")
-        case .replaced:
+        case .replaced(let card):
             userPicked = false
-            selectionNote = String(localized: "Your card no longer holds \(Format.tokens(context)) tokens here, so the suggestion is selected.")
+            let soldOut = GPUSuggestion.options(for: info, catalog: catalog, goal: goal, context: context, hosting: hosting, includeUnavailable: true)
+                .contains { $0.choice == card }
+            selectionNote = soldOut ? String(localized: "Your card is taken right now, so the suggestion is selected.")
+                : String(localized: "Your card no longer holds \(Format.tokens(context)) tokens here, so the suggestion is selected.")
         }
     }
 

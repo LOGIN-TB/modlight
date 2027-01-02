@@ -10441,6 +10441,16 @@
         }
       }
     },
+    "Your card is taken right now, so the suggestion is selected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Karte ist gerade belegt, deshalb ist die Empfehlung gewählt."
+          }
+        }
+      }
+    },
     "Your card needs %lld of itself for %@ tokens; the selection follows.": {
       "localizations": {
         "de": {

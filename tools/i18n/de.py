@@ -417,6 +417,7 @@ DE = {
     'Variables': 'Variablen',
     'You choose how long it runs when you start it.': 'Wie lange es läuft, legst du beim Start fest.',
     'Your card needs %lld of itself for %@ tokens; the selection follows.': 'Deine Karte wird für %2$@ Token %1$lld-mal gebraucht; die Auswahl folgt.',
+    'Your card is taken right now, so the suggestion is selected.': 'Deine Karte ist gerade belegt, deshalb ist die Empfehlung gewählt.',
     'Your card no longer holds %@ tokens here, so the suggestion is selected.': 'Deine Karte fasst hier keine %@ Token mehr, deshalb ist die Empfehlung gewählt.',
     'optional': 'optional',
     'runs with llama.cpp': 'läuft mit llama.cpp',
