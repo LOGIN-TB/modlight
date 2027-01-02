@@ -149,7 +149,7 @@ struct AddModelSheet: View {
             case .card:
                 Button("Continue") { prepareFinish(); step = .finish }
                     .buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
-                    .disabled(chosen == nil)
+                    .disabled(selectedOption == nil)
             case .finish:
                 if editing == nil {
                     Button("Add Only") { Task { await save(start: false) } }
