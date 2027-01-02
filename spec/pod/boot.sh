@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Modlight pod start. Runs as the container command in the stock vLLM or llama.cpp image (RunPod
+# Modlight pod start. Runs as the container command in the engine's stock image (RunPod
 # lets the entrypoint be replaced), so Modlight needs no image of its own.
 #
 # Starts the dead-man switch first, then the engine. The engine's output goes to a log the watchdog
@@ -13,16 +13,68 @@ log() { printf '[modlight] %s\n' "$*" >&2; }
 # on first use, which took two minutes on an H200. Keep it on the kept disk, so a resumed pod on
 # the same machine skips that; the default cache is small and lives in the container.
 export CUDA_CACHE_MAXSIZE=4294967296
-if [[ -d /workspace && -w /workspace ]]; then
-  export CUDA_CACHE_PATH=/workspace/.cache/nv-compute
+volume="${MODLIGHT_VOLUME_PATH:-/workspace}"
+if [[ -d "$volume" && -w "$volume" ]]; then
+  export CUDA_CACHE_PATH="$volume/.cache/nv-compute"
   mkdir -p "$CUDA_CACHE_PATH"
 fi
 
+# Strata's image brings its own Python instead of a system one.
+py="$(command -v python3 || echo "${MODLIGHT_STRATA_DIR:-/opt/strata}/terminal/python/bin/python3")"
 echo "$MODLIGHT_WATCHDOG_B64" | base64 -d > /tmp/modlight-watchdog.py
-python3 /tmp/modlight-watchdog.py &
+"$py" /tmp/modlight-watchdog.py &
 log "watchdog started"
 
-if [[ "${MODLIGHT_ENGINE:-vllm}" == "llamacpp" ]]; then
+if [[ "${MODLIGHT_ENGINE:-vllm}" == "strata" ]]; then
+  # Strata: its own start script downloads the model, prepares it once (about as much disk again)
+  # and serves it. Everything is an environment variable. It keeps its files under /data.
+  export API_KEY="$MODLIGHT_API_KEY" PORT=8000 FAMILY="$MODLIGHT_STRATA_FAMILY" MODEL="$MODLIGHT_QUANT"
+  export CONTEXT="$MODLIGHT_MAX_LEN" PARALLEL="${MODLIGHT_PARALLEL:-1}" DRAFTING="${MODLIGHT_STRATA_DRAFTING:-mtp}" VISION=off
+  args=(run)
+  # The pod's RunPod key is for the watchdog alone.
+  engine=(env -u RUNPOD_API_KEY "${MODLIGHT_STRATA_DIR:-/opt/strata}/entrypoint.sh")
+  engine_name="Strata"
+  model_label="$FAMILY:$MODEL"
+elif [[ "${MODLIGHT_ENGINE:-vllm}" == "basalt" ]]; then
+  # Basalt publishes no image, so its pinned release is unpacked into a stock
+  # image that has the CUDA 13 libraries and Python. Every step writes to the engine log.
+  cat > /tmp/modlight-basalt.sh <<'BASALT'
+set -euo pipefail
+home="${MODLIGHT_BASALT_DIR:-/opt/basalt}" data="${MODLIGHT_BASALT_DATA:-/data}"
+export HOME="$data/basalt-home" HF_HOME="$data/hf" HF_HUB_DISABLE_PROGRESS_BARS=1 PYTHONUNBUFFERED=1
+export UV_PYTHON_PREFERENCE=only-system UV_PYTHON_DOWNLOADS=never UV_CACHE_DIR="$data/uv"
+mkdir -p "$home" "$HOME" "$data/models"
+echo "[basalt] downloading the engine"
+curl -fsSL --retry 5 -o /tmp/basalt.tar.gz "$MODLIGHT_BASALT_URL"
+echo "$MODLIGHT_BASALT_SHA256  /tmp/basalt.tar.gz" | sha256sum -c -
+tar xzf /tmp/basalt.tar.gz -C "$home" --strip-components=1
+python3 -m pip install --quiet --root-user-action=ignore --break-system-packages "uv==$MODLIGHT_UV_VERSION"
+(cd "$home" && uv sync --frozen --no-dev --quiet)
+"$home/bin/basalt" doctor || echo "[basalt] doctor reported a problem"
+echo "[basalt] downloading $MODLIGHT_BASALT_FILE"
+(while sleep 15; do echo "[basalt] $(du -sm "$data/models" | cut -f1) MB on disk"; done) & ticker=$!
+trap 'kill "$ticker" 2>/dev/null || true' EXIT
+uv tool run --from "huggingface-hub==$MODLIGHT_HF_VERSION" hf download "$MODLIGHT_BASALT_REPO" "$MODLIGHT_BASALT_FILE" \
+  --revision "$MODLIGHT_BASALT_REVISION" --local-dir "$data/models"
+kill "$ticker"
+python3 - "$data/models/$MODLIGHT_BASALT_FILE" > "$data/basalt_config.json" <<'PY'
+import json, os, sys
+print(json.dumps({"version": 2,
+  "models": [{"model": sys.argv[1], "alias": os.environ["MODLIGHT_SERVED_NAME"], "gpu": 0, "kv": "int8", "ple-io": "ram",
+              "max-context": int(os.environ["MODLIGHT_MAX_LEN"]), "max-running": int(os.environ.get("MODLIGHT_PARALLEL", "1"))}],
+  # RunPod's proxy passes its own host name on; every request needs the key.
+  "server": {"host": "0.0.0.0", "port": 8000, "allowed-host": ["*"]}}))
+PY
+(umask 077; printf '%s\n' "$MODLIGHT_API_KEY" > /tmp/modlight-basalt.key)
+"$home/bin/basalt" config check "$data/basalt_config.json"
+echo "[basalt] starting the server"
+exec env -u HF_TOKEN "$home/bin/basalt" serve --config "$data/basalt_config.json" --api-key-file /tmp/modlight-basalt.key
+BASALT
+  args=(/tmp/modlight-basalt.sh)
+  engine=(env -u RUNPOD_API_KEY bash)
+  engine_name="Basalt"
+  model_label="$MODLIGHT_BASALT_REPO/$MODLIGHT_BASALT_FILE"
+elif [[ "${MODLIGHT_ENGINE:-vllm}" == "llamacpp" ]]; then
   # llama.cpp for GGUF: downloads the chosen quantisation itself (-hf repo:quant, shards included).
   server=/app/llama-server
   [[ -x "$server" ]] || server="$(command -v llama-server)"
@@ -91,7 +143,7 @@ ended() {
 # other way, the engine starts and sees for itself. One usable card is enough; whether several are
 # there is for the engine to say.
 gpu_check() {
-  python3 -I - 2>/dev/null <<'PY'
+  "$py" -I - 2>/dev/null <<'PY'
 import ctypes, os, signal
 signal.alarm(60)  # a cuInit that hangs is no answer
 try:
@@ -131,5 +183,16 @@ log "starting $engine_name for $model_label as $MODLIGHT_SERVED_NAME" 2>&1 | tee
 echo $! > /tmp/modlight-engine.pid
 wait "$(cat /tmp/modlight-engine.pid)"
 code=$?
+# Strata's server writes to files of its own; its last lines say why it ended.
+if [[ "${MODLIGHT_ENGINE:-}" == "strata" ]]; then
+  for file in "${MODLIGHT_STRATA_DATA:-/data}"/install/*.log; do
+    [[ -f "$file" ]] && { echo "--- $file"; tail -n 60 "$file"; } >> "$engine_log"
+  done
+fi
+if [[ "${MODLIGHT_ENGINE:-}" == "basalt" ]]; then
+  for file in "${MODLIGHT_BASALT_DATA:-/data}"/basalt-home/.cache/basalt/*/engine.log; do
+    [[ -f "$file" ]] && { echo "--- $file"; tail -n 60 "$file"; } >> "$engine_log"
+  done
+fi
 log "engine exited with $code" 2>&1 | tee -a "$engine_log" >&2
 ended "$code"

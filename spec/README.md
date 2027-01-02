@@ -12,6 +12,7 @@ against each other.
 | `cases/capacity.json` | VRAM need, context and concurrency per card, card support for FP8/NVFP4. 91 cases. | Swift and the server |
 | `cases/gpu-suggest.json` | Which cards are offered for a model, best first per goal, under each hosting policy. | Recorded from Swift (0.3.2); Swift and the server |
 | `cases/pod-plan.json` | The pod request (image, env, disks, command), the order of cards tried, the image a stopped pod resumes with. | Recorded from Swift; Swift and the server |
+| `cases/engines.json` | Strata and Basalt (since 0.19): which models and cards get them, the pod request, when a stopped pod is replaced. 15 cases. | Swift and the server |
 | `cases/hosting.json` | Regions, Secure Cloud, placement check, data centers to request, storage prices. | Recorded from Swift; Swift and the server |
 | `cases/gateway.json` | System entries rewritten for the Messages API, error status and codes, the served-name rule, the engine-log summary, whether a dead engine was the machine's fault. | Recorded from Swift; Swift and the server |
 | `cases/anthropic-bridge.json` | Anthropic Messages ⇄ Chat Completions for per-token providers without `/messages` (Venice): the request, the response, the stream events, errors, the `count_tokens` estimate. 41 cases. | Written by hand (0.11.0); Swift and the server |
@@ -22,6 +23,7 @@ against each other.
 | `fixtures/catalog.json` | A RunPod GPU catalog the card cases are computed against. | |
 | `fixtures/venice-models.json` | Five entries of Venice's text catalog, recorded from `GET /models?type=text` on 2026-11-26. | |
 | `data/gpus.json` | Memory bandwidth per card for the speed estimate. | Swift bundles a byte-identical copy (tested) |
+| `data/engines.json` | Strata and Basalt: pinned versions, the models and cards they serve. | The server reads it; Swift bundles a byte-identical copy (tested) |
 | `data/regions.json` | Region prefixes and RunPod storage prices. | The server reads it; Swift's constants are tested against it |
 | `data/hetzner-models.json` | Hetzner's models and prices. Published at `https://modlight.ai/data/hetzner-models.json`, see below. | Swift bundles a byte-identical copy (tested), the server image contains it; both prefer the published one |
 | `pod/boot.sh`, `pod/watchdog.py` | The pod's start script and dead-man switch. | The server sends these; Swift bundles byte-identical copies (tested) |

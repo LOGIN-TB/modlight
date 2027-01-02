@@ -96,7 +96,7 @@ private func close(_ a: Double, _ b: Double) -> Bool { abs(a - b) < 1e-9 }
 @Suite("spec/cases")
 struct SpecCaseTests {
     static let all = Spec.load(["scheduler.json", "scheduler-modlight.json", "capacity.json", "kv-profile.json", "gguf.json",
-                                "gpu-suggest.json", "pod-plan.json", "hosting.json", "gateway.json", "price-guard.json",
+                                "gpu-suggest.json", "engines.json", "pod-plan.json", "hosting.json", "gateway.json", "price-guard.json",
                                 "api-provider.json", "anthropic-bridge.json", "api-telemetry.json", "currency.json", "feedback.json"])
 
     @Test("every spec file was found and parsed")
@@ -186,7 +186,7 @@ struct SpecCaseTests {
             }
         case "gpuOptions", "podChoices", "podRequest", "hostingClouds", "needsPlacementCheck", "hostingAllows",
              "mayHaveCapacity", "dataCenterIds", "storagePricing", "systemMessagesAsReminders", "gatewayError",
-             "isValidName", "summarizeEngineLog", "engineFailureReason", "freshenedImage", "looksDegenerate", "priceGuard",
+             "isValidName", "summarizeEngineLog", "engineFailureReason", "freshenedImage", "isForOtherEngine", "looksDegenerate", "priceGuard",
              "veniceOffers", "veniceOffer", "apiCost", "apiUsage", "apiForward", "apiPathSupported",
              "providerFailure", "veniceAccount", "hetznerOffers", "hetznerPriceList", "countedAccount", "ecbRates", "convertCurrency", "redact",
              "anthropicRequest", "anthropicResponse", "anthropicStream", "anthropicError", "anthropicTokenEstimate",

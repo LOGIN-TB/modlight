@@ -530,6 +530,20 @@ describe('Modlight server', () => {
     assert.ok(runpod.requests.some((r) => r.method === 'DELETE'))
   })
 
+  test('a stopped pod made for another engine is replaced, not resumed', async () => {
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { keepDisk: true }))
+    await admin('POST', `/admin/models/${MODEL_ID}/start`, {})
+    await admin('POST', `/admin/models/${MODEL_ID}/stop`)
+    const old = s.store.run(MODEL_ID).podId!
+    runpod.pods.get(old)!.env = { ...runpod.pods.get(old)!.env, MODLIGHT_ENGINE: 'strata' }
+    assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, {})).statusCode, 200)
+    const run = s.store.run(MODEL_ID)
+    assert.notEqual(run.podId, old)
+    assert.equal(run.replacing?.podId, old, 'the old pod stays until the new one answers')
+    assert.equal(runpod.pods.get(run.podId!)!.env.MODLIGHT_ENGINE, 'vllm')
+    assert.ok(runpod.pods.has(old))
+  })
+
   test('a stopped pod resumes with this version\'s start script and watchdog', async () => {
     await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { keepDisk: true }))
     assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, {})).statusCode, 200)

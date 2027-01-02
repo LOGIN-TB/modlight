@@ -8,11 +8,27 @@ Für Coding-Agenten eignen sich Modelle, die Werkzeugaufrufe beherrschen. ModLig
 
 ## GGUF-Modelle
 
-Viele Modelle gibt es bei Hugging Face nur als GGUF. ModLight betreibt sie mit llama.cpp, alle anderen Formate mit vLLM. Welche Engine es wird, entscheidet ModLight selbst nach dem Format.
+Viele Modelle gibt es bei Hugging Face nur als GGUF. ModLight betreibt sie mit llama.cpp, alle anderen Formate mit vLLM. Welche Engine es wird, entscheidet ModLight selbst nach dem Format. Für einige Modelle kannst du auch eine andere wählen, siehe „Strata und Basalt“.
 
 Ein GGUF-Repository enthält das Modell meist in vielen Quantisierungen, etwa Q4_K_M, Q8_0 oder BF16. Bei der Prüfung wählst du eine aus; ModLight schlägt Q4_K_M vor, die Standardwahl von llama.cpp. Als Faustregel: 4 Bit brauchen halb so viel Speicher wie 8 Bit und verlieren dabei wenig. Unter 4 Bit (Q2, Q3) werden Modelle beim Programmieren und bei Werkzeugaufrufen merklich schlechter. Q8_0 und BF16 liegen nah am Original, brauchen aber doppelt bis viermal so viel Speicher.
 
 Wie viel Speicher ein Token braucht, liest ModLight aus dem Kopf der GGUF-Datei, ohne das Modell herunterzuladen. Die Engine von llama.cpp ist mit etwa 4 GB deutlich kleiner als die von vLLM, ein neuer Pod ist darum oft schneller bereit. MLX-Builds laufen nur auf Apple-Chips und nicht bei RunPod.
+
+## Strata und Basalt (experimentell)
+
+Für einige Modelle bietet ModLight beim Anlegen und unter „Bearbeiten …“ das Feld „Engine“ an. Voreingestellt ist „Automatisch“, also llama.cpp oder vLLM. Zur Wahl stehen zwei junge Engines, die in unserem Test deutlich schneller waren. Gemessen am 2. Januar 2027 mit Qwen4-35B-A3B auf einer RTX PRO 6000, je ein Lauf, Token pro Sekunde bei einer einzelnen Anfrage:
+
+| Engine | Tempo | Karten | Modelle |
+|---|---|---|---|
+| llama.cpp | 165 | fast alle | alle GGUF-Modelle |
+| Strata | 575 | NVIDIA ab der RTX-Generation | Qwen4-35B-A3B als GGUF von unsloth in UD-Q4_K_XL |
+| Basalt | 799 | RTX 50 und RTX PRO Blackwell | Qwen4-35B-A3B |
+
+Auf einer A100 war Strata etwa zweieinhalbmal so schnell wie llama.cpp. Basalt lädt eine eigene 4-Bit-Datei des Modells, egal welche Quantisierung du gewählt hast. Die Qualität der Antworten haben wir nicht verglichen.
+
+Beide Engines stammen von kleinen Projekten und ändern sich schnell. ModLight legt deshalb ihre Version fest. Startet ein Modell damit nicht oder antwortet es schlecht, stell die Engine zurück auf „Automatisch“. Nach einem Wechsel lädt der nächste Start das Modell neu herunter, auch wenn es auf der Festplatte behalten wurde.
+
+Für Modelle auf einem Server braucht es den ModLight-Server 0.19 oder neuer.
 
 ## Sparsam, ausgewogen oder schnell
 

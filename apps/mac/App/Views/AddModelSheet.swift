@@ -388,6 +388,23 @@ struct AddModelSheet: View {
         return GPUChoice(gpuId: String(parts[1]), cloud: cloud, count: count)
     }
 
+    private var offersEngines: Bool { info?.engineChoices.isEmpty == false && model.supportsEngineChoice(target) }
+
+    private var engineChoice: Binding<InferenceEngine?> {
+        Binding(get: { info.flatMap { $0.engine.isExperimental ? $0.engine : nil } }, set: { value in
+            info?.engineChoice = value
+            if let info { recompute(info) }
+        })
+    }
+
+    private var engineNote: String? {
+        switch info?.engine {
+        case .strata: String(localized: "Strata was about three times as fast as llama.cpp in our test with this model. It is a young engine: if it fails, switch back to Automatic.")
+        case .basalt: String(localized: "Basalt was almost five times as fast as llama.cpp in our test with this model. It runs on RTX 50 and RTX PRO Blackwell cards only and loads its own 4-bit file of the model. It is a young engine: if it fails, switch back to Automatic.")
+        default: nil
+        }
+    }
+
     /// Card memory the model needs for the chosen context, so the effect of the context is visible.
     private var requiredMemoryText: String? {
         guard let info else { return nil }
@@ -412,6 +429,12 @@ struct AddModelSheet: View {
                         Text("\(Format.tokens($0)) tokens").tag($0)
                     }
                 }
+                if offersEngines {
+                    Picker("Engine", selection: engineChoice) {
+                        Text("Automatic (llama.cpp or vLLM)").tag(InferenceEngine?.none)
+                        ForEach(info?.engineChoices ?? [], id: \.self) { Text("\($0.title) (experimental)").tag(Optional($0)) }
+                    }
+                }
                 Picker("What matters most?", selection: $goal) {
                     Text("Economical").tag(SuggestionGoal.economical)
                     Text("Balanced").tag(SuggestionGoal.balanced)
@@ -420,7 +443,7 @@ struct AddModelSheet: View {
                 .pickerStyle(.segmented)
             }
             .formStyle(.grouped)
-            .frame(height: 196)
+            .frame(height: offersEngines ? 236 : 196)
             .scrollDisabled(true)
             .onChange(of: goal) { if let info { recompute(info) } }
             .onChange(of: context) { if let info { recompute(info) } }
@@ -433,6 +456,9 @@ struct AddModelSheet: View {
                 if !loadingCatalog { Text("\(options.count) options").foregroundStyle(.secondary) }
             }
             .font(.callout)
+            if let engineNote {
+                Label(engineNote, systemImage: "flask").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             if let selectionNote {
                 Label(selectionNote, systemImage: "arrow.triangle.2.circlepath").font(.callout).foregroundStyle(.orange)
             }
@@ -490,6 +516,7 @@ struct AddModelSheet: View {
                                  schedule: schedule, createdAt: editing?.createdAt ?? Date(), kvProfile: info.kvProfile,
                                  keepDisk: keepDisk, hosting: hosting, preferredGPUName: option.label, quant: info.quant)
         item.expectedPricePerHour = option.pricePerHour
+        item.engineChoice = engineChoice.wrappedValue
         if model.supportsSchedules(target) { item.otherCards = otherCards ?? usualRule(for: option) }
         return item
     }

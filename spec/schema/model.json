@@ -307,6 +307,12 @@
         "null"
       ]
     },
+    "engineChoice": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
     "provider": {
       "default": "runpod",
       "type": "string",

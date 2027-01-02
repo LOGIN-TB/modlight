@@ -1,10 +1,11 @@
 import { readFileSync } from 'node:fs'
-import { engineOf, type GPUChoice, type HostingPolicy, type InferenceEngine, type ModlightModel, type OtherCards, type PricedChoice, ANYWHERE } from '../model.ts'
+import { type GPUChoice, type HostingPolicy, type InferenceEngine, type ModlightModel, type OtherCards, type PricedChoice, ANYWHERE } from '../model.ts'
 import type { CreatePodRequest, GPUType } from '../runpod/types.ts'
 import { pricePerHour } from '../runpod/types.ts'
 import { sameChoice } from '../runpod/types.ts'
 import { specPath } from '../spec.ts'
 import { options } from './gpuSuggestion.ts'
+import { downloadBytes, engineEntry, engineModel, engineOf, isExperimental } from './engines.ts'
 import { clouds, StoragePricing } from './hosting.ts'
 
 // The pod Modlight asks RunPod for: a stock engine image, Modlight's start script (spec/pod/boot.sh)
@@ -22,8 +23,13 @@ export const WATCHDOG_PORT = 8001
 /** Extra time past "Läuft bis" before the pod's own deadline fires. */
 export const DEADLINE_GRACE_MS = 10 * 60_000
 
-export const imageFor = (engine: InferenceEngine): string => (engine === 'vllm' ? VLLM_IMAGE : LLAMA_IMAGE)
-export const minCudaVersion = (engine: InferenceEngine): string => (engine === 'vllm' ? '13.0' : '12.8')
+export const imageFor = (engine: InferenceEngine): string => engineEntry(engine)?.image ?? (engine === 'vllm' ? VLLM_IMAGE : LLAMA_IMAGE)
+export const minCudaVersion = (engine: InferenceEngine): string =>
+  engineEntry(engine)?.minCudaVersion ?? (engine === 'vllm' ? '13.0' : '12.8')
+/** What boot.sh calls the engine. */
+const bootName = (engine: InferenceEngine): string => (engine === 'llamaCpp' ? 'llamacpp' : engine)
+/** Where a kept disk is mounted. Strata and Basalt keep everything under /data. */
+const mountPath = (engine: InferenceEngine): string => (isExperimental(engine) ? '/data' : '/workspace')
 
 const script = (name: string): string => readFileSync(specPath(`pod/${name}`)).toString('base64')
 export const POD_SCRIPTS = { watchdog: script('watchdog.py'), boot: script('boot.sh') }
@@ -56,7 +62,7 @@ export function freshenedEnv(env: Record<string, string>, runUntil: Date | null)
 }
 
 export function request(model: ModlightModel, o: RequestOptions): CreatePodRequest {
-  const engine = engineOf(model.format)
+  const engine = engineOf(model)
   const cards = model.preferredGPU?.count ?? 1
   const env: Record<string, string> = {
     MODLIGHT_MODEL: model.repoId,
@@ -68,17 +74,21 @@ export function request(model: ModlightModel, o: RequestOptions): CreatePodReque
     MODLIGHT_WATCHDOG_B64: POD_SCRIPTS.watchdog,
     MODLIGHT_BOOT_B64: POD_SCRIPTS.boot,
     MODLIGHT_TP: String(cards),
-    MODLIGHT_ENGINE: engine === 'vllm' ? 'vllm' : 'llamacpp',
+    MODLIGHT_ENGINE: bootName(engine),
     HF_XET_HIGH_PERFORMANCE: '1',
   }
-  if (model.keepDisk) {
+  if (model.keepDisk && !isExperimental(engine)) {
     env.HF_HOME = '/workspace/hf'
     env.LLAMA_CACHE = '/workspace/llama-cache'
   }
-  if (engine === 'llamaCpp') {
-    env.MODLIGHT_QUANT = model.quant ?? 'Q4_K_M'
+  if (engine !== 'vllm') {
+    // Basalt loads its own file instead.
+    if (engine !== 'basalt') env.MODLIGHT_QUANT = model.quant ?? 'Q4_K_M'
     env.MODLIGHT_PARALLEL = String(Math.max(1, model.concurrency))
   }
+  // The pinned version and the engine's own name or file for this model.
+  Object.assign(env, engineEntry(engine)?.env, engineModel(model)?.env)
+  if (model.keepDisk && isExperimental(engine)) env.MODLIGHT_VOLUME_PATH = mountPath(engine)
   if (model.toolCallParser) env.MODLIGHT_TOOL_PARSER = model.toolCallParser
   if (model.reasoningParser) env.MODLIGHT_REASONING_PARSER = model.reasoningParser
   if (o.huggingFaceToken) env.HF_TOKEN = o.huggingFaceToken
@@ -95,17 +105,25 @@ export function request(model: ModlightModel, o: RequestOptions): CreatePodReque
     entrypoint: ['/bin/bash', '-c'],
     cmd: ['echo "$MODLIGHT_BOOT_B64" | base64 -d > /tmp/modlight-boot.sh && exec bash /tmp/modlight-boot.sh'],
   }
-  if (model.keepDisk) body.mounts = { persistent: { size: Math.max(10, persistentGB(model)), path: '/workspace' } }
+  if (model.keepDisk) body.mounts = { persistent: { size: Math.max(10, persistentGB(model)), path: mountPath(engine) } }
   if (o.dataCenterIds) body.dataCenterIds = o.dataCenterIds
   return body
 }
 
 /** Room for the weights plus tokenizer, compile caches and a margin. */
-export const persistentGB = (model: ModlightModel): number => Math.ceil((model.weightBytes / 1_000_000_000) * 1.15) + 10
+const modelGB = (model: ModlightModel): number => Math.ceil((downloadBytes(model) / 1_000_000_000) * (engineEntry(engineOf(model))?.diskFactor ?? 1.15))
+/** True when a stopped pod was made for another engine than the model uses now. It cannot be resumed
+ * then: image, files and disk belong to the old engine. */
+export function isForOtherEngine(env: Record<string, string> | null | undefined, model: ModlightModel): boolean {
+  const made = env?.MODLIGHT_ENGINE
+  return made != null && made !== bootName(engineOf(model))
+}
+
+export const persistentGB = (model: ModlightModel): number => modelGB(model) + 10
 
 /** Without a kept disk the download lands on the container disk, which must hold it. */
 export const containerGB = (model: ModlightModel): number =>
-  model.keepDisk ? 30 : Math.ceil((model.weightBytes / 1_000_000_000) * 1.15) + 20
+  model.keepDisk ? 30 : modelGB(model) + 20
 
 export const storagePerHour = (model: ModlightModel): number =>
   StoragePricing.runningPerHour(containerGB(model), model.keepDisk ? persistentGB(model) : 0)

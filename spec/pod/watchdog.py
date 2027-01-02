@@ -244,10 +244,10 @@ def parse_prometheus(text):
     return metrics
 
 
-# Engine metric names: vLLM first, then llama.cpp (needs --metrics). Older vLLM used gpu_cache.
+# Engine metric names: vLLM first, then llama.cpp (needs --metrics; Strata uses its names), Basalt. Older vLLM used gpu_cache.
 ENGINE_METRICS = {
-    "running": (["vllm:num_requests_running", "llamacpp:requests_processing"], sum),
-    "waiting": (["vllm:num_requests_waiting", "llamacpp:requests_deferred"], sum),
+    "running": (["vllm:num_requests_running", "llamacpp:requests_processing", "basalt_requests_running"], sum),
+    "waiting": (["vllm:num_requests_waiting", "llamacpp:requests_deferred", "basalt_requests_waiting"], sum),
     "kvCache": (["vllm:kv_cache_usage_perc", "vllm:gpu_cache_usage_perc", "llamacpp:kv_cache_usage_ratio"], max),
     "promptTokens": (["vllm:prompt_tokens_total", "llamacpp:prompt_tokens_total"], sum),
     "generationTokens": (["vllm:generation_tokens_total", "llamacpp:tokens_predicted_total"], sum),
@@ -451,7 +451,9 @@ def measure():
     except (OSError, subprocess.SubprocessError):
         pass  # no nvidia-smi in this image
     try:
-        req = urllib.request.Request(f"{ENGINE_URL}/metrics", headers={"Authorization": f"Bearer {GATEWAY_KEY}"})
+        req = urllib.request.Request(f"{ENGINE_URL}/metrics",
+                                     # Strata answers in JSON unless asked for the text format.
+                                     headers={"Authorization": f"Bearer {GATEWAY_KEY}", "Accept": "text/plain"})
         with opener.open(req, timeout=2) as r:
             values = engine_values(parse_prometheus(r.read().decode("utf-8", "replace")))
         engine = engine_telemetry(values, telemetry_state["engine"], seconds)

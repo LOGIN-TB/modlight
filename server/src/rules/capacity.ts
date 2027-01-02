@@ -1,4 +1,5 @@
 import type { InferenceEngine } from '../model.ts'
+import { engineEntry } from './engines.ts'
 
 // VRAM and context arithmetic, in GiB. Port of Capacity.swift; held to spec/cases/capacity.json.
 
@@ -80,6 +81,8 @@ export function recommend(
 /** Which weight precisions and engine images a card can run, by RunPod's card names. */
 export const CardSupport = {
   runsEngineImage(gpuId: string, engine: InferenceEngine = 'vllm'): boolean {
+    const own = engineEntry(engine)
+    if (own) return new RegExp(own.cards).test(gpuId)
     if (engine === 'llamaCpp') return !/\bK(80|40|20)\b/.test(gpuId)
     return !/(V100|P100|P40|\bP4\b|K80|M60|Titan V|Quadro GV100)/i.test(gpuId)
   },

@@ -79,6 +79,26 @@ struct GPUSuggestionTests {
         #expect(options.contains { $0.choice.gpuId == "NVIDIA L40S" })
     }
 
+    @Test func bundledEnginesAreTheSpecsAndComplete() throws {
+        let spec = try Data(contentsOf: Spec.root.appendingPathComponent("data/engines.json"))
+        #expect(spec == PodPlan.resource("engines", "json"), "copy spec/data/engines.json to Sources/ModlightEngine/Resources/engines.json")
+        let catalog = EngineCatalog.bundled
+        #expect(catalog.models.allSatisfy { catalog.engine($0.engine) != nil } && Set(catalog.models.map(\.engine)) == [.strata, .basalt])
+    }
+
+    @Test func aModelKeepsItsEngineChoice() throws {
+        var model = model(weightsGB: 36.6, format: .gguf)
+        model.repoId = "unsloth/Qwen4-35B-A3B-GGUF"
+        model.quant = "UD-Q4_K_XL"
+        #expect(model.engine == .llamaCpp && model.info.engineChoices == [.strata, .basalt])
+        model.engineChoice = .basalt
+        let back = try StateStore.decoder.decode(ModlightModel.self, from: StateStore.encoder.encode(model))
+        #expect(back.engine == .basalt && back.weightsLabel == "NVFP4")
+        // Written by a later version with an engine this one does not know: the model stays readable.
+        let later = String(decoding: try StateStore.encoder.encode(model), as: UTF8.self).replacingOccurrences(of: "basalt", with: "warp")
+        #expect(try StateStore.decoder.decode(ModlightModel.self, from: Data(later.utf8)).engine == .llamaCpp)
+    }
+
     @Test func bundledTableIsTheSpecTable() throws {
         let spec = try Data(contentsOf: Spec.root.appendingPathComponent("data/gpus.json"))
         let bundled = try Data(contentsOf: #require(Bundle.module.url(forResource: "gpus", withExtension: "json", subdirectory: nil))

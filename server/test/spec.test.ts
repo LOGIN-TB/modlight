@@ -28,7 +28,7 @@ interface SpecCase { id: string; title: string; function: string; input: any; ex
 /** Planning functions that run only in the app (Hugging Face and GGUF analysis). */
 const APP_ONLY = new Set(['kvProfile', 'ggufQuants', 'ggufKvProfile'])
 
-const FILES = ['scheduler.json', 'scheduler-modlight.json', 'capacity.json', 'gpu-suggest.json', 'pod-plan.json',
+const FILES = ['scheduler.json', 'scheduler-modlight.json', 'capacity.json', 'gpu-suggest.json', 'engines.json', 'pod-plan.json',
   'hosting.json', 'gateway.json', 'kv-profile.json', 'gguf.json', 'price-guard.json', 'api-provider.json',
   'anthropic-bridge.json', 'api-telemetry.json', 'currency.json', 'feedback.json']
 
@@ -118,6 +118,7 @@ function run(c: SpecCase): unknown {
     case 'isValidName': return MODEL_NAME.test(i.name)
     case 'summarizeEngineLog': return summarizeEngineLog(i.lines)
     case 'engineFailureReason': return engineFailureReason(i.lines)
+    case 'isForOtherEngine': return podPlan.isForOtherEngine(i.env, modlightModel.parse(i.model))
     case 'freshenedImage': return podPlan.freshenedImage(i.image)
     case 'looksDegenerate': return looksDegenerate(i.text)
     case 'veniceOffers': return venice.offers(JSON.parse(readFileSync(specPath(i.catalog), 'utf8')))

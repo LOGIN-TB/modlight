@@ -60,6 +60,8 @@ public struct ModelInfo: Codable, Sendable, Equatable {
     public var quants: [GGUFQuant]?
     /// GGUF: the chosen quantisation. `weightBytes` is its size.
     public var quant: String?
+    /// An experimental engine the user picked. Nil: the usual one for the format.
+    public var engineChoice: InferenceEngine?
 
     public init(repoId: String, access: Access, gated: Bool, format: WeightFormat, weightBytes: Double,
                 nativeContextTokens: Int?, license: String?, toolCallParser: String?, reasoningParser: String?,
@@ -76,10 +78,16 @@ public struct ModelInfo: Codable, Sendable, Equatable {
         self.reasoningParser = reasoningParser
     }
 
-    public var weightsGiB: Double { Capacity.bytesToGiB(weightBytes) }
+    private var engineModel: EngineCatalog.Model? { EngineCatalog.bundled.model(engine, repoId: repoId, quant: quant) }
+    public var downloadBytes: Double { engineModel?.weightBytes ?? weightBytes }
+    /// What of the weights the card holds.
+    public var cardBytes: Double { engineModel?.cardBytes ?? downloadBytes }
+    public var weightsGiB: Double { Capacity.bytesToGiB(cardBytes) }
     public var kvBytesPerToken: Double { kvProfile?.bytesPerToken ?? Capacity.defaultKVBytesPerToken }
-    public var weightsGB: Double { weightBytes / 1_000_000_000 }
-    public var engine: InferenceEngine { format == .gguf ? .llamaCpp : .vllm }
+    public var weightsGB: Double { cardBytes / 1_000_000_000 }
+    public var engine: InferenceEngine { InferenceEngine(format: format, choice: engineChoice, repoId: repoId, quant: quant) }
+    /// The experimental engines on offer for this model.
+    public var engineChoices: [InferenceEngine] { EngineCatalog.bundled.choices(repoId: repoId, quant: quant) }
 
     /// The same model with another GGUF quantisation chosen.
     public func choosing(quant name: String) -> ModelInfo {

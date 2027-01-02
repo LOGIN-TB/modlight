@@ -514,6 +514,9 @@ export class PodManager {
           })
           return
         }
+        if (podPlan.isForOtherEngine(pod.env, model)) {
+          return await this.performStart(id, runUntil, manual, true, maxPricePerHour, retrying, windowEnd)
+        }
         this.store.updateRun(id, (r) => { r.phase = 'creating'; r.lastReason = null; r.lastMessage = null })
         // Resume with this version's start script and watchdog, not the ones it was made with.
         const fresh = pod.env ? podPlan.freshenedEnv(pod.env, runUntil) : null

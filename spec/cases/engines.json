@@ -1,0 +1,1791 @@
+{
+  "description": "Strata and Basalt (since 0.19): which engine a model gets for its `engineChoice`, the cards offered for it, the pod request, and whether a stopped pod was made for another engine (`isForOtherEngine`) and must be replaced. The table is data/engines.json.",
+  "cases": [
+    {
+      "id": "cards-automatic",
+      "title": "Without a choice, GGUF stays with llama.cpp and every card that holds it",
+      "function": "gpuOptions",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000101",
+          "name": "qwen4",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "UD-Q4_K_XL"
+        },
+        "catalog": "fixtures/catalog-engines.json",
+        "goal": "balanced",
+        "context": 32768,
+        "concurrency": 1,
+        "hosting": {
+          "region": "anywhere",
+          "secureOnly": false
+        }
+      },
+      "expected": [
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 4090",
+            "cloud": "COMMUNITY",
+            "count": 2
+          },
+          "pricePerHour": 0.68,
+          "estimatedTokensPerSecond": 16.51700372180616,
+          "contextTokens": 32768,
+          "contextCeiling": 122880,
+          "dataCenters": [
+            "EU-RO-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A100-SXM4-80GB",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 1.39,
+          "estimatedTokensPerSecond": 33.41088352059798,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "COMMUNITY",
+            "count": 2
+          },
+          "pricePerHour": 1.38,
+          "estimatedTokensPerSecond": 29.36356217209984,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A100-SXM4-80GB",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.19,
+          "estimatedTokensPerSecond": 33.41088352059798,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 1.98,
+          "estimatedTokensPerSecond": 29.36356217209984,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA B200",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 8.99,
+          "estimatedTokensPerSecond": 131.0873311254457,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-CA-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 4090",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 1.38,
+          "estimatedTokensPerSecond": 16.51700372180616,
+          "contextTokens": 32768,
+          "contextCeiling": 122880,
+          "dataCenters": [
+            "EU-RO-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.69,
+          "estimatedTokensPerSecond": 29.36356217209984,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "Tesla V100-SXM2-32GB",
+            "cloud": "COMMUNITY",
+            "count": 2
+          },
+          "pricePerHour": 0.4,
+          "estimatedTokensPerSecond": 14.747324751612643,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "Tesla V100-SXM2-32GB",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 0.6,
+          "estimatedTokensPerSecond": 14.747324751612643,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A40",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.59,
+          "estimatedTokensPerSecond": 11.404597807913776,
+          "contextTokens": 32768,
+          "contextCeiling": 134144,
+          "dataCenters": [
+            "EU-SE-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 4500 Blackwell",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 1.58,
+          "estimatedTokensPerSecond": 2.936356217209984,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cards-strata",
+      "title": "Strata: one card, none before Turing",
+      "function": "gpuOptions",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000102",
+          "name": "qwen4-strata",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "UD-Q4_K_XL",
+          "engineChoice": "strata"
+        },
+        "catalog": "fixtures/catalog-engines.json",
+        "goal": "balanced",
+        "context": 32768,
+        "concurrency": 1,
+        "hosting": {
+          "region": "anywhere",
+          "secureOnly": false
+        }
+      },
+      "expected": [
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 0.69,
+          "estimatedTokensPerSecond": 37.07586206896552,
+          "contextTokens": 32768,
+          "contextCeiling": 32768,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.99,
+          "estimatedTokensPerSecond": 37.07586206896552,
+          "contextTokens": 32768,
+          "contextCeiling": 32768,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A100-SXM4-80GB",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 1.39,
+          "estimatedTokensPerSecond": 42.186206896551724,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A100-SXM4-80GB",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.19,
+          "estimatedTokensPerSecond": 42.186206896551724,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA B200",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 8.99,
+          "estimatedTokensPerSecond": 165.51724137931035,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-CA-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.69,
+          "estimatedTokensPerSecond": 37.07586206896552,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A40",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.59,
+          "estimatedTokensPerSecond": 14.399999999999999,
+          "contextTokens": 32768,
+          "contextCeiling": 215040,
+          "dataCenters": [
+            "EU-SE-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 4500 Blackwell",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.79,
+          "estimatedTokensPerSecond": 3.7075862068965524,
+          "contextTokens": 32768,
+          "contextCeiling": 32768,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cards-basalt",
+      "title": "Basalt: only cards with compute capability 12.0, not B200; its own smaller file decides the memory",
+      "function": "gpuOptions",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000103",
+          "name": "qwen4-basalt",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "UD-Q4_K_XL",
+          "engineChoice": "basalt"
+        },
+        "catalog": "fixtures/catalog-engines.json",
+        "goal": "balanced",
+        "context": 32768,
+        "concurrency": 1,
+        "hosting": {
+          "region": "anywhere",
+          "secureOnly": false
+        }
+      },
+      "expected": [
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 0.69,
+          "estimatedTokensPerSecond": 50.957345971563974,
+          "contextTokens": 32768,
+          "contextCeiling": 116736,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.99,
+          "estimatedTokensPerSecond": 50.957345971563974,
+          "contextTokens": 32768,
+          "contextCeiling": 116736,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.69,
+          "estimatedTokensPerSecond": 50.957345971563974,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 4500 Blackwell",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.79,
+          "estimatedTokensPerSecond": 5.095734597156397,
+          "contextTokens": 32768,
+          "contextCeiling": 116736,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cards-basalt-other-quant",
+      "title": "Basalt loads its own file, so the chosen quantisation does not matter",
+      "function": "gpuOptions",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000104",
+          "name": "qwen4-basalt",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 49000000000,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "Q8_0",
+          "engineChoice": "basalt"
+        },
+        "catalog": "fixtures/catalog-engines.json",
+        "goal": "balanced",
+        "context": 32768,
+        "concurrency": 1,
+        "hosting": {
+          "region": "anywhere",
+          "secureOnly": false
+        }
+      },
+      "expected": [
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 0.69,
+          "estimatedTokensPerSecond": 50.957345971563974,
+          "contextTokens": 32768,
+          "contextCeiling": 116736,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.99,
+          "estimatedTokensPerSecond": 50.957345971563974,
+          "contextTokens": 32768,
+          "contextCeiling": 116736,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.69,
+          "estimatedTokensPerSecond": 50.957345971563974,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 4500 Blackwell",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.79,
+          "estimatedTokensPerSecond": 5.095734597156397,
+          "contextTokens": 32768,
+          "contextCeiling": 116736,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cards-strata-other-quant",
+      "title": "Strata was tested with one quantisation; with another the choice is ignored",
+      "function": "gpuOptions",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000105",
+          "name": "qwen4-strata",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 49000000000,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "Q8_0",
+          "engineChoice": "strata"
+        },
+        "catalog": "fixtures/catalog-engines.json",
+        "goal": "balanced",
+        "context": 32768,
+        "concurrency": 1,
+        "hosting": {
+          "region": "anywhere",
+          "secureOnly": false
+        }
+      },
+      "expected": [
+        {
+          "choice": {
+            "gpuId": "NVIDIA A100-SXM4-80GB",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 1.39,
+          "estimatedTokensPerSecond": 24.96734693877551,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "COMMUNITY",
+            "count": 2
+          },
+          "pricePerHour": 1.38,
+          "estimatedTokensPerSecond": 21.94285714285714,
+          "contextTokens": 32768,
+          "contextCeiling": 174080,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A100-SXM4-80GB",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.19,
+          "estimatedTokensPerSecond": 24.96734693877551,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 1.98,
+          "estimatedTokensPerSecond": 21.94285714285714,
+          "contextTokens": 32768,
+          "contextCeiling": 174080,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA B200",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 8.99,
+          "estimatedTokensPerSecond": 97.95918367346938,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-CA-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.69,
+          "estimatedTokensPerSecond": 21.94285714285714,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 4090",
+            "cloud": "COMMUNITY",
+            "count": 4
+          },
+          "pricePerHour": 1.36,
+          "estimatedTokensPerSecond": 12.342857142857143,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "EU-RO-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 4090",
+            "cloud": "SECURE",
+            "count": 4
+          },
+          "pricePerHour": 2.76,
+          "estimatedTokensPerSecond": 12.342857142857143,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "EU-RO-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "Tesla V100-SXM2-32GB",
+            "cloud": "COMMUNITY",
+            "count": 2
+          },
+          "pricePerHour": 0.4,
+          "estimatedTokensPerSecond": 11.020408163265307,
+          "contextTokens": 32768,
+          "contextCeiling": 174080,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "Tesla V100-SXM2-32GB",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 0.6,
+          "estimatedTokensPerSecond": 11.020408163265307,
+          "contextTokens": 32768,
+          "contextCeiling": 174080,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A40",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 1.18,
+          "estimatedTokensPerSecond": 8.522448979591836,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "EU-SE-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 4500 Blackwell",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 1.58,
+          "estimatedTokensPerSecond": 2.194285714285714,
+          "contextTokens": 32768,
+          "contextCeiling": 174080,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cards-unknown-engine",
+      "title": "An engine this version does not know is ignored",
+      "function": "gpuOptions",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000106",
+          "name": "qwen4",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "UD-Q4_K_XL",
+          "engineChoice": "warp"
+        },
+        "catalog": "fixtures/catalog-engines.json",
+        "goal": "balanced",
+        "context": 32768,
+        "concurrency": 1,
+        "hosting": {
+          "region": "anywhere",
+          "secureOnly": false
+        }
+      },
+      "expected": [
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 4090",
+            "cloud": "COMMUNITY",
+            "count": 2
+          },
+          "pricePerHour": 0.68,
+          "estimatedTokensPerSecond": 16.51700372180616,
+          "contextTokens": 32768,
+          "contextCeiling": 122880,
+          "dataCenters": [
+            "EU-RO-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A100-SXM4-80GB",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 1.39,
+          "estimatedTokensPerSecond": 33.41088352059798,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "COMMUNITY",
+            "count": 2
+          },
+          "pricePerHour": 1.38,
+          "estimatedTokensPerSecond": 29.36356217209984,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A100-SXM4-80GB",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.19,
+          "estimatedTokensPerSecond": 33.41088352059798,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 1.98,
+          "estimatedTokensPerSecond": 29.36356217209984,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA B200",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 8.99,
+          "estimatedTokensPerSecond": 131.0873311254457,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-CA-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 4090",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 1.38,
+          "estimatedTokensPerSecond": 16.51700372180616,
+          "contextTokens": 32768,
+          "contextCeiling": 122880,
+          "dataCenters": [
+            "EU-RO-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.69,
+          "estimatedTokensPerSecond": 29.36356217209984,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "Tesla V100-SXM2-32GB",
+            "cloud": "COMMUNITY",
+            "count": 2
+          },
+          "pricePerHour": 0.4,
+          "estimatedTokensPerSecond": 14.747324751612643,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "Tesla V100-SXM2-32GB",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 0.6,
+          "estimatedTokensPerSecond": 14.747324751612643,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A40",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.59,
+          "estimatedTokensPerSecond": 11.404597807913776,
+          "contextTokens": 32768,
+          "contextCeiling": 134144,
+          "dataCenters": [
+            "EU-SE-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 4500 Blackwell",
+            "cloud": "SECURE",
+            "count": 2
+          },
+          "pricePerHour": 1.58,
+          "estimatedTokensPerSecond": 2.936356217209984,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cards-basalt-other-model",
+      "title": "Basalt has no file for this model: the choice is ignored",
+      "function": "gpuOptions",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000107",
+          "name": "coder",
+          "repoId": "unsloth/Qwen3-Coder-30B-A3B-Instruct-GGUF",
+          "format": "gguf",
+          "weightBytes": 18600000000,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "Q4_K_M",
+          "engineChoice": "basalt"
+        },
+        "catalog": "fixtures/catalog-engines.json",
+        "goal": "balanced",
+        "context": 32768,
+        "concurrency": 1,
+        "hosting": {
+          "region": "anywhere",
+          "secureOnly": false
+        }
+      },
+      "expected": [
+        {
+          "choice": {
+            "gpuId": "Tesla V100-SXM2-32GB",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 0.2,
+          "estimatedTokensPerSecond": 29.032258064516125,
+          "contextTokens": 32768,
+          "contextCeiling": 143360,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "Tesla V100-SXM2-32GB",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.3,
+          "estimatedTokensPerSecond": 29.032258064516125,
+          "contextTokens": 32768,
+          "contextCeiling": 143360,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 4090",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 0.34,
+          "estimatedTokensPerSecond": 32.51612903225806,
+          "contextTokens": 32768,
+          "contextCeiling": 52224,
+          "dataCenters": [
+            "EU-RO-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 0.69,
+          "estimatedTokensPerSecond": 57.806451612903224,
+          "contextTokens": 32768,
+          "contextCeiling": 143360,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 5090",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.99,
+          "estimatedTokensPerSecond": 57.806451612903224,
+          "contextTokens": 32768,
+          "contextCeiling": 143360,
+          "dataCenters": [
+            "EU-RO-1",
+            "US-IL-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A100-SXM4-80GB",
+            "cloud": "COMMUNITY",
+            "count": 1
+          },
+          "pricePerHour": 1.39,
+          "estimatedTokensPerSecond": 65.77419354838709,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA GeForce RTX 4090",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.69,
+          "estimatedTokensPerSecond": 32.51612903225806,
+          "contextTokens": 32768,
+          "contextCeiling": 52224,
+          "dataCenters": [
+            "EU-RO-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A40",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.59,
+          "estimatedTokensPerSecond": 22.451612903225804,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "EU-SE-1"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA A100-SXM4-80GB",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.19,
+          "estimatedTokensPerSecond": 65.77419354838709,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA B200",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 8.99,
+          "estimatedTokensPerSecond": 258.0645161290322,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-CA-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 2.69,
+          "estimatedTokensPerSecond": 57.806451612903224,
+          "contextTokens": 32768,
+          "contextCeiling": 262144,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        },
+        {
+          "choice": {
+            "gpuId": "NVIDIA RTX PRO 4500 Blackwell",
+            "cloud": "SECURE",
+            "count": 1
+          },
+          "pricePerHour": 0.79,
+          "estimatedTokensPerSecond": 5.780645161290323,
+          "contextTokens": 32768,
+          "contextCeiling": 143360,
+          "dataCenters": [
+            "US-KS-2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "request-strata",
+      "title": "Strata: pinned image and update feed, room for the download and the prepared copy",
+      "function": "podRequest",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000108",
+          "name": "qwen4-strata",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "UD-Q4_K_XL",
+          "engineChoice": "strata",
+          "preferredGPU": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          }
+        },
+        "podKey": "POD_KEY",
+        "huggingFaceToken": null,
+        "runUntil": "2027-01-02T18:00:00Z",
+        "heartbeatMinutes": 15,
+        "dataCenterIds": null
+      },
+      "expected": {
+        "request": {
+          "name": "modlight-qwen4-strata",
+          "image": "ghcr.io/niko1221/strata:0.2.49-cuda13",
+          "cloud": "SECURE",
+          "gpu": {
+            "id": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "count": 1,
+            "minCudaVersion": "13.0"
+          },
+          "disk": 105,
+          "ports": [
+            "8000/http",
+            "8001/http"
+          ],
+          "env": {
+            "MODLIGHT_MODEL": "unsloth/Qwen4-35B-A3B-GGUF",
+            "MODLIGHT_SERVED_NAME": "qwen4-strata",
+            "MODLIGHT_API_KEY": "POD_KEY",
+            "MODLIGHT_MAX_LEN": "32768",
+            "MODLIGHT_MAX_SEQS": "4",
+            "MODLIGHT_HEARTBEAT_MINUTES": "15",
+            "MODLIGHT_WATCHDOG_B64": "<base64 of spec/pod/watchdog.py>",
+            "MODLIGHT_BOOT_B64": "<base64 of spec/pod/boot.sh>",
+            "MODLIGHT_TP": "1",
+            "MODLIGHT_ENGINE": "strata",
+            "HF_XET_HIGH_PERFORMANCE": "1",
+            "MODLIGHT_QUANT": "UD-Q4_K_XL",
+            "MODLIGHT_PARALLEL": "1",
+            "STRATA_UPDATE_FEED": "https://github.com/Niko1221/Strata/releases/download/v0.2.49/strata-feed.json",
+            "MODLIGHT_STRATA_FAMILY": "qwen4-35b-a3b",
+            "MODLIGHT_DEADLINE": "1798913400"
+          },
+          "entrypoint": [
+            "/bin/bash",
+            "-c"
+          ],
+          "cmd": [
+            "echo \"$MODLIGHT_BOOT_B64\" | base64 -d > /tmp/modlight-boot.sh && exec bash /tmp/modlight-boot.sh"
+          ]
+        },
+        "persistentGB": 95,
+        "containerGB": 105,
+        "storagePerHour": 0.014383561643835616
+      }
+    },
+    {
+      "id": "request-strata-keep-disk",
+      "title": "Strata keeps its files under /data, so the kept disk is mounted there",
+      "function": "podRequest",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000109",
+          "name": "qwen4-strata",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": true,
+          "quant": "UD-Q4_K_XL",
+          "engineChoice": "strata",
+          "preferredGPU": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          }
+        },
+        "podKey": "POD_KEY",
+        "huggingFaceToken": null,
+        "runUntil": null,
+        "heartbeatMinutes": 15,
+        "dataCenterIds": null
+      },
+      "expected": {
+        "request": {
+          "name": "modlight-qwen4-strata",
+          "image": "ghcr.io/niko1221/strata:0.2.49-cuda13",
+          "cloud": "SECURE",
+          "gpu": {
+            "id": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "count": 1,
+            "minCudaVersion": "13.0"
+          },
+          "disk": 30,
+          "ports": [
+            "8000/http",
+            "8001/http"
+          ],
+          "env": {
+            "MODLIGHT_MODEL": "unsloth/Qwen4-35B-A3B-GGUF",
+            "MODLIGHT_SERVED_NAME": "qwen4-strata",
+            "MODLIGHT_API_KEY": "POD_KEY",
+            "MODLIGHT_MAX_LEN": "32768",
+            "MODLIGHT_MAX_SEQS": "4",
+            "MODLIGHT_HEARTBEAT_MINUTES": "15",
+            "MODLIGHT_WATCHDOG_B64": "<base64 of spec/pod/watchdog.py>",
+            "MODLIGHT_BOOT_B64": "<base64 of spec/pod/boot.sh>",
+            "MODLIGHT_TP": "1",
+            "MODLIGHT_ENGINE": "strata",
+            "HF_XET_HIGH_PERFORMANCE": "1",
+            "MODLIGHT_QUANT": "UD-Q4_K_XL",
+            "MODLIGHT_PARALLEL": "1",
+            "STRATA_UPDATE_FEED": "https://github.com/Niko1221/Strata/releases/download/v0.2.49/strata-feed.json",
+            "MODLIGHT_STRATA_FAMILY": "qwen4-35b-a3b",
+            "MODLIGHT_VOLUME_PATH": "/data"
+          },
+          "entrypoint": [
+            "/bin/bash",
+            "-c"
+          ],
+          "cmd": [
+            "echo \"$MODLIGHT_BOOT_B64\" | base64 -d > /tmp/modlight-boot.sh && exec bash /tmp/modlight-boot.sh"
+          ],
+          "mounts": {
+            "persistent": {
+              "size": 95,
+              "path": "/data"
+            }
+          }
+        },
+        "persistentGB": 95,
+        "containerGB": 30,
+        "storagePerHour": 0.017123287671232876
+      }
+    },
+    {
+      "id": "request-basalt",
+      "title": "Basalt: pinned release and model file in a stock CUDA 13 image",
+      "function": "podRequest",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000110",
+          "name": "qwen4-basalt",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 4,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "UD-Q4_K_XL",
+          "engineChoice": "basalt",
+          "preferredGPU": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          }
+        },
+        "podKey": "POD_KEY",
+        "huggingFaceToken": "hf_test",
+        "runUntil": null,
+        "heartbeatMinutes": 15,
+        "dataCenterIds": null
+      },
+      "expected": {
+        "request": {
+          "name": "modlight-qwen4-basalt",
+          "image": "ghcr.io/ggml-org/llama.cpp:full-cuda13-b13043",
+          "cloud": "SECURE",
+          "gpu": {
+            "id": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "count": 1,
+            "minCudaVersion": "13.0"
+          },
+          "disk": 60,
+          "ports": [
+            "8000/http",
+            "8001/http"
+          ],
+          "env": {
+            "MODLIGHT_MODEL": "unsloth/Qwen4-35B-A3B-GGUF",
+            "MODLIGHT_SERVED_NAME": "qwen4-basalt",
+            "MODLIGHT_API_KEY": "POD_KEY",
+            "MODLIGHT_MAX_LEN": "32768",
+            "MODLIGHT_MAX_SEQS": "8",
+            "MODLIGHT_HEARTBEAT_MINUTES": "15",
+            "MODLIGHT_WATCHDOG_B64": "<base64 of spec/pod/watchdog.py>",
+            "MODLIGHT_BOOT_B64": "<base64 of spec/pod/boot.sh>",
+            "MODLIGHT_TP": "1",
+            "MODLIGHT_ENGINE": "basalt",
+            "HF_XET_HIGH_PERFORMANCE": "1",
+            "MODLIGHT_PARALLEL": "4",
+            "MODLIGHT_BASALT_URL": "https://github.com/jesdga95/basalt/releases/download/v0.12.0/basalt-v0.12.0-linux-x64.tar.gz",
+            "MODLIGHT_BASALT_SHA256": "c8366c300cf896b3bf5221b9a15a52dae27735c1429af51ae7b4712e5f948244",
+            "MODLIGHT_UV_VERSION": "0.14.0",
+            "MODLIGHT_HF_VERSION": "2.9.0",
+            "NVIDIA_REQUIRE_CUDA": "cuda>=13.0",
+            "MODLIGHT_BASALT_REPO": "jesdga/Qwen4-35B-A3B-Basalt",
+            "MODLIGHT_BASALT_FILE": "Qwen4-35B-A3B-NVFP4.basalt",
+            "MODLIGHT_BASALT_REVISION": "e986e975935d96b01f491dd9f9bf4ca9dce112d5",
+            "HF_TOKEN": "hf_test"
+          },
+          "entrypoint": [
+            "/bin/bash",
+            "-c"
+          ],
+          "cmd": [
+            "echo \"$MODLIGHT_BOOT_B64\" | base64 -d > /tmp/modlight-boot.sh && exec bash /tmp/modlight-boot.sh"
+          ]
+        },
+        "persistentGB": 50,
+        "containerGB": 60,
+        "storagePerHour": 0.00821917808219178
+      }
+    },
+    {
+      "id": "request-basalt-safetensors",
+      "title": "The original repository gets Basalt's own file too",
+      "function": "podRequest",
+      "input": {
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000111",
+          "name": "qwen4-basalt",
+          "repoId": "Qwen/Qwen4-35B-A3B",
+          "format": "safetensors",
+          "weightBytes": 72000000000,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": true,
+          "engineChoice": "basalt",
+          "preferredGPU": {
+            "gpuId": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "cloud": "SECURE",
+            "count": 1
+          }
+        },
+        "podKey": "POD_KEY",
+        "huggingFaceToken": null,
+        "runUntil": null,
+        "heartbeatMinutes": 15,
+        "dataCenterIds": null
+      },
+      "expected": {
+        "request": {
+          "name": "modlight-qwen4-basalt",
+          "image": "ghcr.io/ggml-org/llama.cpp:full-cuda13-b13043",
+          "cloud": "SECURE",
+          "gpu": {
+            "id": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+            "count": 1,
+            "minCudaVersion": "13.0"
+          },
+          "disk": 30,
+          "ports": [
+            "8000/http",
+            "8001/http"
+          ],
+          "env": {
+            "MODLIGHT_MODEL": "Qwen/Qwen4-35B-A3B",
+            "MODLIGHT_SERVED_NAME": "qwen4-basalt",
+            "MODLIGHT_API_KEY": "POD_KEY",
+            "MODLIGHT_MAX_LEN": "32768",
+            "MODLIGHT_MAX_SEQS": "4",
+            "MODLIGHT_HEARTBEAT_MINUTES": "15",
+            "MODLIGHT_WATCHDOG_B64": "<base64 of spec/pod/watchdog.py>",
+            "MODLIGHT_BOOT_B64": "<base64 of spec/pod/boot.sh>",
+            "MODLIGHT_TP": "1",
+            "MODLIGHT_ENGINE": "basalt",
+            "HF_XET_HIGH_PERFORMANCE": "1",
+            "MODLIGHT_PARALLEL": "1",
+            "MODLIGHT_BASALT_URL": "https://github.com/jesdga95/basalt/releases/download/v0.12.0/basalt-v0.12.0-linux-x64.tar.gz",
+            "MODLIGHT_BASALT_SHA256": "c8366c300cf896b3bf5221b9a15a52dae27735c1429af51ae7b4712e5f948244",
+            "MODLIGHT_UV_VERSION": "0.14.0",
+            "MODLIGHT_HF_VERSION": "2.9.0",
+            "NVIDIA_REQUIRE_CUDA": "cuda>=13.0",
+            "MODLIGHT_BASALT_REPO": "jesdga/Qwen4-35B-A3B-Basalt",
+            "MODLIGHT_BASALT_FILE": "Qwen4-35B-A3B-NVFP4.basalt",
+            "MODLIGHT_BASALT_REVISION": "e986e975935d96b01f491dd9f9bf4ca9dce112d5",
+            "MODLIGHT_VOLUME_PATH": "/data"
+          },
+          "entrypoint": [
+            "/bin/bash",
+            "-c"
+          ],
+          "cmd": [
+            "echo \"$MODLIGHT_BOOT_B64\" | base64 -d > /tmp/modlight-boot.sh && exec bash /tmp/modlight-boot.sh"
+          ],
+          "mounts": {
+            "persistent": {
+              "size": 50,
+              "path": "/data"
+            }
+          }
+        },
+        "persistentGB": 50,
+        "containerGB": 30,
+        "storagePerHour": 0.010958904109589041
+      }
+    },
+    {
+      "id": "resume-same-engine",
+      "title": "A stopped pod resumes while the engine stays the same",
+      "function": "isForOtherEngine",
+      "input": {
+        "env": {
+          "MODLIGHT_ENGINE": "llamacpp"
+        },
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000112",
+          "name": "qwen4",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "UD-Q4_K_XL"
+        }
+      },
+      "expected": false
+    },
+    {
+      "id": "resume-engine-changed",
+      "title": "After a change of engine the stopped pod is replaced",
+      "function": "isForOtherEngine",
+      "input": {
+        "env": {
+          "MODLIGHT_ENGINE": "llamacpp"
+        },
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000113",
+          "name": "qwen4",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "UD-Q4_K_XL",
+          "engineChoice": "basalt"
+        }
+      },
+      "expected": true
+    },
+    {
+      "id": "resume-back-to-automatic",
+      "title": "Also back to the usual engine",
+      "function": "isForOtherEngine",
+      "input": {
+        "env": {
+          "MODLIGHT_ENGINE": "strata"
+        },
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000114",
+          "name": "qwen4",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "UD-Q4_K_XL"
+        }
+      },
+      "expected": true
+    },
+    {
+      "id": "resume-old-pod",
+      "title": "A pod from before 0.3 names no engine and resumes",
+      "function": "isForOtherEngine",
+      "input": {
+        "env": {},
+        "model": {
+          "id": "00000000-0000-4000-8000-000000000115",
+          "name": "qwen4",
+          "repoId": "unsloth/Qwen4-35B-A3B-GGUF",
+          "format": "gguf",
+          "weightBytes": 36616810784,
+          "nativeContextTokens": 262144,
+          "contextTokens": 32768,
+          "concurrency": 1,
+          "goal": "balanced",
+          "schedule": {
+            "enabled": false,
+            "timezone": "Europe/Berlin",
+            "weekdays": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "startAt": "08:00",
+            "stopAt": "18:00",
+            "idleStopMinutes": 30,
+            "maxRuntimeHours": 12
+          },
+          "createdAt": "2027-01-02T00:00:00Z",
+          "keepDisk": false,
+          "quant": "UD-Q4_K_XL"
+        }
+      },
+      "expected": false
+    }
+  ]
+}

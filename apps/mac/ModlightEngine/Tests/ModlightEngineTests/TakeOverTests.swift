@@ -484,6 +484,28 @@ struct TakeOverFlowTests {
         #expect(await runpod.recordNames().isEmpty)
     }
 
+    @Test func aStoppedPodOfAnotherEngineIsReplacedNotResumed() async throws {
+        let runpod = SharedRunPod()
+        let a = try await Self.mac(runpod, tag: "mac-a-aaaa")
+        let model = ModlightModel(name: "coder", repoId: "Org/Coder-AWQ", format: .awq, weightBytes: 6e9,
+                                  nativeContextTokens: 131_072, toolCallParser: nil, reasoningParser: nil,
+                                  contextTokens: 16_384, preferredGPU: GPUChoice(gpuId: "NVIDIA RTX A4000", cloud: .community),
+                                  keepDisk: true)
+        try await a.manager.save(model)
+        defer { a.cleanUp(models: [model.id]) }
+        try await a.manager.start(model.id, until: nil)
+        let old = try #require(await a.manager.state().run(model.id).podId)
+        try await a.manager.stop(model.id)
+        await runpod.setEnv(old, "MODLIGHT_ENGINE", "strata")
+
+        try await a.manager.start(model.id, until: nil)
+        let run = await a.manager.state().run(model.id)
+        let new = try #require(run.podId)
+        #expect(new != old && run.replacing?.podId == old, "the old pod stays until the new one answers")
+        #expect(await runpod.env(of: new)?["MODLIGHT_ENGINE"] == "vllm")
+        #expect(await runpod.env(of: old) != nil)
+    }
+
     @Test func aStoppedPodResumesWithThisVersionsScripts() async throws {
         let runpod = SharedRunPod()
         let a = try await Self.mac(runpod, tag: "mac-a-aaaa")

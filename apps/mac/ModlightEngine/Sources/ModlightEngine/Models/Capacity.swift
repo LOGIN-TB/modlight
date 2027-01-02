@@ -38,7 +38,7 @@ public enum Capacity {
         switch engine {
         case .vllm:
             return gpuMemoryGiB * cards * utilization * (1 - 0.12) - weightsGiB - otherSlotGiB
-        case .llamaCpp:
+        case .llamaCpp, .strata, .basalt:
             return gpuMemoryGiB * cards - llamaComputeBufferGiB * cards - llamaReserveGiB - weightsGiB - otherSlotGiB
         }
     }
@@ -54,7 +54,7 @@ public enum Capacity {
         let kvGiB = Double(contextTokens * max(1, concurrency)) * kvBytesPerToken / 1_073_741_824 / margin
         switch engine {
         case .vllm: return (weightsGiB + kvGiB) / (0.94 * (1 - 0.12))
-        case .llamaCpp: return weightsGiB + kvGiB + llamaComputeBufferGiB + llamaReserveGiB
+        case .llamaCpp, .strata, .basalt: return weightsGiB + kvGiB + llamaComputeBufferGiB + llamaReserveGiB
         }
     }
 
@@ -130,6 +130,7 @@ public enum CardSupport {
     /// llama.cpp's cuda12 image also carries code for Maxwell, Pascal and Volta (compute 5.0+), so
     /// only Kepler is out.
     public static func runsEngineImage(_ gpuId: String, engine: InferenceEngine = .vllm) -> Bool {
+        if let own = EngineCatalog.bundled.engine(engine) { return gpuId.range(of: own.cards, options: .regularExpression) != nil }
         if engine == .llamaCpp { return gpuId.range(of: #"\bK(80|40|20)\b"#, options: .regularExpression) == nil }
         return gpuId.range(of: #"(V100|P100|P40|\bP4\b|K80|M60|Titan V|Quadro GV100)"#,
                     options: [.regularExpression, .caseInsensitive]) == nil

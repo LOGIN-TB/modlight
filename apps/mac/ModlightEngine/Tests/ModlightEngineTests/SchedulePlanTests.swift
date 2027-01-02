@@ -45,6 +45,7 @@ import Testing
         model.hosting = .anywhere
         model.preferredGPUName = "c"
         model.quant = "d"
+        model.engineChoice = .basalt
         let data = try JSONEncoder().encode(model)
         let back = try JSONDecoder().decode(ModlightModel.self, from: data)
         #expect(back.otherCards == model.otherCards && back.schedule == model.schedule)

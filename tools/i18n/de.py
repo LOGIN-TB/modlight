@@ -1369,4 +1369,9 @@ DE = {
     "You find it where you use it already, for example in the agent's configuration. ModLight keeps it in this Mac's keychain.": "Du findest ihn dort, wo du ihn schon benutzt, zum Beispiel in der Konfiguration des Agenten. ModLight legt ihn im Schlüsselbund dieses Macs ab.",
     "Runs until %@.": "Läuft bis %@.",
     "on another card up to %@": "auf einer anderen Karte bis %@",
+    "%@ (experimental)": "%@ (experimentell)",
+    "Automatic (llama.cpp or vLLM)": "Automatisch (llama.cpp oder vLLM)",
+    "Strata was about three times as fast as llama.cpp in our test with this model. It is a young engine: if it fails, switch back to Automatic.": "Strata war in unserem Test mit diesem Modell etwa dreimal so schnell wie llama.cpp. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“.",
+    "Basalt was almost five times as fast as llama.cpp in our test with this model. It runs on RTX 50 and RTX PRO Blackwell cards only and loads its own 4-bit file of the model. It is a young engine: if it fails, switch back to Automatic.": "Basalt war in unserem Test mit diesem Modell fast fünfmal so schnell wie llama.cpp. Es läuft nur auf Karten der Reihen RTX 50 und RTX PRO Blackwell und lädt eine eigene 4-Bit-Datei des Modells. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“.",
+    "A new pod can take 5–20 minutes: the GPU host first downloads the engine, then the model.": "Ein neuer Pod kann 5–20 Minuten brauchen: Der Host lädt zuerst die Engine, dann das Modell.",
 }

@@ -134,7 +134,12 @@ public struct ForeignPod: Sendable, Equatable, Identifiable {
         podId = pod.id
         servedName = served
         repoId = repo
-        engine = env["MODLIGHT_ENGINE"] == "llamacpp" ? .llamaCpp : .vllm
+        engine = switch env["MODLIGHT_ENGINE"] {
+        case "llamacpp": .llamaCpp
+        case "strata": .strata
+        case "basalt": .basalt
+        default: .vllm
+        }
         quant = env["MODLIGHT_QUANT"]
         contextTokens = env["MODLIGHT_MAX_LEN"].flatMap(Int.init) ?? 8192
         gpuCount = pod.gpu?.count ?? env["MODLIGHT_TP"].flatMap(Int.init) ?? 1
@@ -184,7 +189,7 @@ public struct ForeignPod: Sendable, Equatable, Identifiable {
     /// Hugging Face (weights, native context, format, KV profile), which its environment lacks.
     public func model(from info: ModelInfo) -> ModlightModel {
         if let recordedModel { return recordedModel }
-        let concurrency = engine == .llamaCpp ? (parallel ?? 1) : max(1, (maxSeqs ?? 4) / 2)
+        let concurrency = engine != .vllm ? (parallel ?? 1) : max(1, (maxSeqs ?? 4) / 2)
         var model = ModlightModel(
             name: servedName, repoId: repoId, format: info.format, weightBytes: info.weightBytes,
             nativeContextTokens: info.nativeContextTokens,
@@ -192,6 +197,7 @@ public struct ForeignPod: Sendable, Equatable, Identifiable {
             contextTokens: contextTokens, concurrency: concurrency,
             preferredGPU: gpuId.map { GPUChoice(gpuId: $0, cloud: cloud ?? .community, count: gpuCount) },
             kvProfile: info.kvProfile, keepDisk: (persistentGB ?? 0) > 0, quant: quant ?? info.quant)
+        if engine.isExperimental { model.engineChoice = engine }
         model.expectedPricePerHour = pricePerHour
         return model
     }

@@ -231,6 +231,13 @@ final class AppModel {
         return version.compare("0.18.0", options: .numeric) != .orderedAscending
     }
 
+    /// A server before 0.19 would drop the chosen engine and start the usual one.
+    func supportsEngineChoice(_ source: Source) -> Bool {
+        guard case .server(let id) = source else { return true }
+        guard let version = server(id)?.snapshot?.version else { return false }
+        return version.compare("0.19.0", options: .numeric) != .orderedAscending
+    }
+
     func reloadState() async {
         let previous = state
         state = await manager.state()

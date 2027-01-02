@@ -89,6 +89,16 @@
         }
       }
     },
+    "%@ (experimental)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (experimentell)"
+          }
+        }
+      }
+    },
     "%@ (this Mac)": {
       "localizations": {
         "de": {
@@ -1595,6 +1605,16 @@
         }
       }
     },
+    "A new pod can take 5–20 minutes: the GPU host first downloads the engine, then the model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein neuer Pod kann 5–20 Minuten brauchen: Der Host lädt zuerst die Engine, dann das Modell."
+          }
+        }
+      }
+    },
     "A new pod downloads the model again, which takes 10–25 minutes. The old pod and its disk stay until the new one answers; if the new one fails, the old one is kept.": {
       "localizations": {
         "de": {
@@ -2345,6 +2365,16 @@
         }
       }
     },
+    "Automatic (llama.cpp or vLLM)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch (llama.cpp oder vLLM)"
+          }
+        }
+      }
+    },
     "Available throughout": {
       "localizations": {
         "de": {
@@ -2391,6 +2421,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ausgewogen"
+          }
+        }
+      }
+    },
+    "Basalt was almost five times as fast as llama.cpp in our test with this model. It runs on RTX 50 and RTX PRO Blackwell cards only and loads its own 4-bit file of the model. It is a young engine: if it fails, switch back to Automatic.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basalt war in unserem Test mit diesem Modell fast fünfmal so schnell wie llama.cpp. Es läuft nur auf Karten der Reihen RTX 50 und RTX PRO Blackwell und lädt eine eigene 4-Bit-Datei des Modells. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“."
           }
         }
       }
@@ -8429,6 +8469,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Im Schlüsselbund dieses Macs gespeichert und nur an %@ gesendet."
+          }
+        }
+      }
+    },
+    "Strata was about three times as fast as llama.cpp in our test with this model. It is a young engine: if it fails, switch back to Automatic.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strata war in unserem Test mit diesem Modell etwa dreimal so schnell wie llama.cpp. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“."
           }
         }
       }

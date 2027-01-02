@@ -255,6 +255,10 @@ public actor PodManager {
                     }
                     return
                 }
+                if PodPlan.isForOtherEngine(pod.env, than: model) {
+                    return try await performStart(id, until: runUntil, manual: manual, newPod: true,
+                                                  maxPricePerHour: maxPricePerHour, retrying: retrying, windowEnd: windowEnd)
+                }
                 try await updateRun(id) { $0.phase = .creating; $0.lastReason = nil; $0.lastMessage = nil }
                 // Resume with this version's start script and watchdog, not the ones it was made with.
                 if let env = pod.env, let fresh = PodPlan.freshenedEnv(env, runUntil: runUntil) {

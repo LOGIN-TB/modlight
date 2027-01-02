@@ -1,0 +1,48 @@
+{
+  "description": "Engines beside vLLM and llama.cpp, offered as experimental for the models listed here only. Versions are pinned. `cards` matches RunPod's GPU ids. `weightBytes` is the download when it is not the chosen repository's own file; `cardBytes` is what of it the card holds.",
+  "engines": {
+    "strata": {
+      "image": "ghcr.io/niko1221/strata:0.2.49-cuda13",
+      "minCudaVersion": "13.0",
+      "cards": "^(?!.*(V100|P100|P40|\\bP4\\b|K80|M60|Titan V|Quadro GV100))",
+      "diskFactor": 2.3,
+      "env": {
+        "STRATA_UPDATE_FEED": "https://github.com/Niko1221/Strata/releases/download/v0.2.49/strata-feed.json"
+      }
+    },
+    "basalt": {
+      "image": "ghcr.io/ggml-org/llama.cpp:full-cuda13-b13043",
+      "minCudaVersion": "13.0",
+      "cards": "(RTX 50\\d\\d|RTX PRO \\d{4} Blackwell)",
+      "diskFactor": 1.15,
+      "env": {
+        "MODLIGHT_BASALT_URL": "https://github.com/jesdga95/basalt/releases/download/v0.12.0/basalt-v0.12.0-linux-x64.tar.gz",
+        "MODLIGHT_BASALT_SHA256": "c8366c300cf896b3bf5221b9a15a52dae27735c1429af51ae7b4712e5f948244",
+        "MODLIGHT_UV_VERSION": "0.14.0",
+        "MODLIGHT_HF_VERSION": "2.9.0",
+        "NVIDIA_REQUIRE_CUDA": "cuda>=13.0"
+      }
+    }
+  },
+  "models": [
+    {
+      "engine": "strata",
+      "repoIds": ["unsloth/Qwen4-35B-A3B-GGUF"],
+      "quants": ["UD-Q4_K_XL"],
+      "cardBytes": 29000000000,
+      "env": { "MODLIGHT_STRATA_FAMILY": "qwen4-35b-a3b" }
+    },
+    {
+      "engine": "basalt",
+      "repoIds": ["Qwen/Qwen4-35B-A3B", "Qwen/Qwen4-35B-A3B-FP8", "unsloth/Qwen4-35B-A3B", "unsloth/Qwen4-35B-A3B-GGUF"],
+      "variant": "NVFP4",
+      "weightBytes": 34384266513,
+      "cardBytes": 21100000000,
+      "env": {
+        "MODLIGHT_BASALT_REPO": "jesdga/Qwen4-35B-A3B-Basalt",
+        "MODLIGHT_BASALT_FILE": "Qwen4-35B-A3B-NVFP4.basalt",
+        "MODLIGHT_BASALT_REVISION": "e986e975935d96b01f491dd9f9bf4ca9dce112d5"
+      }
+    }
+  ]
+}
