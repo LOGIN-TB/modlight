@@ -311,6 +311,8 @@ public struct ModlightSettings: Codable, Sendable, Equatable {
     /// A replacement card may cost this many percent more than the chosen one before Modlight asks
     /// (or, without anyone to ask, waits for a cheaper one). 0: ask at any extra cost.
     public var fallbackPriceStepPercent: Int = 50
+    /// Requests through ModLight Cloud may start stopped pods. Off unless the user allows it.
+    public var cloudMayStartPods: Bool = false
 
     public init() {}
 
@@ -319,7 +321,7 @@ public struct ModlightSettings: Codable, Sendable, Equatable {
     private enum CodingKeys: String, CodingKey {
         case dailyLimit = "dailyLimitUsd", monthlyLimit = "monthlyLimitUsd", currency, providerMonthlyLimits,
              heartbeatMinutes, wakeWaitSeconds, gatewayPort, deleteStoppedAfterDays,
-             wakeOnRequest, hostingRegion, secureCloudOnly, allowLAN, fallbackPriceStepPercent
+             wakeOnRequest, hostingRegion, secureCloudOnly, allowLAN, fallbackPriceStepPercent, cloudMayStartPods
     }
 
     /// The monthly limit set at a provider for its key, in the provider's currency.
@@ -353,6 +355,7 @@ public struct ModlightSettings: Codable, Sendable, Equatable {
         secureCloudOnly = try c.decodeIfPresent(Bool.self, forKey: .secureCloudOnly) ?? d.secureCloudOnly
         allowLAN = try c.decodeIfPresent(Bool.self, forKey: .allowLAN) ?? d.allowLAN
         fallbackPriceStepPercent = try c.decodeIfPresent(Int.self, forKey: .fallbackPriceStepPercent) ?? d.fallbackPriceStepPercent
+        cloudMayStartPods = try c.decodeIfPresent(Bool.self, forKey: .cloudMayStartPods) ?? d.cloudMayStartPods
     }
 
     // "No limit" is written as an explicit null: a missing key reads as the default limit.
@@ -371,6 +374,7 @@ public struct ModlightSettings: Codable, Sendable, Equatable {
         try c.encode(secureCloudOnly, forKey: .secureCloudOnly)
         try c.encode(allowLAN, forKey: .allowLAN)
         try c.encode(fallbackPriceStepPercent, forKey: .fallbackPriceStepPercent)
+        try c.encode(cloudMayStartPods, forKey: .cloudMayStartPods)
     }
 }
 
@@ -397,6 +401,8 @@ public struct ModlightState: Codable, Sendable, Equatable {
     public var providerSpendByMonth: [String: [String: Double]] = [:]
     /// The latest euro/dollar rate; nil until it was first read.
     public var exchangeRates: ExchangeRates?
+    /// ModLight Cloud on this Mac; nil until it is connected.
+    public var cloud: MacCloudState?
 
     public init() {}
 
@@ -405,7 +411,7 @@ public struct ModlightState: Codable, Sendable, Equatable {
 
     private enum CodingKeys: String, CodingKey {
         case models, runs, settings, spendByDay, lastClientRequestAt, servers, deviceTag, apiUsage, apiUsageByHour,
-             providerSpendByMonth, exchangeRates
+             providerSpendByMonth, exchangeRates, cloud
     }
 
     // Every field optional on read, so a state file from an older version still loads.
@@ -422,6 +428,8 @@ public struct ModlightState: Codable, Sendable, Equatable {
         apiUsageByHour = try c.decodeIfPresent([String: [String: APIUsageTotals]].self, forKey: .apiUsageByHour) ?? [:]
         providerSpendByMonth = try c.decodeIfPresent([String: [String: Double]].self, forKey: .providerSpendByMonth) ?? [:]
         exchangeRates = try c.decodeIfPresent(ExchangeRates.self, forKey: .exchangeRates)
+        // Unreadable: as if not connected, never a state file that does not load.
+        cloud = (try? c.decodeIfPresent(MacCloudState.self, forKey: .cloud)) ?? nil
     }
 
     /// Books one API request: its tokens for the model, its cost into the day's spend (in dollars)

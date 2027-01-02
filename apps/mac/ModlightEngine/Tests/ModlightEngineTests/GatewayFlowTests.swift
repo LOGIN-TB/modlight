@@ -63,7 +63,7 @@ actor FakeRunPod: HTTPTransport {
 }
 
 /// A stand-in for vLLM that streams three chunks, and checks the pod key.
-private func runFakeEngine(port: Int, podKey: @escaping @Sendable () -> String?) async throws {
+func runFakeEngine(port: Int, podKey: @escaping @Sendable () -> String?) async throws {
     let router = Router()
     router.post("/v1/chat/completions") { request, _ -> Response in
         guard request.headers[.authorization] == "Bearer \(podKey() ?? "")" else {
