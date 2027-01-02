@@ -34,8 +34,8 @@ Mit „Diese Adresse in dieser App verwenden“ in den Server-Einstellungen erre
 
 Der Server meldet sich alle sechs Stunden bei modlight.cloud. Ist eine Zahlung offen, funktioniert die Adresse noch einige Tage. Endet das Abo, funktioniert die Adresse nicht mehr. Der Server selbst und alles darauf läuft weiter und bleibt in deinem Netz erreichbar.
 
-Ein Abo gilt für einen Server. Gibst du den Code auf einem anderen Server ein, wandert die Adresse dorthin; der erste zeigt dann „Anderswo aktiviert“. „Trennen …“ beendet den Tunnel und löscht die Tunnel-Schlüssel des Servers. Das Abo verwaltest du unter „Abo verwalten“ bei modlight.cloud.
+Ein Abo kann mehrere Server umfassen, jeder mit eigener Adresse und eigenem Aktivierungscode. Weitere Server fügst du in deinem Konto auf [modlight.ai](https://modlight.ai/account/) hinzu und kündigst sie dort einzeln. Gibst du den Code eines Servers auf einem anderen ein, wandert die Adresse dorthin; der erste zeigt dann „Anderswo aktiviert“. „Trennen …“ beendet den Tunnel und löscht die Tunnel-Schlüssel des Servers. Das Abo verwaltest du in deinem Konto.
 
 ## Datenschutz
 
-Die Verbindung ist bis modlight.cloud per https verschlüsselt und von dort per WireGuard durch den Tunnel. Weil https bei modlight.cloud endet, laufen Anfragen dort kurz unverschlüsselt durch. modlight.cloud speichert ihren Inhalt nicht. Gespeichert werden die Adresse, die Zeitpunkte der Meldungen und die Menge des Verkehrs. Wer keinen Dienst dazwischen möchte, nutzt weiter eine eigene Domain mit Reverse Proxy.
+Die Verbindung ist bis modlight.cloud per https verschlüsselt und von dort per WireGuard durch den Tunnel. Weil https bei modlight.cloud endet, laufen Anfragen dort kurz unverschlüsselt durch. modlight.cloud speichert ihren Inhalt nicht. Gespeichert werden die Adresse, die ModLight-Version und die Zeitpunkte der Meldungen. Wer keinen Dienst dazwischen möchte, nutzt weiter eine eigene Domain mit Reverse Proxy.
