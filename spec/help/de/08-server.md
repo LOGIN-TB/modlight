@@ -46,15 +46,15 @@ Der Server bezahlt seine Pods mit einem eigenen RunPod-Schlüssel und seine fert
 
 Agenten, die ein Modell über diesen Mac genutzt haben, verbinden sich nach dem Umzug mit dem Server.
 
-Agenten sprechen mit dem Server über einen eigenen Schlüssel, nicht über den dieses Macs. Wähle unter „Agenten“ ein Modell auf dem Server und dann „Schlüssel erstellen …“, am besten einen pro Agent oder Rechner. Ein Schlüssel lässt sich auf einzelne Modelle beschränken. Der Schlüssel wird nur direkt nach dem Anlegen angezeigt. Kopiere ihn dann, der Server speichert nur einen Fingerabdruck.
+Agenten sprechen mit dem Server über einen eigenen Schlüssel, nicht über den dieses Macs. Wähle unter „Agenten“ ein Modell auf dem Server und dann in Schritt 3 den Schlüssel, oder erstelle dort einen neuen, am besten einen pro Agent oder Rechner. Ein Schlüssel lässt sich auf einzelne Modelle beschränken. Der Server speichert nur einen Fingerabdruck. Dieser Mac merkt sich die Schlüssel, die du auf ihm erstellst oder einträgst, in seinem Schlüsselbund; mehr dazu unter „Agent verbinden“.
 
-Der fertige Text darunter enthält dann den neuen Schlüssel. Die Funktionen heißen nach dem Server, bei einem Server „Office“ etwa `claude-modlight-office`. So stehen sie neben denen für diesen Mac.
+Der fertige Text darunter enthält dann den gewählten Schlüssel. Die Funktionen heißen nach dem Server, bei einem Server „Office“ etwa `claude-modlight-office`. So stehen sie neben denen für diesen Mac.
 
 ![Einen Agenten mit einem Server verbinden](screenshots/de/server-connection.png)
 
 ## Wenn der Mac aus ist
 
-Der Server stoppt Pods nach denselben Regeln wie der Mac: am Ende von „Läuft bis“, nach dem Leerlauf, an den Ausgabenlimits. Ein gestopptes Modell startet von selbst, wenn ein Agent es anfragt, solange die Limits das zulassen.
+Der Server stoppt Pods nach denselben Regeln wie der Mac: am Ende von „Läuft bis“, nach dem Leerlauf, an den Ausgabenlimits. Ein gestopptes Modell startet von selbst, wenn ein Agent es anfragt, solange die Limits das zulassen. Mit einem Zeitplan (siehe „Kosten und Sicherheit“) ist es schon vor der ersten Anfrage bereit.
 
 Fällt der Server aus, stoppt sich jeder seiner Pods nach der eingestellten Zeit selbst (Standard 15 Minuten). Der Server fasst nur Pods an, die er selbst angelegt hat. Pods dieses Macs und andere Pods in deinem RunPod-Konto bleiben unberührt.
 

@@ -7,7 +7,7 @@ import type { PodStatus, Schedule } from '../model.ts'
 export type ScheduleReason =
   | 'inside-schedule' | 'outside-schedule' | 'idle-timeout' | 'max-runtime' | 'daily-limit' | 'monthly-limit'
   | 'schedule-disabled' | 'already-correct' | 'starting' | 'idle-until-requested' | 'manual-start'
-  | 'serving-requests' | 'paused' | 'run-until'
+  | 'serving-requests' | 'paused' | 'run-until' | 'held' | 'woken' | 'retry-soon' | 'start-failed'
 
 export interface Action {
   do: 'start' | 'stop' | 'nothing'
@@ -23,6 +23,16 @@ export interface PodState {
   startedManually: boolean
   idleStoppedAt: Date | null
   paused: boolean
+  /** When the engine first answered: idleness does not count the time it took to load. */
+  readyAt?: Date | null
+  /** Stopped by hand, by its chosen end or from outside: the schedule leaves it off for this window. */
+  heldAt?: Date | null
+  /** A request started it: outside the window the idle stop ends it, not the schedule. */
+  woken?: boolean
+  /** Pods the schedule booked since `scheduleTriedAt`'s window opened. */
+  scheduledStarts?: number
+  /** The schedule's last attempt to start it. */
+  scheduleTriedAt?: Date | null
 }
 
 export interface Spend {
@@ -42,10 +52,35 @@ export interface WakeDecision {
 }
 
 export const CLOSING_SOON_MINUTES = 30
+/** Between two attempts of the schedule to start a pod. */
+export const SCHEDULE_RETRY_MINUTES = 5
+/** Pods the schedule may book per window. More would bill failing starts all day. */
+export const MAX_SCHEDULED_STARTS = 3
+
+export interface ScheduleWindow {
+  /** `startsAt` minus the lead: the first start is tried here. */
+  opensAt: Date
+  startsAt: Date
+  closesAt: Date
+}
+
+/** The window of an enabled schedule `now` is in, its lead included. */
+export function scheduleWindow(schedule: Schedule, now: Date): ScheduleWindow | null {
+  if (!schedule.enabled || !schedule.startAt || !schedule.stopAt) return null
+  const lead = Math.max(0, schedule.leadMinutes ?? 0) * 60_000
+  const opened = windowOpenedAt(schedule, now) ?? windowOpenedAt(schedule, new Date(now.getTime() + lead))
+  if (!opened) return null
+  const startsAt = Math.floor(opened.getTime() / 60_000) * 60_000
+  const minutes = (toMinutes(schedule.stopAt) - toMinutes(schedule.startAt) + 24 * 60) % (24 * 60)
+  return { opensAt: new Date(startsAt - lead), startsAt: new Date(startsAt), closesAt: new Date(startsAt + minutes * 60_000) }
+}
 
 export function decide(schedule: Schedule, pod: PodState, spend: Spend, session: Session | null, now: Date): Action {
   const isUp = pod.status === 'RUNNING'
   const isComingUp = pod.status === 'STARTING' || pod.status === 'PROVISIONING'
+  const window = scheduleWindow(schedule, now)
+  // Available throughout: inside the window only a spending limit ends it.
+  const alwaysOn = window != null && schedule.alwaysOn === true && !pod.paused
 
   // Spend limits come first and are absolute.
   if (isUp || isComingUp) {
@@ -57,17 +92,18 @@ export function decide(schedule: Schedule, pod: PodState, spend: Spend, session:
   if (isComingUp) return { do: 'nothing', because: 'starting' }
 
   if (isUp) {
-    const ceiling = exceedsRuntimeCeiling(schedule, pod, now)
-    const ended = session?.runUntil != null && now.getTime() >= session.runUntil.getTime()
+    const ceiling = !alwaysOn && exceedsRuntimeCeiling(schedule, pod, now)
+    const ended = !alwaysOn && session?.runUntil != null && now.getTime() >= session.runUntil.getTime()
 
     // Never cut off work in progress, except for the rules that exist to stop money being spent.
     if (pod.inFlightRequests > 0 && !ceiling && !ended) return { do: 'nothing', because: 'serving-requests' }
     if (ceiling) return { do: 'stop', because: 'max-runtime' }
     if (ended) return { do: 'stop', because: 'run-until' }
 
-    // Nothing is idle until it can serve, and idleness runs from this pod's own start.
-    const since = laterOf(pod.startedAt, pod.lastRequestAt)
-    if (schedule.idleStopMinutes > 0 && pod.engineReady && since) {
+    // Nothing is idle until it can serve. Idleness runs from this pod's own start, and not from
+    // before the window a pod was made ready for.
+    const since = [pod.startedAt, pod.readyAt, window?.startsAt].reduce<Date | null>((a, b) => laterOf(a, b ?? null), pod.lastRequestAt)
+    if (!alwaysOn && schedule.idleStopMinutes > 0 && pod.engineReady && since) {
       const idleMinutes = (now.getTime() - since.getTime()) / 60_000
       if (idleMinutes >= schedule.idleStopMinutes) return { do: 'stop', because: 'idle-timeout' }
     }
@@ -78,15 +114,20 @@ export function decide(schedule: Schedule, pod: PodState, spend: Spend, session:
   // Below the limits and runtime rules on purpose: a pause never keeps a pod alive past them.
   if (pod.paused) return { do: 'nothing', because: 'paused' }
 
-  const wanted = isInsideWindow(schedule, now)
-
-  if (wanted && !isUp) {
+  if (window && !isUp) {
     // Stopped for idleness inside this very window: stay down until the next window or a request.
-    if (stoppedIdleInThisWindow(schedule, pod, now)) return { do: 'nothing', because: 'idle-until-requested' }
+    if (stoppedIdleIn(window, pod)) return { do: 'nothing', because: 'idle-until-requested' }
+    if (pod.heldAt && pod.heldAt >= window.opensAt) return { do: 'nothing', because: 'held' }
+    if (pod.scheduleTriedAt && pod.scheduleTriedAt >= window.opensAt) {
+      if ((pod.scheduledStarts ?? 0) >= MAX_SCHEDULED_STARTS) return { do: 'nothing', because: 'start-failed' }
+      if (now.getTime() - pod.scheduleTriedAt.getTime() < SCHEDULE_RETRY_MINUTES * 60_000) return { do: 'nothing', because: 'retry-soon' }
+    }
     return { do: 'start', because: 'inside-schedule' }
   }
 
-  if (!wanted && isUp) {
+  if (!window && isUp) {
+    if (session?.runUntil) return { do: 'nothing', because: 'manual-start' }
+    if (pod.woken) return { do: 'nothing', because: 'woken' }
     // A manual start outranks the schedule until the pod has actually been used.
     if (pod.startedManually && !hasBeenUsed(pod)) return { do: 'nothing', because: 'manual-start' }
     return { do: 'stop', because: 'outside-schedule' }
@@ -176,13 +217,11 @@ function exceedsRuntimeCeiling(schedule: Schedule, pod: PodState, now: Date): bo
   return (now.getTime() - pod.startedAt.getTime()) / 3_600_000 >= schedule.maxRuntimeHours
 }
 
-function stoppedIdleInThisWindow(schedule: Schedule, pod: PodState, now: Date): boolean {
+function stoppedIdleIn(window: ScheduleWindow, pod: PodState): boolean {
   const stoppedAt = pod.idleStoppedAt
   if (!stoppedAt) return false
   if (pod.lastRequestAt && pod.lastRequestAt > stoppedAt) return false
-  const openedAt = windowOpenedAt(schedule, now)
-  if (!openedAt) return false
-  return stoppedAt >= openedAt
+  return stoppedAt >= window.opensAt
 }
 
 function hasBeenUsed(pod: PodState): boolean {

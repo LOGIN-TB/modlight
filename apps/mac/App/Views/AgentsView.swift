@@ -28,11 +28,13 @@ struct AgentsView: View {
     /// Where the agent runs, seen from the device the model is on.
     enum Reach: Hashable { case here, network, anywhere }
     @State private var reach: Reach?
-    /// Server keys created in this visit: the only time they can be shown.
-    @State private var newKeys: [UUID: ClientToken] = [:]
-    /// Texts with PASTE-KEY, for someone who pastes a server key they already have.
-    @State private var showPlaceholder = false
+    /// The access key chosen per server, kept across launches: "server=key" lines.
+    @AppStorage("agentKeys") private var chosenKeys = ""
+    @State private var showKey = false
     @State private var creatingKey: UUID?
+    @State private var enteringKey: UUID?
+    @State private var creating = false
+    @State private var keyError: String?
     @State private var copied: String?
     @State private var testing = false
     @State private var testResult: String?
@@ -81,12 +83,25 @@ struct AgentsView: View {
         }
     }
 
-    /// The key for the chosen model; nil for a server until one is created here.
+    /// The server's access key for the chosen model; its text may be unknown on this Mac.
+    private var accessKey: ClientToken? {
+        guard let server, let item else { return nil }
+        return AccessKeys.choose(from: server.accessKeys, for: item.id, chosen: chosenKey(of: server.id))
+    }
+
+    private func chosenKey(of server: UUID) -> String? {
+        chosenKeys.split(separator: "\n").first { $0.hasPrefix("\(server.uuidString)=") }.map { String($0.dropFirst(server.uuidString.count + 1)) }
+    }
+
+    private func choose(_ key: String, of server: UUID) {
+        let others = chosenKeys.split(separator: "\n").filter { !$0.hasPrefix("\(server.uuidString)=") }.map(String.init)
+        chosenKeys = (others + ["\(server.uuidString)=\(key)"]).joined(separator: "\n")
+        (keyError, testResult) = (nil, nil)
+    }
+
+    /// The key for the chosen model; nil for a server while this Mac knows none.
     private var key: String? {
-        if let server {
-            guard let token = newKeys[server.id], let item, token.models?.contains(item.id) ?? true else { return nil }
-            return token.token
-        }
+        if server != nil { return accessKey?.token }
         return chosenReach == .anywhere ? model.cloudGatewayKey : model.gatewayKey
     }
 
@@ -94,8 +109,7 @@ struct AgentsView: View {
     private var configs: AgentConfigs {
         var configs: AgentConfigs
         if let server {
-            let allowed = newKeys[server.id]?.models
-            configs = AgentConfigs(key: key ?? "PASTE-KEY", models: server.models.filter { allowed?.contains($0.id) ?? true },
+            configs = AgentConfigs(key: key ?? "", models: server.models.filter { accessKey?.allows($0.id) ?? true },
                                    provider: AgentConfigs.providerID(forServerNamed: server.entry.name), label: "ModLight · \(server.entry.name)")
         } else {
             configs = chosenReach == .anywhere ? model.cloudAgentConfigs : model.localAgentConfigs
@@ -125,12 +139,14 @@ struct AgentsView: View {
         .task { for server in model.servers { await model.loadTokens(server.id) } }
         .sheet(item: Binding(get: { creatingKey.flatMap { model.server($0) } }, set: { creatingKey = $0?.id })) { server in
             NewAccessKeySheet(server: server) { created in
-                newKeys[server.id] = created
-                testResult = nil
-                Task { await model.loadTokens(server.id) }
+                choose(created.id, of: server.id)
             }
         }
+        .sheet(item: Binding(get: { enteringKey.flatMap { model.server($0) } }, set: { enteringKey = $0?.id })) { server in
+            EnterAccessKeySheet(server: server, baseURL: baseURL, expected: accessKey) { choose($0.id, of: server.id) }
+        }
         .onChange(of: baseURL) { testResult = nil }
+        .onChange(of: key) { testResult = nil }
     }
 
     private var agentStep: some View {
@@ -203,37 +219,20 @@ struct AgentsView: View {
 
     @ViewBuilder private func copyStep(_ item: ModlightModel) -> some View {
         Section {
-            if let server, key == nil, !showPlaceholder {
-                // Without a key the text only produces "401 wrong or missing API key".
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("The agent needs a key for \(server.entry.name)")
-                        Text("It is filled into the text as soon as you create it.").font(.caption).foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    Button("I Have One") { showPlaceholder = true }
-                    Button("Create Key…") { creatingKey = server.id }
-                        .buttonStyle(.borderedProminent)
-                        .disabled(server.status != .online)
-                }
-            } else {
-                if server != nil {
-                    if key == nil {
-                        Label("Replace PASTE-KEY with your key before you use this.", systemImage: "key").foregroundStyle(.orange)
-                    } else {
-                        Label("Copy it now: the server cannot show this key again.", systemImage: "key").foregroundStyle(.orange)
-                    }
-                }
+            if let server { serverKeyRows(server, item) }
+            // Without a key the text only produces "401 wrong or missing API key".
+            if let key {
+                if server == nil, agent != .other { KeyRow(title: "Key", key: key, copied: $copied, shown: $showKey) }
                 if agent == .other {
                     CopyRow(title: "Address", value: baseURL, copied: $copied)
-                    KeyRow(title: "Key", key: key ?? "PASTE-KEY", copied: $copied)
+                    KeyRow(title: "Key", key: key, copied: $copied, shown: $showKey)
                     CopyRow(title: "Model", value: item.name, copied: $copied)
                     DisclosureGroup("As environment variables") { snippets }
                 } else {
                     snippets
                 }
                 HStack {
-                    Button("Test Connection") { Task { await test() } }.disabled(testing || key == nil)
+                    Button("Test Connection") { Task { await test() } }.disabled(testing)
                     if testing { ProgressView().controlSize(.small) }
                     if let testResult { Text(testResult).foregroundStyle(.secondary) }
                     Spacer()
@@ -251,9 +250,63 @@ struct AgentsView: View {
         }
     }
 
+    /// Which of the server's keys goes into the text, and what to do when this Mac cannot show it.
+    @ViewBuilder private func serverKeyRows(_ server: ServerMirror, _ item: ModlightModel) -> some View {
+        let usable = server.accessKeys.filter { $0.allows(item.id) }
+        if let accessKey {
+            HStack {
+                Picker("Key", selection: Binding(get: { accessKey.id }, set: { choose($0, of: server.id) })) {
+                    ForEach(usable) { Text($0.name).tag($0.id) }
+                }
+                if accessKey.token != nil, agent != .other { Button(showKey ? "Hide" : "Show") { showKey.toggle() } }
+                Button("New Key…") { creatingKey = server.id }.disabled(server.status != .online)
+            }
+        }
+        if key == nil {
+            HStack {
+                VStack(alignment: .leading, spacing: 2) {
+                    if accessKey == nil {
+                        Text("The agent needs a key for \(server.entry.name)")
+                        Text("It is filled into the text as soon as you create it.").font(.caption).foregroundStyle(.secondary)
+                    } else {
+                        Text("This Mac does not know this key yet")
+                        Text("The server cannot show it. Enter it once, or create a new one for this agent.").font(.caption).foregroundStyle(.secondary)
+                    }
+                }
+                Spacer()
+                if accessKey != nil || server.tokens.contains(where: { $0.revokedAt == nil }) {
+                    Button("Enter Key…") { enteringKey = server.id }.disabled(server.status != .online)
+                }
+                Button("Create Key") { Task { await createKey(server) } }
+                    .buttonStyle(.borderedProminent)
+                    .disabled(creating || server.status != .online)
+            }
+        }
+        if let keyError { Label(keyError, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+    }
+
+    /// One click: a key for every model, named after the agent and this Mac.
+    private func createKey(_ server: ServerMirror) async {
+        creating = true
+        defer { creating = false }
+        do {
+            let key = try await model.createAccessKey(on: server, name: keyName(server), models: nil)
+            choose(key.id, of: server.id)
+        } catch {
+            keyError = Describe.serverError(error)
+        }
+    }
+
+    private func keyName(_ server: ServerMirror) -> String {
+        let mac = Host.current().localizedName ?? "Mac"
+        let name = agent == .other ? mac : String(localized: "\(agent.name) on \(mac)")
+        let taken = Set(server.accessKeys.map(\.name))
+        return ([name] + (2...99).map { "\(name) \($0)" }).first { !taken.contains($0) } ?? name
+    }
+
     @ViewBuilder private var snippets: some View {
         ForEach(instructions?.snippets ?? []) { snippet in
-            SnippetBox(snippet: snippet, copied: $copied) {
+            SnippetBox(snippet: snippet, secret: showKey ? nil : key, copied: $copied) {
                 if let folder = snippet.folder { Button("Open Folder in Finder") { open(folder) } }
             }
         }
@@ -269,12 +322,12 @@ struct AgentsView: View {
         MacKeysSection(copied: $copied)
         ForEach(model.servers) { server in
             Section {
-                ForEach(server.tokens.filter { $0.revokedAt == nil }) { TokenRow(server: server, token: $0) }
+                ForEach(server.accessKeys) { TokenRow(server: server, token: $0, copied: $copied) }
                 Button("New Key…") { creatingKey = server.id }.disabled(server.status != .online)
             } header: {
                 HStack(spacing: 6) {
                     Text("Keys for \(server.entry.name)")
-                    InfoButton("One key per agent or computer, so you can revoke one without touching the others. A key can be limited to some models. The server keeps only a fingerprint, so a key is shown once.")
+                    InfoButton("One key per agent or computer, so you can revoke one without touching the others. A key can be limited to some models. The server keeps only a fingerprint; this Mac keeps the keys you create or enter here in its keychain, so it can show them again.")
                 }
             }
         }
@@ -345,14 +398,23 @@ struct KeyRow: View {
     let title: LocalizedStringKey
     let key: String
     @Binding var copied: String?
-    @State private var shown = false
+    /// Nil keeps it to this row.
+    var outer: Binding<Bool>?
+    @State private var own = false
+
+    init(title: LocalizedStringKey, key: String, copied: Binding<String?>, shown: Binding<Bool>? = nil) {
+        (self.title, self.key, outer) = (title, key, shown)
+        _copied = copied
+    }
+
+    private var shown: Bool { outer?.wrappedValue ?? own }
 
     var body: some View {
         HStack {
             LabeledContent(title) {
                 Text(shown ? key : String(repeating: "•", count: 16)).font(.body.monospaced()).textSelection(.enabled)
             }
-            Button(shown ? "Hide" : "Show") { shown.toggle() }
+            Button(shown ? "Hide" : "Show") { if let outer { outer.wrappedValue.toggle() } else { own.toggle() } }
             Button(copied == key ? "Copied" : "Copy") { Pasteboard.copy(key); copied = key }
         }
     }
@@ -450,6 +512,8 @@ struct ConfigSnippet: Identifiable {
 /// A snippet in its own box with its own Copy button, which copies exactly this box.
 struct SnippetBox<Extra: View>: View {
     let snippet: ConfigSnippet
+    /// Covered in the box until asked for. Copying always takes the real text.
+    var secret: String?
     @Binding var copied: String?
     @ViewBuilder var extra: () -> Extra
 
@@ -467,16 +531,21 @@ struct SnippetBox<Extra: View>: View {
             }
             Text(snippet.hint).font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             ScrollView(.horizontal) {
-                Text(snippet.content)
-                    .font(.caption.monospaced())
-                    .textSelection(.enabled)
-                    .fixedSize()
-                    .padding(8)
+                // Selecting a covered text by hand would copy the dots, so only the real one can be selected.
+                if let secret, !secret.isEmpty {
+                    content(snippet.content.replacingOccurrences(of: secret, with: String(repeating: "•", count: 16)))
+                } else {
+                    content(snippet.content).textSelection(.enabled)
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(.quaternary.opacity(0.4), in: .rect(cornerRadius: 6))
         }
         .padding(.top, 4)
+    }
+
+    private func content(_ text: String) -> some View {
+        Text(text).font(.caption.monospaced()).fixedSize().padding(8)
     }
 }
 

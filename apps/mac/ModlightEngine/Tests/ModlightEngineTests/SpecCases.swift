@@ -122,6 +122,9 @@ struct SpecCaseTests {
         case "windowOpenedAt":
             let i = try d.decode(WindowInput.self, from: c.input)
             #expect(Scheduler.windowOpenedAt(i.schedule, now: i.now) == (try d.decode(Date?.self, from: c.expected)))
+        case "scheduleWindow":
+            let i = try d.decode(WindowInput.self, from: c.input)
+            #expect(Scheduler.scheduleWindow(i.schedule, now: i.now) == (try d.decode(ScheduleWindow?.self, from: c.expected)))
         case "localParts":
             let i = try d.decode(LocalPartsInput.self, from: c.input)
             #expect(Scheduler.localParts(i.instant, timeZone: i.timeZone) == (try d.decode(Scheduler.LocalParts.self, from: c.expected)))

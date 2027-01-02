@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Modlight server",
-    "version": "0.17.0",
+    "version": "0.18.0",
     "description": "Gateway for agents (/v1, client tokens) and control API for Modlight apps (/admin, device tokens from pairing). Plain HTTP; run it behind a reverse proxy with TLS.",
     "license": {
       "name": "MIT"
@@ -145,6 +145,35 @@
               "null"
             ]
           },
+          "otherCards": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "allowed": {
+                    "type": "boolean"
+                  },
+                  "maxPricePerHour": {
+                    "anyOf": [
+                      {
+                        "type": "number",
+                        "exclusiveMinimum": 0
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "allowed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "schedule": {
             "type": "object",
             "properties": {
@@ -194,6 +223,24 @@
                 "type": "integer",
                 "minimum": 0,
                 "maximum": 9007199254740991
+              },
+              "alwaysOn": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "leadMinutes": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 240
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
               }
             },
             "required": [
@@ -589,6 +636,42 @@
               "null"
             ]
           },
+          "readyAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "heldAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "woken": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "scheduledStarts": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scheduleTriedAt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "engineReady": {
             "default": false,
             "type": "boolean"
@@ -844,6 +927,18 @@
                         "type": "null"
                       }
                     ]
+                  },
+                  "approved": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  },
+                  "scheduled": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -1046,6 +1141,24 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 9007199254740991
+          },
+          "alwaysOn": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "leadMinutes": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -1879,6 +1992,10 @@
           "token": {
             "type": "string",
             "description": "Only in the answer to POST /admin/client-tokens."
+          },
+          "fingerprint": {
+            "type": "string",
+            "description": "The first 12 hex digits of the SHA-256 of the key (0.18), to recognise a key entered again."
           }
         }
       },

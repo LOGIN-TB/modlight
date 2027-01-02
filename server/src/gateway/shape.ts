@@ -87,7 +87,9 @@ export function failure(error: GatewayError, model: string): Failure {
       return { status: 403, code: 'model_not_allowed', message: `This access key may not use ${model}.` }
     case 'cardTooExpensive': {
       const card = error.wanted ? `${error.wanted.name} at ${dollars(error.wanted.pricePerHour)}/h` : 'The chosen card'
-      return { status: 503, code: 'card_too_expensive', message: `${card} for ${model} is taken, and the free cards cost more than the server's price step allows. Nothing was booked; the server keeps trying for a card up to ${dollars(error.ceiling)}/h. Start it on a pricier card in the ModLight app, or try again later.` }
+      // A model that waits for its own card takes no other, so it names no price.
+      const other = error.ceiling > (error.wanted?.pricePerHour ?? 0) + 0.0005 ? ` for a card up to ${dollars(error.ceiling)}/h` : ''
+      return { status: 503, code: 'card_too_expensive', message: `${card} for ${model} is taken, and no other card it may use is free. Nothing was booked; the server keeps trying${other}. Start it on another card in the ModLight app, or try again later.` }
     }
     case 'hostBusy':
       return { status: 503, code: 'host_busy', message: `The card on the machine of ${model}'s pod is taken right now, so it could not resume. Its disk with the model is kept, and the server keeps trying to resume it for half an hour. Try again in a few minutes, or start it on a new card in the ModLight app.` }

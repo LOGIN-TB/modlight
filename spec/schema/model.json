@@ -118,6 +118,35 @@
         "null"
       ]
     },
+    "otherCards": {
+      "anyOf": [
+        {
+          "type": "object",
+          "properties": {
+            "allowed": {
+              "type": "boolean"
+            },
+            "maxPricePerHour": {
+              "anyOf": [
+                {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "required": [
+            "allowed"
+          ]
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
     "schedule": {
       "type": "object",
       "properties": {
@@ -167,6 +196,24 @@
           "type": "integer",
           "minimum": 0,
           "maximum": 9007199254740991
+        },
+        "alwaysOn": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "leadMinutes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 240
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

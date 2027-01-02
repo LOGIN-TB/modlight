@@ -15,7 +15,7 @@ for lang in en de; do
 done
 wait
 for lang in en de; do
-  for pair in overview overview-server models costs menubar start start-price setup-key setup-venice setup-hetzner \
+  for pair in overview overview-server models costs menubar schedule start start-price setup-key setup-venice setup-hetzner \
               add-venice add-hetzner venice-model=venice-model-details server-transfer \
               connection=agents server-connection=agents-server server-settings=device-server settings-hetzner=settings-hetzner; do
     cp "$work/$lang/${pair#*=}.png" "$root/spec/help/screenshots/$lang/${pair%%=*}.png"

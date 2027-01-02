@@ -92,6 +92,15 @@ enum Snapshots {
         render("agents-other", size: CGSize(width: 760, height: 760), into: folder) { AgentsView(agent: .other).environment(model) }
         render("costs", size: CGSize(width: 900, height: 1250), into: folder) { CostsView().environment(model) }
         render("start", size: CGSize(width: 460, height: 520), into: folder) { StartSheet(model: running).environment(model) }
+        render("schedule", size: CGSize(width: 560, height: 760), into: folder) { ScheduleSheet(item: running).environment(model) }
+        for (name, allowed) in [("other-cards", true), ("other-cards-none", false)] {
+            render(name, size: CGSize(width: 620, height: 320), into: folder) {
+                Form {
+                    OtherCardsSection(rule: .constant(OtherCards(allowed: allowed, maxPricePerHour: 1.3)), draft: running,
+                                      catalog: sampleCards, hosting: running.hosting ?? .anywhere)
+                }.formStyle(.grouped)
+            }
+        }
         render("setup-key", size: CGSize(width: 600, height: 520), into: folder) {
             RunpodKeyStep(onDone: {}).environment(model).padding(24).frame(width: 600, height: 520)
         }
@@ -194,16 +203,42 @@ enum Snapshots {
         render("model-waiting-price", size: CGSize(width: 720, height: 640), into: folder) {
             NavigationStack { ModelDetailView(item: pricedModel.state.models[1]) }.environment(pricedModel)
         }
+        // The same model when it waits for its own card only, started by its schedule.
+        _ = try? await store.update {
+            $0.models[1].otherCards = OtherCards(allowed: false)
+            $0.runs[released, default: ModelRun()].lastReason = "card-busy"
+        }
+        let patientModel = AppModel(storeURL: storeURL, keychainService: service)
+        await patientModel.reloadState()
+        render("model-waiting-own", size: CGSize(width: 720, height: 640), into: folder) {
+            NavigationStack { ModelDetailView(item: patientModel.state.models[1]) }.environment(patientModel)
+        }
 
         // Server mode, with a sample server that is never contacted.
         let entry = ServerEntry(name: "Office", baseURL: URL(string: "https://modlight.example.com")!)
         _ = try? await model.manager.store.update { $0.servers = [entry] }
         await model.reloadState()
         if let server = model.server(entry.id), let sample = sampleServer() {
-            server.showForSnapshots(sample.0, tokens: sample.1)
+            var known = sample.1[0]
+            known.token = "ml-4f8Zq2"
+            server.showForSnapshots(sample.0, tokens: sample.1, known: [known])
             render("server-add", size: CGSize(width: 560, height: 720), into: folder) { AddServerSheet(expandedHelp: true).environment(model) }
             model.agentModelID = sample.0.models.first?.id
             render("agents-server", size: CGSize(width: 760, height: 860), into: folder) { AgentsView(agent: .openCode).environment(model) }
+            server.showForSnapshots(sample.0, tokens: sample.1)
+            if let busy = sample.0.models.first, let scheduled = sample.0.models.last {
+                render("schedule-server", size: CGSize(width: 560, height: 700), into: folder) { ScheduleSheet(item: busy).environment(model) }
+                render("model-scheduled", size: CGSize(width: 720, height: 800), into: folder) {
+                    NavigationStack { ModelDetailView(item: scheduled) }.environment(model)
+                }
+            }
+            render("agents-server-unknown", size: CGSize(width: 760, height: 860), into: folder) { AgentsView(agent: .claudeCode).environment(model) }
+            server.showForSnapshots(sample.0, tokens: [])
+            render("agents-server-first", size: CGSize(width: 760, height: 860), into: folder) { AgentsView(agent: .codex).environment(model) }
+            render("key-enter", size: CGSize(width: 480, height: 320), into: folder) {
+                EnterAccessKeySheet(server: server, baseURL: "", expected: nil) { _ in }.environment(model)
+            }
+            server.showForSnapshots(sample.0, tokens: sample.1)
             model.agentModelID = nil
             server.showCloudForSnapshots(CloudStatus(), link: nil)
             render("device-server", size: CGSize(width: 760, height: 1180), into: folder) {
@@ -279,6 +314,14 @@ enum Snapshots {
         .formStyle(.grouped)
     }
 
+    private static var sampleCards: [RunpodGPUType] {
+        let json = [("NVIDIA L40S", "L40S", 48, 0.86), ("NVIDIA A40", "A40", 48, 0.44), ("NVIDIA RTX A6000", "RTX A6000", 48, 0.49),
+                    ("NVIDIA L40", "L40", 48, 0.69), ("NVIDIA A100 80GB PCIe", "A100 PCIe", 80, 1.19)].map { id, name, memory, price in
+            #"{"id":"\#(id)","name":"\#(name)","manufacturer":"NVIDIA","memory":\#(memory),"secure":true,"community":false,"price":{"secure":\#(price)},"availability":"LOW"}"#
+        }
+        return (try? JSONDecoder().decode([RunpodGPUType].self, from: Data("[\(json.joined(separator: ","))]".utf8))) ?? []
+    }
+
     /// A server with one running model, as `/admin/state` reports it.
     private static func sampleServer(fresh: Bool = false) -> (ServerSnapshot, [ClientToken])? {
         let started = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-25 * 60))
@@ -286,7 +329,7 @@ enum Snapshots {
         let last = ISO8601DateFormatter().string(from: Date().addingTimeInterval(-90))
         let today = ModlightState.dayKey(.now)
         let json = """
-        {"version":"0.17.0","serverTime":"\(started)",
+        {"version":"0.18.0","serverTime":"\(started)",
          "models":[{"id":"6F1D2C1E-4E57-4D7B-9A57-7E3E1C1E0001","name":"coder-office","repoId":"Qwen/Qwen3-Coder-30B-A3B-Instruct-AWQ",
            "format":"awq","weightBytes":17400000000,"nativeContextTokens":262144,"toolCallParser":"qwen3_xml","contextTokens":131072,
            "concurrency":2,"goal":"balanced","preferredGPU":{"gpuId":"NVIDIA RTX A6000","cloud":"SECURE","count":2},"preferredGPUName":"2 × RTX A6000",
@@ -295,7 +338,8 @@ enum Snapshots {
           {"id":"6F1D2C1E-4E57-4D7B-9A57-7E3E1C1E0002","name":"small-office","repoId":"Qwen/Qwen3-8B-AWQ","format":"awq","weightBytes":6100000000,
            "nativeContextTokens":131072,"toolCallParser":"hermes","contextTokens":32768,"goal":"economical",
            "preferredGPU":{"gpuId":"NVIDIA RTX A6000","cloud":"SECURE","count":1},"expectedPricePerHour":0.49,
-           "schedule":{"enabled":false,"timezone":"Europe/Berlin","weekdays":[1,2,3,4,5],"startAt":"08:00","stopAt":"18:00","idleStopMinutes":30,"maxRuntimeHours":12},
+           "otherCards":{"allowed":true,"maxPricePerHour":0.75},
+           "schedule":{"enabled":true,"timezone":"Europe/Berlin","weekdays":[1,2,3,4,5],"startAt":"08:00","stopAt":"18:00","idleStopMinutes":30,"maxRuntimeHours":12,"alwaysOn":true,"leadMinutes":30},
            "keepDisk":false}],
          "runs":{"6F1D2C1E-4E57-4D7B-9A57-7E3E1C1E0001":{"podId":"srv1","gpuName":"2 × RTX A6000","pricePerHour":0.98,"podStatus":"RUNNING",
            "phase":"ready","engineReady":true,"startedManually":true,"startedAt":"\(started)","runUntil":"\(until)","lastRequestAt":"\(last)",

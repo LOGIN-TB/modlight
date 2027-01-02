@@ -124,3 +124,116 @@ struct PriceGuardFlowTests {
         try await a.manager.stop(model.id)
     }
 }
+
+@Suite("Price rule and schedule of a model", .serialized, .enabled(if: ProcessInfo.processInfo.environment["CI"] == nil,
+                                                                   "uses the login keychain; runs on a developer Mac"))
+struct ScheduleFlowTests {
+    private func mac(_ runpod: SharedRunPod, _ model: ModlightModel) async throws -> TakeOverFlowTests.Mac {
+        await runpod.setCatalog(PriceFixture.gpus)
+        let mac = try await TakeOverFlowTests.mac(runpod, tag: "mac-a-aaaa")
+        try await mac.manager.save(model)
+        return mac
+    }
+
+    /// A window around now in UTC, from `before` minutes ago to `after` minutes ahead.
+    private func window(_ before: Int, _ after: Int, alwaysOn: Bool? = nil, lead: Int? = nil) -> Schedule {
+        func at(_ minutes: Int) -> String {
+            let parts = Scheduler.localParts(Date().addingTimeInterval(Double(minutes) * 60), timeZone: "UTC")
+            return String(format: "%02d:%02d", parts.hour, parts.minute)
+        }
+        return Schedule(enabled: true, timezone: "UTC", weekdays: Array(0...6), startAt: at(-before), stopAt: at(after),
+                        idleStopMinutes: 30, maxRuntimeHours: 12, alwaysOn: alwaysOn, leadMinutes: lead)
+    }
+
+    @Test func onlyThisCardWaitsAndTheModelsOwnPriceBooks() async throws {
+        let runpod = SharedRunPod()
+        var model = PriceGuardFlowTests.model()
+        model.otherCards = OtherCards(allowed: false)
+        let a = try await mac(runpod, model)
+        defer { a.cleanUp(models: [model.id]) }
+        await runpod.setTaken(["NVIDIA RTX A4000"])
+        await #expect(throws: ModlightError.self) { try await a.manager.start(model.id, until: Date().addingTimeInterval(3600)) }
+        await a.manager.tick()
+        #expect(await runpod.createdOn == [], "the A5000 is free and within the device's step, but not allowed")
+        #expect(await a.manager.state().run(model.id).lastReason == "card-busy")
+
+        // Up to 3 $/h, whatever the device's step says: the waiting start takes the new rule.
+        await runpod.setTaken(["NVIDIA RTX A4000", "NVIDIA RTX A5000"])
+        model.otherCards = OtherCards(allowed: true, maxPricePerHour: 3)
+        try await a.manager.save(model)
+        await a.manager.tick()
+        #expect(await runpod.createdOn == ["NVIDIA H100 80GB HBM3"])
+        try await a.manager.stop(model.id)
+    }
+
+    @Test func aBusyMachineIsLeftForAnotherCardWhenTheModelMayMove() async throws {
+        let runpod = SharedRunPod()
+        var model = PriceGuardFlowTests.model()
+        model.keepDisk = true
+        model.otherCards = OtherCards(allowed: true, maxPricePerHour: 3)
+        let a = try await mac(runpod, model)
+        defer { a.cleanUp(models: [model.id]) }
+        try await a.manager.start(model.id, until: nil)
+        try await a.manager.stop(model.id)
+        let old = try #require(await a.manager.state().run(model.id).podId)
+
+        // No card anywhere: it waits with its old pod.
+        await runpod.setHostBusy(1000)
+        await runpod.setTaken(["NVIDIA RTX A4000", "NVIDIA RTX A5000", "NVIDIA H100 80GB HBM3"])
+        await #expect(throws: ModlightError.hostBusy) { try await a.manager.start(model.id, until: nil) }
+        await a.manager.tick()
+        var run = await a.manager.state().run(model.id)
+        #expect(run.podId == old && run.lastReason == "host-busy" && run.waitingForCard != nil && run.replacing == nil)
+
+        // One elsewhere comes free: it moves there, and the old pod goes once the new one answers.
+        await runpod.setTaken(["NVIDIA RTX A4000"])
+        await a.manager.tick()
+        run = await a.manager.state().run(model.id)
+        #expect(run.podId != old && run.replacing?.podId == old && run.waitingForCard == nil)
+        await a.manager.refresh(model.id)
+        #expect(await runpod.deleted == [old])
+        try await a.manager.stop(model.id)
+    }
+
+    @Test func theScheduleStartsAheadAndLeavesAModelStoppedByHandOff() async throws {
+        let runpod = SharedRunPod()
+        var model = PriceGuardFlowTests.model()
+        model.schedule = window(-20, 120, alwaysOn: true, lead: 30)
+        let a = try await mac(runpod, model)
+        defer { a.cleanUp(models: [model.id]) }
+        await a.manager.tick()
+        var run = await a.manager.state().run(model.id)
+        #expect(run.podStatus == .running && !run.startedManually && run.woken == false && run.scheduledStarts == 1)
+        try await a.manager.extend(model.id, until: Date().addingTimeInterval(60))
+        await a.manager.tick()
+        #expect(await a.manager.state().run(model.id).runUntil == nil, "the end is the window's")
+
+        try await a.manager.stop(model.id)
+        await a.manager.tick()
+        run = await a.manager.state().run(model.id)
+        #expect(run.phase == .stopped && run.heldAt != nil)
+        #expect(await runpod.createdOn.count == 1)
+
+        // A request wakes it; outside the window only the idle stop would end it.
+        try await a.manager.start(model.id, until: nil, manual: false)
+        #expect(await a.manager.state().run(model.id).woken == true)
+        try await a.manager.stop(model.id)
+    }
+
+    @Test func withoutAFreeCardTheScheduleWaitsUntilTheWindowEnds() async throws {
+        let runpod = SharedRunPod()
+        var model = PriceGuardFlowTests.model()
+        model.schedule = window(10, 120)
+        let a = try await mac(runpod, model)
+        defer { a.cleanUp(models: [model.id]) }
+        await runpod.setTaken(["NVIDIA RTX A4000", "NVIDIA RTX A5000", "NVIDIA H100 80GB HBM3"])
+        await a.manager.tick()
+        let waiting = try #require(await a.manager.state().run(model.id).waitingForCard)
+        #expect(abs(waiting.until.timeIntervalSinceNow - 7200) < 120)
+        await runpod.setTaken([])
+        await a.manager.tick()
+        let run = await a.manager.state().run(model.id)
+        #expect(run.podStatus == .running && run.woken == false && run.scheduledStarts == 1)
+        try await a.manager.stop(model.id)
+    }
+}

@@ -37,6 +37,10 @@ export const gpuChoice = z.object({
 })
 export type GPUChoice = z.infer<typeof gpuChoice>
 
+/** Another card when the chosen one is taken: never, or up to a price per hour for the whole pod (0.18). */
+export const otherCards = z.object({ allowed: z.boolean(), maxPricePerHour: optional(z.number().positive()) })
+export type OtherCards = z.infer<typeof otherCards>
+
 export const kvProfile = z.object({
   bytesPerToken: z.number().positive(),
   attentionHeads: optional(z.number().int().positive()),
@@ -57,6 +61,10 @@ export const schedule = z.object({
   /** Never below 5: idle stop is always on. */
   idleStopMinutes: z.number().int(),
   maxRuntimeHours: z.number().int().min(0),
+  /** Available throughout the window: no idle stop inside it (0.18). */
+  alwaysOn: optional(z.boolean()),
+  /** The start is tried this long before `startAt`, so the model is ready by then (0.18). */
+  leadMinutes: optional(z.number().int().min(0).max(240)),
 })
 export type Schedule = z.infer<typeof schedule>
 
@@ -118,6 +126,8 @@ export const modlightModel = z.object({
   goal: suggestionGoal.default('balanced'),
   preferredGPU: optional(gpuChoice),
   expectedPricePerHour: optional(z.number()),
+  /** What to do when that card is taken. Missing: another card up to the device's price step. */
+  otherCards: optional(otherCards),
   schedule,
   createdAt: optional(z.string()),
   kvProfile: optional(kvProfile),
@@ -163,6 +173,12 @@ export const modelRun = z.object({
   lastRequestAt: optional(z.string()),
   idleStoppedAt: optional(z.string()),
   stoppedAt: optional(z.string()),
+  /** For the schedule (0.18), see PodState in rules/scheduler.ts. */
+  readyAt: optional(z.string()),
+  heldAt: optional(z.string()),
+  woken: optional(z.boolean()),
+  scheduledStarts: optional(z.number().int()),
+  scheduleTriedAt: optional(z.string()),
   engineReady: z.boolean().default(false),
   startedManually: z.boolean().default(false),
   /** "Läuft bis". Nil for a pod a request woke. */
@@ -192,6 +208,10 @@ export const modelRun = z.object({
     wanted: optional(pricedChoice),
     /** Cards that may be free but cost more than the ceiling, cheapest first. */
     pricier: optional(z.array(pricedChoice)),
+    /** The user approved `maxPricePerHour` for this start; otherwise the model's rule counts. */
+    approved: optional(z.boolean()),
+    /** The schedule started it (0.18). */
+    scheduled: optional(z.boolean()),
   })),
   /** "Start on a New Card": the old pod, kept until the new one answers, put back if it fails. */
   replacing: optional(z.object({

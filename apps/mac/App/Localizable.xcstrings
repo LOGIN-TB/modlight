@@ -31,6 +31,22 @@
         }
       }
     },
+    "%@ (%@) is taken. ModLight tries every 30 seconds until %@ and starts once it is free.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (%@) ist belegt. ModLight versucht es alle 30 Sekunden bis %@ und startet, sobald sie frei ist."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ (%2$@) is taken. ModLight tries every 30 seconds until %3$@ and starts once it is free."
+          }
+        }
+      }
+    },
     "%@ (%@) is taken. ModLight tries every 30 seconds until %@ for a card up to %@ and then starts by itself.": {
       "localizations": {
         "de": {
@@ -243,6 +259,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ nimmt diesen Schlüssel nicht an. Prüfe, ob er vollständig kopiert wurde, oder erstelle einen neuen."
+          }
+        }
+      }
+    },
+    "%@ does not accept this key. It may be revoked or belong to another server.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nimmt diesen Schlüssel nicht an. Vielleicht ist er widerrufen oder gehört zu einem anderen Server."
           }
         }
       }
@@ -495,6 +521,22 @@
         }
       }
     },
+    "%@ on %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ auf %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "%1$@ on %2$@"
+          }
+        }
+      }
+    },
     "%@ per 1M tokens": {
       "localizations": {
         "de": {
@@ -599,6 +641,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "bisher %@"
+          }
+        }
+      }
+    },
+    "%@ starts and stops the model, also while this Mac is off.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ startet und stoppt das Modell, auch wenn dieser Mac aus ist."
           }
         }
       }
@@ -1133,6 +1185,16 @@
         }
       }
     },
+    "%lld starts failed in this window, so ModLight does not try again before the next one. That keeps the cost down.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Starts sind in diesem Zeitfenster gescheitert. ModLight versucht es erst im nächsten wieder, damit keine Kosten auflaufen."
+          }
+        }
+      }
+    },
     "%lld tok/s": {
       "localizations": {
         "de": {
@@ -1589,6 +1651,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ein Token mit Leserecht genügt. Er liegt im Schlüsselbund dieses Macs und geht nur an deine eigenen Pods."
+          }
+        }
+      }
+    },
+    "A week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Woche"
+          }
+        }
+      }
+    },
+    "A week at most": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Woche höchstens"
           }
         }
       }
@@ -2243,12 +2325,32 @@
         }
       }
     },
+    "At most per hour": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Höchstens pro Stunde"
+          }
+        }
+      }
+    },
     "Attach diagnostics": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Diagnose anhängen"
+          }
+        }
+      }
+    },
+    "Available throughout": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durchgehend verfügbar"
           }
         }
       }
@@ -2299,6 +2401,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Unter 4 Bit werden Modelle beim Programmieren und bei Werkzeugaufrufen merklich schlechter."
+          }
+        }
+      }
+    },
+    "Between requests": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwischen Anfragen"
           }
         }
       }
@@ -2549,6 +2661,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Wähle ein Modell. Berechnet wird erst, wenn ein Agent es nutzt."
+          }
+        }
+      }
+    },
+    "Choose at least one day, and an end after the start.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle mindestens einen Tag und unterschiedliche Zeiten für Beginn und Ende."
           }
         }
       }
@@ -2873,16 +2995,6 @@
         }
       }
     },
-    "Copy it now: the server cannot show this key again.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jetzt kopieren: Der Server kann diesen Schlüssel nicht noch einmal zeigen."
-          }
-        }
-      }
-    },
     "Copy: %@": {
       "localizations": {
         "de": {
@@ -3003,12 +3115,12 @@
         }
       }
     },
-    "Create Key…": {
+    "Create Key": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schlüssel erstellen …"
+            "value": "Schlüssel erstellen"
           }
         }
       }
@@ -3149,6 +3261,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tag"
+          }
+        }
+      }
+    },
+    "Days": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tage"
           }
         }
       }
@@ -3433,6 +3555,16 @@
         }
       }
     },
+    "Edit Schedule…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitplan ändern …"
+          }
+        }
+      }
+    },
     "Edit…": {
       "localizations": {
         "de": {
@@ -3499,6 +3631,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eigene Adresse eingeben …"
+          }
+        }
+      }
+    },
+    "Enter Key…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel eingeben …"
+          }
+        }
+      }
+    },
+    "Enter a Key for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schlüssel für %@ eingeben"
           }
         }
       }
@@ -3769,6 +3921,16 @@
         }
       }
     },
+    "Free right now.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gerade frei."
+          }
+        }
+      }
+    },
     "From anywhere": {
       "localizations": {
         "de": {
@@ -3965,6 +4127,26 @@
         }
       }
     },
+    "Have the model ready at fixed times": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Modell zu festen Zeiten bereithalten"
+          }
+        }
+      }
+    },
+    "Have the model ready at fixed times, for example on weekdays from 8 to 18.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Halte das Modell zu festen Zeiten bereit, zum Beispiel werktags von 8 bis 18 Uhr."
+          }
+        }
+      }
+    },
     "Help and feedback": {
       "localizations": {
         "de": {
@@ -4115,16 +4297,6 @@
         }
       }
     },
-    "I Have One": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ich habe einen"
-          }
-        }
-      }
-    },
     "I Use a ModLight Server…": {
       "localizations": {
         "de": {
@@ -4151,6 +4323,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Idee"
+          }
+        }
+      }
+    },
+    "If the card is taken": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn die Karte belegt ist"
           }
         }
       }
@@ -4275,6 +4457,26 @@
         }
       }
     },
+    "It still sleeps when you close the lid or choose Sleep. Applies to all models on this Mac.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beim Zuklappen oder über „Ruhezustand“ schläft er trotzdem. Gilt für alle Modelle auf diesem Mac."
+          }
+        }
+      }
+    },
+    "It stops after %lld minutes without requests. The next request starts it again, which takes 10–25 minutes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es stoppt nach %lld Minuten ohne Anfragen. Die nächste Anfrage startet es wieder, das dauert 10–25 Minuten."
+          }
+        }
+      }
+    },
     "It stops earlier when no requests come in for %lld minutes, and by itself if the server %@ is unreachable for more than %lld minutes. It keeps running when this Mac sleeps or ModLight quits. You can extend it while it runs.": {
       "localizations": {
         "de": {
@@ -4323,6 +4525,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Modell zwischenspeichern"
+          }
+        }
+      }
+    },
+    "Keep this Mac awake during these times": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Mac in dieser Zeit wach halten"
           }
         }
       }
@@ -4537,12 +4749,12 @@
         }
       }
     },
-    "Longer contexts need more memory, so they may need a larger card or several. Speeds are estimates from memory bandwidth. If the chosen card is taken when you start, ModLight tries the next ones in this list.": {
+    "Longer contexts need more memory, so they may need a larger card or several. Speeds are estimates from memory bandwidth. What happens when the chosen card is taken is up to you in the next step.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mehr Kontext braucht mehr Speicher, also eine größere Karte oder mehrere. Das Tempo ist aus der Speicherbandbreite geschätzt. Ist die gewählte Karte beim Start vergeben, probiert ModLight die nächsten aus dieser Liste."
+            "value": "Längere Kontexte brauchen mehr Speicher, also vielleicht eine größere Karte oder mehrere. Die Geschwindigkeiten sind aus der Speicherbandbreite geschätzt. Was passiert, wenn die gewählte Karte belegt ist, legst du im nächsten Schritt fest."
           }
         }
       }
@@ -4697,6 +4909,16 @@
         }
       }
     },
+    "ModLight always tries the chosen card first. This also holds for starts by a request or the schedule. If the model is on a disk at a busy machine, it is downloaded again on the other card.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight versucht immer zuerst die gewählte Karte. Das gilt auch, wenn eine Anfrage oder der Zeitplan das Modell startet. Liegt das Modell auf der Festplatte einer belegten Maschine, wird es für die andere Karte neu geladen."
+          }
+        }
+      }
+    },
     "ModLight could not be moved (%@). Drag it into Applications in the Finder instead.": {
       "localizations": {
         "de": {
@@ -4777,6 +4999,16 @@
         }
       }
     },
+    "ModLight keeps trying to start it until %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight versucht bis %@, es zu starten."
+          }
+        }
+      }
+    },
     "ModLight looks for the server and continues by itself.": {
       "localizations": {
         "de": {
@@ -4833,6 +5065,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "ModLight zeigt vor der Wahl, was jedes kostet."
+          }
+        }
+      }
+    },
+    "ModLight starts %lld minutes earlier, because a start takes 10–25 minutes. Outside these times a request still starts the model, and it stops when idle.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight startet %lld Minuten früher, weil ein Start 10–25 Minuten dauert. Außerhalb dieser Zeiten startet eine Anfrage das Modell weiterhin, und ohne Anfragen stoppt es wieder."
+          }
+        }
+      }
+    },
+    "ModLight tries again every 30 seconds and starts as soon as the card is free, for at most as long as the run or the schedule lasts, or half an hour after a request.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ModLight versucht es alle 30 Sekunden und startet, sobald die Karte frei ist: höchstens bis zum Ende der Laufzeit oder des Zeitplans, nach einer Anfrage eine halbe Stunde lang."
           }
         }
       }
@@ -5109,6 +5361,16 @@
         }
       }
     },
+    "Needs ModLight server 0.18. Update the server to use it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Braucht den ModLight-Server 0.18. Aktualisiere den Server, um es zu nutzen."
+          }
+        }
+      }
+    },
     "Needs a Hugging Face token": {
       "localizations": {
         "de": {
@@ -5321,6 +5583,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Derzeit keine Modelle von anderen Macs. Geprüft um %@."
+          }
+        }
+      }
+    },
+    "No other suitable card costs that little.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine andere passende Karte ist so günstig."
           }
         }
       }
@@ -5625,6 +5897,36 @@
         }
       }
     },
+    "Off because a spending limit is reached.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus, weil ein Ausgabenlimit erreicht ist."
+          }
+        }
+      }
+    },
+    "Off because no requests came in. The next request starts it again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus, weil keine Anfragen kamen. Die nächste Anfrage startet es wieder."
+          }
+        }
+      }
+    },
+    "Off until the next window, because it was stopped or interrupted. A request or Start switches it on again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus bis zum nächsten Zeitfenster, weil es gestoppt oder unterbrochen wurde. Eine Anfrage oder „Starten“ schaltet es wieder ein."
+          }
+        }
+      }
+    },
     "Off: it stays stopped until you start it here. Your spending limits always apply.": {
       "localizations": {
         "de": {
@@ -5661,6 +5963,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf einem anderen Rechner in deinem Netz"
+          }
+        }
+      }
+    },
+    "On the most expensive allowed card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf der teuersten erlaubten Karte"
           }
         }
       }
@@ -5705,12 +6017,12 @@
         }
       }
     },
-    "One key per agent or computer, so you can revoke one without touching the others. A key can be limited to some models. The server keeps only a fingerprint, so a key is shown once.": {
+    "One key per agent or computer, so you can revoke one without touching the others. A key can be limited to some models. The server keeps only a fingerprint; this Mac keeps the keys you create or enter here in its keychain, so it can show them again.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ein Schlüssel je Agent oder Rechner: So kannst du einen widerrufen, ohne die anderen anzufassen. Ein Schlüssel lässt sich auf einzelne Modelle beschränken. Der Server speichert nur einen Fingerabdruck, deshalb siehst du einen Schlüssel nur einmal."
+            "value": "Ein Schlüssel pro Agent oder Rechner, damit du einen widerrufen kannst, ohne die anderen anzufassen. Ein Schlüssel lässt sich auf einzelne Modelle beschränken. Der Server speichert nur einen Fingerabdruck. Dieser Mac legt Schlüssel, die du hier erstellst oder eingibst, in seinem Schlüsselbund ab und kann sie deshalb wieder anzeigen."
           }
         }
       }
@@ -5915,18 +6227,18 @@
         }
       }
     },
-    "Or wait: ModLight tries every 30 seconds until %@ for a card up to %@ and then starts by itself. The model's page shows the waiting; Stop Waiting ends it.": {
+    "Or wait: ModLight tries every 30 seconds until %@ for %@ and then starts by itself. The model's page shows the waiting; Stop Waiting ends it.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oder warten: ModLight versucht es bis %1$@ alle 30 Sekunden mit Karten bis %2$@ und startet dann von selbst. Die Seite des Modells zeigt das Warten; „Warten beenden“ bricht es ab."
+            "value": "Oder warte: ModLight versucht es bis %@ alle 30 Sekunden (gesucht: %@) und startet dann von selbst. Die Seite des Modells zeigt das Warten an, „Nicht mehr warten“ beendet es."
           }
         },
         "en": {
           "stringUnit": {
             "state": "new",
-            "value": "Or wait: ModLight tries every 30 seconds until %1$@ for a card up to %2$@ and then starts by itself. The model's page shows the waiting; Stop Waiting ends it."
+            "value": "Or wait: ModLight tries every 30 seconds until %1$@ for %2$@ and then starts by itself. The model's page shows the waiting; Stop Waiting ends it."
           }
         }
       }
@@ -6507,6 +6819,16 @@
         }
       }
     },
+    "Ready from": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bereit ab"
+          }
+        }
+      }
+    },
     "Ready models billed per token in US dollars. Private ones keep no data.": {
       "localizations": {
         "de": {
@@ -6643,16 +6965,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gemietete GPUs für Modelle deiner Wahl, Abrechnung pro Stunde."
-          }
-        }
-      }
-    },
-    "Replace PASTE-KEY with your key before you use this.": {
-      "localizations": {
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ersetze PASTE-KEY durch deinen Schlüssel, bevor du das verwendest."
           }
         }
       }
@@ -7079,6 +7391,16 @@
         }
       }
     },
+    "Runs until %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Läuft bis %@."
+          }
+        }
+      }
+    },
     "Safety and price": {
       "localizations": {
         "de": {
@@ -7165,6 +7487,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Gespeichert. Der Server kann jetzt Pods starten."
+          }
+        }
+      }
+    },
+    "Schedule": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitplan"
+          }
+        }
+      }
+    },
+    "Schedule for %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitplan für %@"
           }
         }
       }
@@ -7295,6 +7637,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ einrichten"
+          }
+        }
+      }
+    },
+    "Set Up Schedule…": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeitplan einrichten …"
           }
         }
       }
@@ -7701,6 +8053,16 @@
         }
       }
     },
+    "Starts next: %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nächster Start: %@."
+          }
+        }
+      }
+    },
     "Start…": {
       "localizations": {
         "de": {
@@ -7771,12 +8133,12 @@
         }
       }
     },
-    "Step 4 of 4: Name and disk": {
+    "Step 4 of 4: Name, disk and price": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Schritt 4 von 4: Name und Festplatte"
+            "value": "Schritt 4 von 4: Name, Festplatte und Preis"
           }
         }
       }
@@ -8221,6 +8583,48 @@
         }
       }
     },
+    "That can be up to %@ a day, more than the daily limit of %@. The limit would stop the model early.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das können bis zu %@ am Tag sein, mehr als das Tageslimit von %@. Das Limit würde das Modell vorzeitig stoppen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "That can be up to %1$@ a day, more than the daily limit of %2$@. The limit would stop the model early."
+          }
+        }
+      }
+    },
+    "That can be up to %@ a month, more than the monthly limit of %@. The limit would stop the model early.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das können bis zu %@ im Monat sein, mehr als das Monatslimit von %@. Das Limit würde das Modell vorzeitig stoppen."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "That can be up to %1$@ a month, more than the monthly limit of %2$@. The limit would stop the model early."
+          }
+        }
+      }
+    },
+    "That is less than the chosen card costs (%@).": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das ist weniger, als die gewählte Karte kostet (%@)."
+          }
+        }
+      }
+    },
     "The %@ models on %@ need a key.": {
       "localizations": {
         "de": {
@@ -8365,6 +8769,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Die gewählte Karte"
+          }
+        }
+      }
+    },
+    "The chosen card is taken. This model waits for it instead of using another.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die gewählte Karte ist belegt. Dieses Modell wartet auf sie, statt eine andere zu nehmen."
           }
         }
       }
@@ -8539,6 +8953,16 @@
         }
       }
     },
+    "The model stays on the whole time, also without requests.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Modell bleibt die ganze Zeit an, auch ohne Anfragen."
+          }
+        }
+      }
+    },
     "The model's pod and its disk at RunPod are deleted too. This cannot be undone.": {
       "localizations": {
         "de": {
@@ -8651,6 +9075,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Server hat schon ein Modell mit diesem Namen. Benenne zuerst eines davon um."
+          }
+        }
+      }
+    },
+    "The server cannot show it. Enter it once, or create a new one for this agent.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server kann ihn nicht anzeigen. Gib ihn einmal ein oder erstelle einen neuen für diesen Agenten."
           }
         }
       }
@@ -8805,6 +9239,16 @@
         }
       }
     },
+    "Then also possible: %@.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dann auch möglich: %@."
+          }
+        }
+      }
+    },
     "There is already a model with this name.": {
       "localizations": {
         "de": {
@@ -8851,6 +9295,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auf diesem Mac gibt es schon ein Modell namens %@. Benenne es um oder entferne es, dann übernimm den Pod."
+          }
+        }
+      }
+    },
+    "This Mac does not know this key yet": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Mac kennt diesen Schlüssel noch nicht"
           }
         }
       }
@@ -9011,6 +9465,16 @@
         }
       }
     },
+    "This model waits for its own card. ModLight has booked nothing. These cards may be free now:": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Modell wartet auf seine eigene Karte. ModLight hat nichts gebucht. Diese Karten sind vielleicht gerade frei:"
+          }
+        }
+      }
+    },
     "This month": {
       "localizations": {
         "de": {
@@ -9077,6 +9541,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieser Server ist älter als 0.16 und liefert keine Diagnose. Nimm das Häkchen heraus, um ohne sie zu senden."
+          }
+        }
+      }
+    },
+    "This works only while this Mac is awake and ModLight is running. If it sleeps, the model stops after %lld minutes without contact, and the next request starts it again. A ModLight server starts it reliably.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das klappt nur, solange dieser Mac wach ist und ModLight läuft. Schläft er, stoppt das Modell nach %lld Minuten ohne Kontakt, und erst die nächste Anfrage startet es wieder. Zuverlässig startet es ein ModLight-Server."
           }
         }
       }
@@ -9391,6 +9865,16 @@
         }
       }
     },
+    "Update this server to 0.18 to enter a key here, or create a new one.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktualisiere diesen Server auf 0.18, um hier einen Schlüssel einzugeben, oder erstelle einen neuen."
+          }
+        }
+      }
+    },
     "Updates": {
       "localizations": {
         "de": {
@@ -9441,12 +9925,32 @@
         }
       }
     },
+    "Use This Key": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diesen Schlüssel nutzen"
+          }
+        }
+      }
+    },
     "Use an https:// address. Plain http is allowed only for this Mac and your local network, because the keys would travel unencrypted.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Nutze eine https://-Adresse. Einfaches http ist nur für diesen Mac und dein lokales Netz erlaubt, weil die Schlüssel sonst unverschlüsselt übertragen würden."
+          }
+        }
+      }
+    },
+    "Use another card, up to a price": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Karte nehmen, bis zu einem Preis"
           }
         }
       }
@@ -9527,6 +10031,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Volume"
+          }
+        }
+      }
+    },
+    "Wait for this card only": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur auf diese Karte warten"
           }
         }
       }
@@ -9817,6 +10331,16 @@
         }
       }
     },
+    "You find it where you use it already, for example in the agent's configuration. ModLight keeps it in this Mac's keychain.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du findest ihn dort, wo du ihn schon benutzt, zum Beispiel in der Konfiguration des Agenten. ModLight legt ihn im Schlüsselbund dieses Macs ab."
+          }
+        }
+      }
+    },
     "You need an account with some credit at one of them, or several. Each takes about a minute.": {
       "localizations": {
         "de": {
@@ -9923,6 +10447,32 @@
         }
       }
     },
+    "a card up to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "eine Karte bis %@"
+          }
+        }
+      }
+    },
+    "about %@ at %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "etwa %@ bei %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "new",
+            "value": "about %1$@ at %2$@"
+          }
+        }
+      }
+    },
     "about %@ at the current rate": {
       "localizations": {
         "de": {
@@ -9949,6 +10499,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "einer älteren ModLight-Version"
+          }
+        }
+      }
+    },
+    "another card up to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "andere Karte bis %@"
           }
         }
       }
@@ -9999,6 +10559,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "z. B. Qwen3 Coder oder https://huggingface.co/…"
+          }
+        }
+      }
+    },
+    "every day": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "täglich"
           }
         }
       }
@@ -10224,6 +10794,16 @@
         }
       }
     },
+    "on another card up to %@": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "auf einer anderen Karte bis %@"
+          }
+        }
+      }
+    },
     "power: –": {
       "localizations": {
         "de": {
@@ -10264,12 +10844,32 @@
         }
       }
     },
+    "stays on, without idle stop": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bleibt an, kein Stopp bei Leerlauf"
+          }
+        }
+      }
+    },
     "the pod is deleted, nothing billed": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
             "value": "der Pod wird gelöscht, nichts wird berechnet"
+          }
+        }
+      }
+    },
+    "this card": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "diese Karte"
           }
         }
       }
@@ -10290,6 +10890,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "heute %@"
+          }
+        }
+      }
+    },
+    "up to %@ a week": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bis zu %@ pro Woche"
+          }
+        }
+      }
+    },
+    "wait for it": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "auf sie warten"
           }
         }
       }

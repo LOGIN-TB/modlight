@@ -190,8 +190,16 @@ struct SpecRecorder {
             fallback may cost up to `stepPercent` more, or up to `maxPricePerHour` when the user approved a pricier \
             card. Prices are per hour for the whole pod (price × cards), rounded to 0.001. Expected: the first choice \
             with its price (`wanted`), the `ceiling`, the cards to try in their order (`within`) and the pricier ones, \
-            cheapest first (`above`). Choices come from `podChoices` for the model.
+            cheapest first (`above`). A model's own rule (`otherCards`, 0.18) replaces the step: only the first \
+            choice, or any card up to its price; an approved price wins over both. Choices come from `podChoices` for the model.
             """)
+        let only = OtherCards(allowed: false)
+        func with(_ rule: OtherCards) -> ModlightModel {
+            var m = SpecFixture.models[0]
+            m.preferredGPU = GPUChoice(gpuId: "NVIDIA GeForce RTX 4090", cloud: .community, count: 2)
+            m.otherCards = rule
+            return m
+        }
         let variants: [(String, ModlightModel, Int, Double?)] = [
             ("balanced-step-50", SpecFixture.models[0], 50, nil),
             ("balanced-step-0", SpecFixture.models[0], 0, nil),
@@ -203,13 +211,18 @@ struct SpecRecorder {
             ("approved-price", SpecFixture.models[0], 0, 2.5),
             ("70b-step-25", SpecFixture.models[4], 25, nil),
             ("gguf-step-50", SpecFixture.models[2], 50, nil),
+            ("only-this-card", with(only), 50, nil),
+            ("only-this-card-but-approved", with(only), 50, 1.2),
+            ("other-cards-up-to-a-price", with(OtherCards(allowed: true, maxPricePerHour: 1.2)), 50, nil),
+            ("other-cards-below-the-own-price", with(OtherCards(allowed: true, maxPricePerHour: 0.5)), 50, nil),
         ]
         for (id, model, step, approved) in variants {
             let choices = PodPlan.choices(for: model, catalog: catalog, hosting: .anywhere)
-            let g = PodPlan.priceGuard(choices: choices, catalog: catalog, stepPercent: step, maxPricePerHour: approved)
-            file.add(id, "Price guard for \(id)", "priceGuard",
-                     input: ["choices": try json(choices), "catalog": "fixtures/catalog.json", "stepPercent": step,
-                             "maxPricePerHour": approved as Any? ?? NSNull()],
+            let g = PodPlan.priceGuard(choices: choices, catalog: catalog, stepPercent: step, maxPricePerHour: approved, otherCards: model.otherCards)
+            var input: [String: Any] = ["choices": try json(choices), "catalog": "fixtures/catalog.json", "stepPercent": step,
+                                        "maxPricePerHour": approved as Any? ?? NSNull()]
+            if let rule = model.otherCards { input["otherCards"] = try json(rule) }
+            file.add(id, "Price guard for \(id)", "priceGuard", input: input,
                      expected: ["wanted": try g.wanted.map { try json($0) } ?? NSNull(), "ceiling": g.ceiling as Any? ?? NSNull(),
                                 "within": try json(g.within), "above": try json(g.above)])
         }

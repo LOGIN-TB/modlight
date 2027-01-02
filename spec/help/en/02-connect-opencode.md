@@ -8,7 +8,7 @@ Open "Agents" on the left, or click "Connect Agent…" on a model's page.
 
 1. **Choose your agent:** OpenCode, pi, Claude Code, Codex or "Another agent".
 2. **Choose the model.** If the agent does not run on this Mac, also say where: on another computer in your network, or anywhere with ModLight Cloud.
-3. **Copy the finished text.** Address, key and model name are already in it, and ModLight says which file it belongs in.
+3. **Copy the finished text.** Address, key and model name are already in it, and ModLight says which file it belongs in. The key stays covered until you click "Show"; "Copy" always takes the real one.
 
 ![The Agents page](screenshots/en/connection.png)
 
@@ -33,6 +33,10 @@ If the file already has content, take over only the entry under `providers`. The
 ## Keys
 
 At the bottom of "Agents" are the keys: one for this Mac, and for each ModLight server as many as you create. "Create New…" replaces this Mac's key; the old one stops working at once.
+
+For a model on a server, step 3 lets you choose under "Key" which one the agent uses. If there is none yet, "Create Key" makes one, such as "Claude Code on Studio Mac", and puts it into the text at once.
+
+ModLight keeps the keys you create here in this Mac's keychain, so it can show them again later. The server itself stores only a fingerprint. An older key, or one from another Mac, you enter once with "Enter Key…"; ModLight checks it with the server and then remembers it. If you no longer have it, create a new one. Revoking a key also removes it from the keychain.
 
 ## Hermes Agent
 

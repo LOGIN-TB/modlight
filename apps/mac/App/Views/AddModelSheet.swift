@@ -43,6 +43,8 @@ struct AddModelSheet: View {
     @State private var context = GPUSuggestion.defaultContext
     @State private var idleMinutes = 30
     @State private var keepDisk = false
+    /// Nil until the user sets it: then other cards up to half more than the chosen one costs.
+    @State private var otherCards: OtherCards?
 
     init(editing: ModlightModel? = nil, target: Source = .local) {
         self.editing = editing
@@ -55,6 +57,7 @@ struct AddModelSheet: View {
         _idleMinutes = State(initialValue: editing.schedule.idleStopMinutes)
         _keepDisk = State(initialValue: editing.keepDisk)
         _goal = State(initialValue: editing.goal)
+        _otherCards = State(initialValue: editing.otherCards)
         if let preferred = editing.preferredGPU {
             _chosen = State(initialValue: "\(preferred.cloud.rawValue)|\(preferred.gpuId)|\(preferred.count)")
             _userPicked = State(initialValue: true)
@@ -121,7 +124,7 @@ struct AddModelSheet: View {
         case .find: String(localized: "Step 1 of 4: Find")
         case .check: String(localized: "Step 2 of 4: Check")
         case .card: String(localized: "Step 3 of 4: Location, context and GPU")
-        case .finish: String(localized: "Step 4 of 4: Name and disk")
+        case .finish: String(localized: "Step 4 of 4: Name, disk and price")
         }
     }
 
@@ -150,14 +153,14 @@ struct AddModelSheet: View {
             case .finish:
                 if editing == nil {
                     Button("Add Only") { Task { await save(start: false) } }
-                        .disabled(!nameIsValid)
+                        .disabled(!nameIsValid || !priceIsValid)
                     Button("Add and Start…") { Task { await save(start: true) } }
                         .buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
-                        .disabled(!nameIsValid)
+                        .disabled(!nameIsValid || !priceIsValid)
                 } else {
                     Button("Save") { Task { await save(start: false) } }
                         .buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
-                        .disabled(!nameIsValid)
+                        .disabled(!nameIsValid || !priceIsValid)
                 }
             }
         }
@@ -456,7 +459,7 @@ struct AddModelSheet: View {
                 TableColumn("Speed (est.)") { o in Text(Format.speed(o.estimatedTokensPerSecond)) }.width(100)
                 TableColumn("Where") { o in Text(o.dataCenters.isEmpty ? "–" : o.dataCenters.prefix(2).joined(separator: ", ")) }.width(110)
             }
-            Text("Longer contexts need more memory, so they may need a larger card or several. Speeds are estimates from memory bandwidth. If the chosen card is taken when you start, ModLight tries the next ones in this list.")
+            Text("Longer contexts need more memory, so they may need a larger card or several. Speeds are estimates from memory bandwidth. What happens when the chosen card is taken is up to you in the next step.")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -487,7 +490,17 @@ struct AddModelSheet: View {
                                  schedule: schedule, createdAt: editing?.createdAt ?? Date(), kvProfile: info.kvProfile,
                                  keepDisk: keepDisk, hosting: hosting, preferredGPUName: option.label, quant: info.quant)
         item.expectedPricePerHour = option.pricePerHour
+        if model.supportsSchedules(target) { item.otherCards = otherCards ?? usualRule(for: option) }
         return item
+    }
+
+    private func usualRule(for option: GPUOption) -> OtherCards {
+        OtherCards(allowed: true, maxPricePerHour: (option.pricePerHour * 1.5 * 20).rounded(.up) / 20)
+    }
+
+    private var priceIsValid: Bool {
+        guard let draft, let rule = draft.otherCards, rule.allowed else { return true }
+        return (rule.maxPricePerHour ?? 0) >= (draft.expectedPricePerHour ?? 0) - 0.0005
     }
 
     private var finishStep: some View {
@@ -518,6 +531,10 @@ struct AddModelSheet: View {
                 }
             } header: {
                 Text("Disk")
+            }
+            if let draft, let option = selectedOption, model.supportsSchedules(target) {
+                OtherCardsSection(rule: Binding(get: { otherCards ?? usualRule(for: option) }, set: { otherCards = $0 }),
+                                  draft: draft, catalog: catalog, hosting: hosting)
             }
             if let draft, let option = selectedOption {
                 Section("Summary") {

@@ -127,7 +127,9 @@ struct TokenRow: View {
     @Environment(AppModel.self) private var model
     let server: ServerMirror
     let token: ClientToken
+    @Binding var copied: String?
     @State private var confirming = false
+    @State private var shown = false
 
     private var scope: String {
         guard let ids = token.models else { return String(localized: "All models") }
@@ -142,8 +144,13 @@ struct TokenRow: View {
                 Text(token.lastUsedAt.map { String(localized: "\(scope) · last used \(Format.time($0))") }
                      ?? String(localized: "\(scope) · not used yet"))
                     .font(.caption).foregroundStyle(.secondary)
+                if shown, let key = token.token { Text(key).font(.caption.monospaced()).textSelection(.enabled) }
             }
             Spacer()
+            if let key = token.token {
+                Button(shown ? "Hide" : "Show") { shown.toggle() }
+                Button(copied == key ? "Copied" : "Copy") { Pasteboard.copy(key); copied = key }
+            }
             Button("Revoke…", role: .destructive) { confirming = true }
         }
         .confirmationDialog("Revoke \(token.name)?", isPresented: $confirming) {
@@ -201,12 +208,79 @@ struct NewAccessKeySheet: View {
 
     private func create() async {
         do {
-            let token = try await server.client(model.keychain).createClientToken(name: name, models: limited ? Array(chosen) : nil)
-            created(token)
+            created(try await model.createAccessKey(on: server, name: name, models: limited ? Array(chosen) : nil))
             dismiss()
         } catch {
             self.error = Describe.serverError(error)
         }
+    }
+}
+
+/// Entering a key this Mac does not know, once: the server tells which of its keys it is.
+struct EnterAccessKeySheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+    let server: ServerMirror
+    let baseURL: String
+    /// The key chosen in the page, for a server that cannot tell which one was entered.
+    let expected: ClientToken?
+    let entered: (ClientToken) -> Void
+    @State private var text = ""
+    @State private var checking = false
+    @State private var error: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            Text("Enter a Key for \(server.entry.name)").font(.title2.weight(.semibold))
+            Form {
+                SecureField("Key", text: $text, prompt: Text(verbatim: "ml-…"))
+                Text("You find it where you use it already, for example in the agent's configuration. ModLight keeps it in this Mac's keychain.")
+                    .font(.callout).foregroundStyle(.secondary)
+                if let error { Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
+            }
+            .formStyle(.grouped)
+            HStack {
+                Spacer()
+                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button("Use This Key") { Task { await check() } }
+                    .keyboardShortcut(.defaultAction)
+                    .buttonStyle(.glassProminent)
+                    .disabled(checking || key.isEmpty)
+            }
+        }
+        .padding(20)
+        .frame(width: 440)
+    }
+
+    private var key: String { text.trimmingCharacters(in: .whitespacesAndNewlines) }
+
+    private func check() async {
+        checking = true
+        defer { checking = false }
+        await model.loadTokens(server.id)
+        switch AccessKeys.match(key, in: server.tokens) {
+        case .key(let found): keep(found)
+        case .unknown: error = String(localized: "\(server.entry.name) does not accept this key. It may be revoked or belong to another server.")
+        case .unsupported:
+            guard var expected, let url = URL(string: "\(baseURL)/models") else {
+                error = String(localized: "Update this server to 0.18 to enter a key here, or create a new one.")
+                return
+            }
+            var request = URLRequest(url: url, timeoutInterval: 8)
+            request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
+            guard let (_, response) = try? await URLSession.shared.data(for: request), (response as? HTTPURLResponse)?.statusCode == 200 else {
+                error = String(localized: "\(server.entry.name) does not accept this key. It may be revoked or belong to another server.")
+                return
+            }
+            expected.token = key
+            keep(expected)
+        }
+    }
+
+    private func keep(_ key: ClientToken) {
+        model.remember(key, for: server)
+        entered(key)
+        dismiss()
     }
 }
 

@@ -8,7 +8,7 @@ ModLight stellt eine OpenAI-kompatible Adresse bereit. Jeder Coding-Agent, der e
 
 1. **Agent wählen:** OpenCode, pi, Claude Code, Codex oder „Anderer Agent“.
 2. **Modell wählen.** Läuft der Agent nicht auf diesem Mac, gib auch an, wo: auf einem anderen Rechner in deinem Netz oder irgendwo über ModLight Cloud.
-3. **Fertigen Text kopieren.** Adresse, Schlüssel und Modellname stehen schon darin, und ModLight sagt, in welche Datei er gehört.
+3. **Fertigen Text kopieren.** Adresse, Schlüssel und Modellname stehen schon darin, und ModLight sagt, in welche Datei er gehört. Der Schlüssel bleibt verdeckt, bis du auf „Einblenden“ klickst; „Kopieren“ nimmt immer den echten.
 
 ![Die Seite „Agenten“](screenshots/de/connection.png)
 
@@ -33,6 +33,10 @@ Steht in der Datei schon etwas, übernimm nur den Eintrag unter `providers`. Der
 ## Schlüssel
 
 Unten auf der Seite „Agenten“ stehen die Schlüssel: einer für diesen Mac und für jeden ModLight-Server so viele, wie du anlegst. „Neu erstellen …“ ersetzt den Schlüssel dieses Macs; der alte gilt sofort nicht mehr.
+
+Liegt das Modell auf einem Server, wählst du in Schritt 3 unter „Schlüssel“, welchen der Agent benutzt. Gibt es noch keinen, legt „Schlüssel erstellen“ einen an, etwa „Claude Code auf Studio-Mac“, und setzt ihn gleich in den Text ein.
+
+Schlüssel, die du hier erstellst, merkt sich ModLight im Schlüsselbund dieses Macs und kann sie deshalb später wieder anzeigen. Der Server selbst speichert nur einen Fingerabdruck. Einen älteren Schlüssel oder einen von einem anderen Mac trägst du einmal mit „Schlüssel eingeben …“ ein. ModLight prüft ihn beim Server und merkt ihn sich dann. Weißt du ihn nicht mehr, erstelle einen neuen. Widerrufst du einen Schlüssel, verschwindet er auch aus dem Schlüsselbund.
 
 ## Hermes Agent
 

@@ -405,7 +405,9 @@ public struct LocalGateway: Sendable {
             return Failure(status: 503, message: "The card on the machine of \(model)'s pod is taken right now, so it could not resume. Its disk with the model is kept, and ModLight keeps trying to resume it for half an hour. Try again in a few minutes, or start it on a new card in ModLight.", code: "host_busy")
         case .cardTooExpensive(let wanted, let ceiling, _):
             let card = wanted.map { "\($0.name) at \(Self.dollars($0.pricePerHour))/h" } ?? "The chosen card"
-            return Failure(status: 503, message: "\(card) for \(model) is taken, and the free cards cost more than ModLight's price step allows. Nothing was booked; ModLight keeps trying for a card up to \(Self.dollars(ceiling))/h. Start it on a pricier card in ModLight, or try again later.", code: "card_too_expensive")
+            // A model that waits for its own card takes no other, so it names no price.
+            let other = ceiling > (wanted?.pricePerHour ?? 0) + 0.0005 ? " for a card up to \(Self.dollars(ceiling))/h" : ""
+            return Failure(status: 503, message: "\(card) for \(model) is taken, and no other card it may use is free. Nothing was booked; ModLight keeps trying\(other). Start it on another card in ModLight, or try again later.", code: "card_too_expensive")
         case .missingProviderKey(let provider):
             return Failure(status: 503, message: "ModLight has no \(provider.displayName) API key yet. Add it in ModLight → Settings → Providers.", code: "setup_incomplete")
         case .provider(let failure):

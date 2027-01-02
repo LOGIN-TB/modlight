@@ -8,7 +8,7 @@ against each other.
 | Path | Contents | Status |
 |---|---|---|
 | `cases/scheduler.json` | When a pod starts, stops or is left alone (window, idle, runtime ceiling, spend limits, pause, manual start). 49 cases. | Recorded from the RunPod Launcher tests; Swift and the server pass them |
-| `cases/scheduler-modlight.json` | "Läuft bis" (`run-until`), wake refused at a spend limit (`admitWake`). 7 cases. | Swift and the server |
+| `cases/scheduler-modlight.json` | "Läuft bis" (`run-until`), wake refused at a spend limit (`admitWake`), the schedule (`scheduleWindow`: start ahead, always on, held after a stop, retries). 35 cases. | Swift and the server |
 | `cases/capacity.json` | VRAM need, context and concurrency per card, card support for FP8/NVFP4. 91 cases. | Swift and the server |
 | `cases/gpu-suggest.json` | Which cards are offered for a model, best first per goal, under each hosting policy. | Recorded from Swift (0.3.2); Swift and the server |
 | `cases/pod-plan.json` | The pod request (image, env, disks, command) and the order of cards tried. | Recorded from Swift; Swift and the server |
