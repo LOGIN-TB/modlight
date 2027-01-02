@@ -244,7 +244,7 @@ def parse_prometheus(text):
     return metrics
 
 
-# Engine metric names: vLLM first, then llama.cpp (needs --metrics; Strata uses its names), Basalt. Older vLLM used gpu_cache.
+# Engine metric names: vLLM first, then llama.cpp (needs --metrics), Basalt. Strata uses vLLM's names. Older vLLM used gpu_cache.
 ENGINE_METRICS = {
     "running": (["vllm:num_requests_running", "llamacpp:requests_processing", "basalt_requests_running"], sum),
     "waiting": (["vllm:num_requests_waiting", "llamacpp:requests_deferred", "basalt_requests_waiting"], sum),
@@ -260,7 +260,8 @@ ENGINE_METRICS = {
                    "basalt_prefix_cache_hit_tokens_total"], sum),
     # Time spent reading prompts and writing answers, for the speed of one request rather than
     # the throughput of the last few seconds (which is 0 between requests).
-    "promptSeconds": (["vllm:request_prefill_time_seconds_sum", "llamacpp:prompt_seconds_total", "basalt_prompt_seconds_total"], sum),
+    "promptSeconds": (["vllm:request_prefill_time_seconds_sum", "llamacpp:prompt_seconds_total", "basalt_prompt_seconds_total",
+                       "strata:totals_prompt_seconds_total"], sum),
     "generationSeconds": (["vllm:inter_token_latency_seconds_sum", "vllm:time_per_output_token_seconds_sum",
                            "llamacpp:tokens_predicted_seconds_total", "basalt_decode_seconds_total"], sum),
     "generationIntervals": (["vllm:inter_token_latency_seconds_count", "vllm:time_per_output_token_seconds_count"], sum),
