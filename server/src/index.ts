@@ -37,7 +37,7 @@ server.app.log.info(`ModLight server ${VERSION} listening on ${host}:${port}`)
 // MODLIGHT_CLOUD_CODE activates once, before the box, so the box can show the cloud address.
 await server.cloud.autoActivate(env.MODLIGHT_CLOUD_CODE)
 const publicIp = await lookupPublicIp(env)
-console.log(connectionInfo({ env, version: VERSION, port, code, publicIp, cloudUrl: server.cloud.publicUrl() }).join('\n'))
+console.log(connectionInfo({ env, version: VERSION, port, code, publicIp, cloudUrl: server.cloud.publicUrl(), appLanguage: server.settings.language() }).join('\n'))
 
 // Every 10 s while something runs, every 20 s otherwise: re-read RunPod, feed the watchdogs,
 // apply the rules. Without this loop nothing ever stops, so it never gives up on an error.

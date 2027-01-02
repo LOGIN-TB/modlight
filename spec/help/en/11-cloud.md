@@ -33,7 +33,7 @@ Agents keep using the same address, but need a key from the new device.
 
 "Disconnect…" ends the tunnel and deletes the device's tunnel keys. The address stays yours and is free. "Connect to ModLight Cloud…" connects the same or another device with it again.
 
-If ModLight knows a server only by its cloud address, the app no longer reaches it after disconnecting. So it asks for the server's own address first, such as `http://localhost:8080` or `http://192.168.1.20:8080`. You can enter it at any time under "ModLight Cloud" or in the server's settings at "Address". The pairing stays.
+If ModLight knows a server only by its cloud address, the app no longer reaches it after disconnecting. So it asks for the server's own address first, such as `http://localhost:7636` or `http://192.168.1.20:8080`. You can enter it at any time under "ModLight Cloud" or in the server's settings at "Address". The pairing stays.
 
 ## Connect with a code
 
@@ -43,7 +43,7 @@ A server also takes an activation code from your account at [modlight.ai](https:
 docker exec <container> modlight-cloud MLC-XXXXX-XXXXX-XXXXX-X
 ```
 
-With the installer, put the code in front of it: `curl -fsSL https://raw.githubusercontent.com/LOGIN-TB/modlight/main/server/install.sh | MODLIGHT_CLOUD_CODE=MLC-… sh`. In Docker Compose or Coolify, the variable `MODLIGHT_CLOUD_CODE` activates the server once on its first start.
+With the installer, put the code in front of it: `curl -fsSL https://raw.githubusercontent.com/LOGIN-TB/modlight/main/server/install.sh | MODLIGHT_CLOUD_CODE=MLC-… MODLIGHT_LANG=en sh`. In Docker Compose or Coolify, the variable `MODLIGHT_CLOUD_CODE` activates the server once on its first start.
 
 `docker exec <container> modlight-cloud status` shows the address, the subscription and the tunnel.
 

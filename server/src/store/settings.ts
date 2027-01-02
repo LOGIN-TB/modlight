@@ -1,3 +1,4 @@
+import type { Lang } from '../connection-info.ts'
 import type { Sealer } from '../crypto.ts'
 import { serverSettings, type ServerSettings, type SettingsPatch } from '../model.ts'
 import { convert, type ExchangeRates, FALLBACK_RATES } from '../providers/currency.ts'
@@ -10,7 +11,7 @@ import type { Db } from './db.ts'
 /** The server's settings: plain values as one JSON row, secrets encrypted and never read back out. */
 export class SettingsStore {
   private readonly db: Db
-  private readonly sealer: Sealer
+  readonly sealer: Sealer
   constructor(db: Db, sealer: Sealer) {
     this.db = db
     this.sealer = sealer
@@ -43,6 +44,18 @@ export class SettingsStore {
       if (hetznerApiKey !== undefined) this.setSecret('hetznerApiKey', hetznerApiKey)
     })()
     return next
+  }
+
+  /** The language of what the server prints in its container: that of the app that paired last, or
+   * the one chosen with `modlight-info de`. Null until then. */
+  language(): Lang | null {
+    const row = this.db.prepare(`SELECT value FROM settings WHERE key = 'language'`).get() as { value: string } | undefined
+    return row?.value === 'de' || row?.value === 'en' ? row.value : null
+  }
+
+  setLanguage(language: Lang): void {
+    this.db.prepare(`INSERT INTO settings (key, value) VALUES ('language', ?)
+      ON CONFLICT(key) DO UPDATE SET value = excluded.value`).run(language)
   }
 
   secret(name: SecretName): string | null {

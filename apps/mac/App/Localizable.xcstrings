@@ -3509,12 +3509,12 @@
         }
       }
     },
-    "Enter its own address, e.g. http://localhost:8080. The pairing stays.": {
+    "Enter its own address, e.g. http://localhost:7636. The pairing stays.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gib seine eigene Adresse ein, z. B. http://localhost:8080. Die Kopplung bleibt bestehen."
+            "value": "Gib seine eigene Adresse ein, z. B. http://localhost:7636. Die Kopplung bleibt bestehen."
           }
         }
       }
@@ -5405,6 +5405,16 @@
         }
       }
     },
+    "No pairing code is open on the server. Make one there with modlight-code, or in an app that is already paired.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf dem Server ist kein Kopplungscode offen. Erzeuge einen, dort mit modlight-code oder in einer App, die schon gekoppelt ist."
+          }
+        }
+      }
+    },
     "No pod right now": {
       "localizations": {
         "de": {
@@ -6867,6 +6877,16 @@
         }
       }
     },
+    "Revoke the access key before deleting it.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Widerrufe den Zugangsschlüssel, bevor du ihn löschst."
+          }
+        }
+      }
+    },
     "Revoke…": {
       "localizations": {
         "de": {
@@ -7023,6 +7043,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "RunPod für eigene Pods, Venice oder Hetzner für fertige Modelle, abgerechnet pro Token."
+          }
+        }
+      }
+    },
+    "RunPod has no free card for this model right now. Try again in a few minutes.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RunPod hat gerade keine freie Karte für dieses Modell. Versuche es in ein paar Minuten noch einmal."
           }
         }
       }
@@ -8437,6 +8467,16 @@
         }
       }
     },
+    "The card on the machine of this model's pod is taken right now. The disk with the model is kept, and the server keeps trying for half an hour. You can also start on a new card.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Karte auf der Maschine dieses Pods ist gerade belegt. Die Festplatte mit dem Modell bleibt, und der Server versucht es eine halbe Stunde lang weiter. Du kannst auch auf einer neuen Karte starten."
+          }
+        }
+      }
+    },
     "The card on the machine of this model's pod is taken right now. The pod and its disk with the model are kept, and ModLight keeps trying to resume it until the end you chose. You can also start on a new card (the model is downloaded again).": {
       "localizations": {
         "de": {
@@ -8839,6 +8879,16 @@
         }
       }
     },
+    "The server has no key for this provider yet. Add it in the server's settings.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server hat noch keinen Schlüssel für diesen Anbieter. Trage ihn in den Server-Einstellungen ein."
+          }
+        }
+      }
+    },
     "The server is no longer reachable from anywhere. The address stays yours and is free for any device; you can connect the server again at any time. To move the address, you need not disconnect.": {
       "localizations": {
         "de": {
@@ -8865,6 +8915,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Der Server nimmt diesen Mac nicht mehr an. Entferne ihn und kopple ihn mit einem neuen Code neu."
+          }
+        }
+      }
+    },
+    "The server no longer has this model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Server hat dieses Modell nicht mehr."
           }
         }
       }
@@ -8905,6 +8965,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Eigene Adresse des Servers"
+          }
+        }
+      }
+    },
+    "The server's spending limit is reached. Raise it in the server's settings to start again.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Ausgabenlimit des Servers ist erreicht. Erhöhe es in den Server-Einstellungen, um wieder zu starten."
           }
         }
       }
@@ -9135,12 +9205,12 @@
         }
       }
     },
-    "This is an address of ModLight Cloud. Enter the one the server has without it, e.g. http://localhost:8080.": {
+    "This is an address of ModLight Cloud. Enter the one the server has without it, e.g. http://localhost:7636.": {
       "localizations": {
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Das ist eine Adresse von ModLight Cloud. Gib die ein, die der Server ohne sie hat, z. B. http://localhost:8080."
+            "value": "Das ist eine Adresse von ModLight Cloud. Gib die ein, die der Server ohne sie hat, z. B. http://localhost:7636."
           }
         }
       }
@@ -9181,6 +9251,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dieser Monat"
+          }
+        }
+      }
+    },
+    "This pairing code has already been used. Make a new one on the server with modlight-code, or in an app that is already paired.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Kopplungscode wurde schon benutzt. Erzeuge einen neuen, auf dem Server mit modlight-code oder in einer App, die schon gekoppelt ist."
+          }
+        }
+      }
+    },
+    "This pairing code has expired. Make a new one on the server with modlight-code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Kopplungscode ist abgelaufen. Erzeuge auf dem Server mit modlight-code einen neuen."
+          }
+        }
+      }
+    },
+    "This pairing code is not right. Check it, or make a new one on the server with modlight-code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Kopplungscode stimmt nicht. Prüfe ihn, oder erzeuge auf dem Server mit modlight-code einen neuen."
           }
         }
       }
@@ -9341,6 +9441,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Von deinem Anschluss kamen gerade zu viele Versuche. Bitte probiere es in 15 Minuten noch einmal."
+          }
+        }
+      }
+    },
+    "Too many wrong attempts. Make a new pairing code on the server with modlight-code.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zu viele falsche Versuche. Erzeuge auf dem Server mit modlight-code einen neuen Kopplungscode."
           }
         }
       }

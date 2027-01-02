@@ -13,7 +13,8 @@
 #
 # Optional, as environment variables:
 #   MODLIGHT_DIR   the folder to use
-#   MODLIGHT_LANG  de or en for the box (default: from LANG)
+#   MODLIGHT_LANG  de or en, for this script and the server (default: this machine's language)
+#   MODLIGHT_PORT  the port on this machine (default: 7636, or the next free one)
 #   HOST_IP        this machine's address in your network (default: found out, private ones only)
 #   MODLIGHT_CLOUD_CODE  an activation code from modlight.cloud: the server is then reachable at
 #                  https://<name>.modlight.cloud through a tunnel, without a public IP or open port
@@ -26,7 +27,13 @@ main() {
   RAW=${MODLIGHT_RAW:-https://raw.githubusercontent.com/LOGIN-TB/modlight/main/server}
   SERVICE=${MODLIGHT_SERVICE:-modlight}
 
-  case "${MODLIGHT_LANG:-${LC_ALL:-${LANG:-}}}" in de*) LANGUAGE=de ;; *) LANGUAGE=en ;; esac
+  case "${MODLIGHT_LANG:-${LC_ALL:-${LC_MESSAGES:-${LANG:-}}}}" in de*|DE*) LANGUAGE=de ;; *) LANGUAGE=en ;; esac
+  # Given for this run: wins over what an earlier run wrote into .env.
+  given_lang=${MODLIGHT_LANG:-}
+  given_port=${MODLIGHT_PORT:-}
+  case "$given_port" in
+    *[!0-9]*) fail "MODLIGHT_PORT must be a number, e.g. 7636." "MODLIGHT_PORT muss eine Zahl sein, z. B. 7636." ;;
+  esac
 
   command -v docker >/dev/null 2>&1 || fail "Docker is not installed. See https://docs.docker.com/engine/install/" \
                                             "Docker ist nicht installiert. Siehe https://docs.docker.com/engine/install/"
@@ -54,20 +61,29 @@ main() {
     download "$RAW/docker-compose.yml" docker-compose.yml
   fi
 
-  # A language chosen at an earlier run stays, unless MODLIGHT_LANG says otherwise now.
-  if [ -z "${MODLIGHT_LANG:-}" ]; then
+  # The server's language: given now, chosen at an earlier run, or German because this machine is.
+  # An English machine says little about who uses it (most servers are), so then it stays open: the
+  # box is in English with a line in German, and later the server speaks the language of the app.
+  if [ -n "$given_lang" ] || { [ "$LANGUAGE" = de ] && [ -z "$(env_value MODLIGHT_LANG)" ]; }; then
+    replace_env MODLIGHT_LANG "$LANGUAGE"
+  else
     case "$(env_value MODLIGHT_LANG)" in de) LANGUAGE=de ;; en) LANGUAGE=en ;; esac
   fi
+  server_lang=$(env_value MODLIGHT_LANG)
+  export MODLIGHT_LANG="$server_lang"
+
+  choose_port
 
   # The address in your network: the container cannot see it, so it goes into .env as HOST_IP.
   host_ip=${HOST_IP:-$(env_value HOST_IP)}
   [ -n "$host_ip" ] || host_ip=$(private_ip)
   [ -n "$host_ip" ] && set_env HOST_IP "$host_ip"
-  set_env MODLIGHT_LANG "$LANGUAGE"
 
   say "Fetching the current Modlight server image …" "Lade das aktuelle Image des Modlight-Servers …"
   $COMPOSE pull "$SERVICE" </dev/null
-  $COMPOSE up -d </dev/null
+  $COMPOSE up -d </dev/null \
+    || fail "Docker could not start the server (see above). If the port is taken, choose another: MODLIGHT_PORT=7640 before sh." \
+            "Docker konnte den Server nicht starten (siehe oben). Ist der Port belegt, wähle einen anderen: MODLIGHT_PORT=7640 vor sh."
 
   say "Waiting for the server to answer …" "Warte, bis der Server antwortet …"
   tries=0
@@ -86,7 +102,7 @@ main() {
   # ModLight Cloud: only when a code is given for this run, so an update does not activate again.
   if [ -n "${MODLIGHT_CLOUD_CODE:-}" ]; then
     say "Activating ModLight Cloud …" "Aktiviere ModLight Cloud …"
-    $COMPOSE exec -T -e "MODLIGHT_LANG=$LANGUAGE" "$SERVICE" modlight-cloud "$MODLIGHT_CLOUD_CODE" </dev/null \
+    $COMPOSE exec -T -e "MODLIGHT_LANG=$server_lang" "$SERVICE" modlight-cloud "$MODLIGHT_CLOUD_CODE" </dev/null \
       || say "ModLight Cloud was not activated (see above). Later: $COMPOSE exec $SERVICE modlight-cloud <CODE>" \
              "ModLight Cloud wurde nicht aktiviert (siehe oben). Später: $COMPOSE exec $SERVICE modlight-cloud <CODE>"
     # The server starts the tunnel on its next round, within 30 seconds; the box shows the address.
@@ -94,7 +110,7 @@ main() {
 
   # The box, with what only the host knows: its address and the port it publishes.
   published=$($COMPOSE port "$SERVICE" 8080 </dev/null 2>/dev/null | head -n 1 | sed 's/.*://') || published=""
-  set -- -e "MODLIGHT_LANG=$LANGUAGE"
+  set -- -e "MODLIGHT_LANG=$server_lang"
   [ -n "$host_ip" ] && set -- "$@" -e "HOST_IP=$host_ip"
   [ -n "$published" ] && set -- "$@" -e "HOST_PORT=$published"
   printf '\n'
@@ -128,12 +144,61 @@ download() {
   fi
 }
 
+# Which port the server gets on this machine. A server that is already installed keeps its port, so
+# its address stays the same; a new one gets 7636, or the next free port.
+choose_port() {
+  file=$(compose_file .)
+  # Compose files from before 0.17 publish 8080 itself. Only MODLIGHT_PORT moves them.
+  if grep -q '"8080:8080"' "$file"; then
+    if [ -n "$given_port" ]; then
+      # Also tells the server its port for the box, where this repository's compose file has the line.
+      awk '{ sub(/"8080:8080"/, "\"${MODLIGHT_PORT:-7636}:8080\""); print }
+           /- MODLIGHT_LANG=/ { print "      - HOST_PORT=${MODLIGHT_PORT:-7636}" }' "$file" > "$file.new"
+      cat "$file.new" > "$file" && rm "$file.new"
+    else
+      say "This server stays on port 8080. To move it to 7636, run this again with MODLIGHT_PORT=7636 before sh, then change the address in the app." \
+          "Dieser Server bleibt auf Port 8080. Mit MODLIGHT_PORT=7636 vor sh zieht er beim nächsten Aufruf um; danach änderst du die Adresse in der App."
+      return 0
+    fi
+  fi
+  grep -q 'MODLIGHT_PORT' "$file" || return 0
+  port=${given_port:-$(env_value MODLIGHT_PORT)}
+  if [ -z "$port" ]; then
+    port=7636
+    # Running already, so 7636 is taken by this very server.
+    if [ -z "$($COMPOSE ps -q "$SERVICE" </dev/null 2>/dev/null || true)" ]; then
+      while port_taken "$port" && [ "$port" -lt 7656 ]; do port=$((port + 1)); done
+      [ "$port" = 7636 ] || say "Port 7636 is taken on this machine, so the server gets $port." \
+                                "Port 7636 ist auf diesem Rechner belegt, der Server bekommt $port."
+    fi
+  fi
+  replace_env MODLIGHT_PORT "$port"
+  export MODLIGHT_PORT="$port"
+}
+
+# Whether something listens on port $1: asked of the system, and of Docker, whose published ports
+# the system does not always show. Nothing to ask with counts as free; Docker then says so itself.
+port_taken() {
+  { ss -ltn 2>/dev/null || netstat -an 2>/dev/null | grep -i listen; } | grep -Eq "[:.]$1[[:space:]]" && return 0
+  docker ps --format '{{.Ports}}' 2>/dev/null | grep -Eq "[:]$1->" && return 0
+  return 1
+}
+
 env_value() { [ -f .env ] && sed -n "s/^$1=//p" .env | tail -n 1 || true; }
 
 # Adds KEY=value to .env unless KEY is there already: what someone set by hand stays.
 set_env() {
   if [ -f .env ] && grep -q "^$1=" .env; then return 0; fi
   printf '%s=%s\n' "$1" "$2" >> .env
+}
+
+# Sets KEY=value in .env, whatever it was before.
+replace_env() {
+  if [ -f .env ] && grep -q "^$1=" .env; then
+    sed "s|^$1=.*|$1=$2|" .env > .env.new && cat .env.new > .env && rm .env.new
+  else
+    printf '%s=%s\n' "$1" "$2" >> .env
+  fi
 }
 
 # The address this machine uses towards the internet, when it is a private one (10/8,

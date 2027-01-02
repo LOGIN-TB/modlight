@@ -145,7 +145,7 @@ struct CloudConnectControls: View {
 
     /// Finds the container by its image, so there is no name to look up.
     static func command(_ code: String) -> String {
-        "docker exec $(docker ps -qf ancestor=ghcr.io/login-tb/modlight-server:latest) modlight-cloud \(code)"
+        "docker exec -e MODLIGHT_LANG=\(AppLanguage.code) $(docker ps -qf ancestor=ghcr.io/login-tb/modlight-server:latest) modlight-cloud \(code)"
     }
 
     private func submit() {
@@ -396,7 +396,7 @@ struct ServerCloudSection: View {
                 Button("Enter Address…") { changingAddress = true }
             } label: {
                 Text("Server on this Mac or in your network")
-                Text("Enter its own address, e.g. http://localhost:8080. The pairing stays.")
+                Text("Enter its own address, e.g. http://localhost:7636. The pairing stays.")
             }
             if server.status != .tunnelDown {
                 Text("Somewhere else? Then connect it to ModLight Cloud again:")
@@ -465,7 +465,7 @@ struct ServerAddressSheet: View {
             Text("The server's own address").font(.title2.weight(.semibold))
             Text("The address in your network or on the internet, not the one under modlight.cloud. It is in the server's log, in the box MODLIGHT SERVER – CONNECTION. The pairing stays.")
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-            TextField("Address", text: $address, prompt: Text(verbatim: "http://192.168.1.20:8080")).onSubmit { save() }
+            TextField("Address", text: $address, prompt: Text(verbatim: "http://192.168.1.20:7636")).onSubmit { save() }
             if let found, address != found {
                 HStack {
                     Label("A ModLight server answers on this Mac: \(found)", systemImage: "checkmark.circle").foregroundStyle(.green)

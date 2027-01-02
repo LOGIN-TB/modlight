@@ -9,14 +9,18 @@ A ModLight server keeps your models reachable for agents while this Mac is off: 
 On a server with Docker, one command installs it and shows everything needed for pairing:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/LOGIN-TB/modlight/main/server/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/LOGIN-TB/modlight/main/server/install.sh | MODLIGHT_LANG=en sh
 ```
 
-It fetches the current image, starts the server, waits until it answers and shows the box "MODLIGHT SERVER – CONNECTION". Run it again to update; pairing and models stay. With `MODLIGHT_LANG=de` in front of `sh` the box is in German.
+It fetches the current image, starts the server, waits until it answers and shows the box "MODLIGHT SERVER – CONNECTION". Run it again to update; pairing and models stay.
 
 Instead, under "Add Server…" → "How do I set up a server?" there is a ready `docker-compose.yml`. `docker compose up -d` starts it in the background and shows nothing of the server itself. Then `docker compose exec modlight modlight-info` shows the box; it is also in the server's log (`docker compose logs modlight`, in Coolify under Logs, or `modlight-info` in the container's terminal). While no Mac is paired, `modlight-info` replaces an expired code with a new one. It shows the address to enter in ModLight and the pairing code. The code works once and for 30 minutes, also across a restart. `docker exec <container> modlight-code` makes a new one, for example for another Mac or when the first one expired (in Coolify in the container's terminal).
 
-The box takes the address from the domain Coolify gives the service, or from `PUBLIC_URL` with your own reverse proxy. With `HOST_IP` set to the machine's address in your network, it also shows the local address. It looks up the server's public IP once, for setting up a domain; `PUBLIC_IP_LOOKUP=false` turns that off. `MODLIGHT_LANG=de` writes the box in German.
+The box takes the address from the domain Coolify gives the service, or from `PUBLIC_URL` with your own reverse proxy. With `HOST_IP` set to the machine's address in your network, it also shows the local address. It looks up the server's public IP once, for setting up a domain; `PUBLIC_IP_LOOKUP=false` turns that off.
+
+**Port.** The server is reachable on port 7636 of its machine, which no common service uses. If 7636 is taken, the command picks the next free port and the box shows it. `MODLIGHT_PORT=7700` in front of `sh` chooses one yourself. Servers installed before version 0.17 stay on port 8080. To move one, run the command in its folder with `MODLIGHT_PORT=7636` in front of `sh`, then change the address in ModLight under "Server Settings". Behind a domain or ModLight Cloud nothing changes.
+
+**Language.** What the server prints in its container is in English or German. `MODLIGHT_LANG=en` or `de` in the command or the compose file sets it. Without it, the server follows the app that paired with it, and until then the box is in English with a line on how to read it in German. `docker exec <container> modlight-info en` (or `de`) shows the box in that language and keeps it.
 
 Before the server is reachable from the internet it needs an https address. In Coolify, give the service a domain; elsewhere, put a reverse proxy such as Caddy in front of it. ModLight connects only to https addresses. The exceptions are this Mac and your local network, where ModLight warns that the connection is unencrypted.
 

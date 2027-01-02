@@ -284,7 +284,7 @@ extension AppModel {
         let url: URL
         do { url = try ServerAddress.normalize(input) } catch { return Describe.address(error) }
         if ServerAddress.isCloud(url) {
-            return String(localized: "This is an address of ModLight Cloud. Enter the one the server has without it, e.g. http://localhost:8080.")
+            return String(localized: "This is an address of ModLight Cloud. Enter the one the server has without it, e.g. http://localhost:7636.")
         }
         do {
             _ = try await ServerClient(baseURL: url, token: nil).health()
@@ -305,8 +305,10 @@ extension AppModel {
 
     /// A ModLight server on this Mac, e.g. in Docker: the address people most often look for.
     func serverOnThisMac() async -> String? {
-        let address = "http://localhost:8080"
-        return (try? await ServerClient(baseURL: URL(string: address)!, token: nil).health()) == nil ? nil : address
+        // 8080 is where servers installed before 0.17 listen.
+        for address in ["http://localhost:7636", "http://localhost:8080"]
+        where (try? await ServerClient(baseURL: URL(string: address)!, token: nil).health()) != nil { return address }
+        return nil
     }
 
     /// The way through the browser, for a server and for this Mac. `activate` gets the code and says

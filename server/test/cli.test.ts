@@ -9,9 +9,9 @@ import { TokenStore } from '../src/auth/tokens.ts'
 import { openDatabase } from '../src/store/db.ts'
 
 // modlight-info and modlight-code as the container runs them, against a data folder of their own.
-const cli = (dataDir: string, command: string): string =>
-  execFileSync(process.execPath, ['--disable-warning=ExperimentalWarning', 'src/cli.ts', command], {
-    env: { PATH: process.env.PATH, DATA_DIR: dataDir, PUBLIC_IP_LOOKUP: 'false', MODLIGHT_LANG: 'en' },
+const cli = (dataDir: string, command: string, argument?: string, lang = 'en'): string =>
+  execFileSync(process.execPath, ['--disable-warning=ExperimentalWarning', 'src/cli.ts', command, ...(argument ? [argument] : [])], {
+    env: { PATH: process.env.PATH, DATA_DIR: dataDir, PUBLIC_IP_LOOKUP: 'false', MODLIGHT_LANG: lang },
     encoding: 'utf8',
   })
 
@@ -54,6 +54,18 @@ describe('modlight-info', () => {
       assert.match(box, /Already paired/)
       assert.equal(codeIn(box), undefined)
       assert.ok(codeIn(cli(dir, 'new-code')), 'modlight-code still makes one')
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  })
+
+  test('a language given once is kept, for every command', () => {
+    const dir = withData((pairing) => { pairing.issue() })
+    try {
+      assert.match(cli(dir, 'info', undefined, ''), /CONNECTION[^]*Auf Deutsch: docker exec/)
+      assert.match(cli(dir, 'info', 'de', ''), /VERBINDUNG/)
+      assert.match(cli(dir, 'new-code', undefined, ''), /VERBINDUNG/)
+      assert.match(cli(dir, 'cloud', 'status', ''), /Nicht aktiviert/)
+      assert.match(cli(dir, 'info', 'en', ''), /CONNECTION/)
+      assert.match(cli(dir, 'info', undefined, 'de'), /VERBINDUNG/, 'MODLIGHT_LANG wins')
     } finally { rmSync(dir, { recursive: true, force: true }) }
   })
 })

@@ -33,7 +33,7 @@ Agenten nutzen danach weiter dieselbe Adresse, brauchen aber einen Schlüssel de
 
 „Trennen …“ beendet den Tunnel und löscht die Tunnel-Schlüssel des Geräts. Die Adresse bleibt deine und ist frei. Mit „Mit ModLight Cloud verbinden …“ verbindest du dasselbe oder ein anderes Gerät wieder mit ihr.
 
-Kennt ModLight einen Server nur unter seiner Cloud-Adresse, erreicht die App ihn nach dem Trennen nicht mehr. Sie fragt deshalb vorher nach seiner eigenen Adresse, etwa `http://localhost:8080` oder `http://192.168.1.20:8080`. Du kannst sie jederzeit unter „ModLight Cloud“ oder in den Server-Einstellungen bei „Adresse“ eintragen. Die Kopplung bleibt bestehen.
+Kennt ModLight einen Server nur unter seiner Cloud-Adresse, erreicht die App ihn nach dem Trennen nicht mehr. Sie fragt deshalb vorher nach seiner eigenen Adresse, etwa `http://localhost:7636` oder `http://192.168.1.20:8080`. Du kannst sie jederzeit unter „ModLight Cloud“ oder in den Server-Einstellungen bei „Adresse“ eintragen. Die Kopplung bleibt bestehen.
 
 ## Mit einem Code verbinden
 

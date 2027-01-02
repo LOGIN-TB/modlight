@@ -26,25 +26,28 @@ struct AddServerSheet: View {
         (try? ServerAddress.normalize(address)).map(ServerAddress.isUnencrypted) ?? false
     }
 
-    private static let compose = """
+    /// The short form of server/docker-compose.yml, with the app's language filled in.
+    private static var compose: String { """
         services:
           modlight:
             image: ghcr.io/login-tb/modlight-server:latest
             pull_policy: always
             restart: unless-stopped
+            environment:
+              - HOST_PORT=7636
+              - MODLIGHT_LANG=\(AppLanguage.code)
             volumes:
               - modlight-data:/data
             ports:
-              - "8080:8080"
+              - "7636:8080"
         volumes:
           modlight-data:
-        """
+        """ }
 
     /// One command on the server: installs or updates it and prints the box once it answers, in
     /// the app's language.
     private static var install: String {
-        let lang = Locale.current.language.languageCode?.identifier == "de" ? "MODLIGHT_LANG=de " : ""
-        return "curl -fsSL https://raw.githubusercontent.com/LOGIN-TB/modlight/main/server/install.sh | \(lang)sh"
+        "curl -fsSL https://raw.githubusercontent.com/LOGIN-TB/modlight/main/server/install.sh | MODLIGHT_LANG=\(AppLanguage.code) sh"
     }
 
     var body: some View {

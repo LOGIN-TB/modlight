@@ -29,8 +29,18 @@ curl -fsSL https://raw.githubusercontent.com/LOGIN-TB/modlight/main/server/insta
 server, otherwise `./modlight` with this repository's [`docker-compose.yml`](docker-compose.yml). It
 pulls the current image, starts the server, waits until it answers and prints the box with address
 and pairing code. It writes the machine's private network address to `.env` as `HOST_IP`, so the box
-shows the LAN address. Run it again to update. `MODLIGHT_LANG=de` before `sh` prints the box in
-German; `MODLIGHT_DIR` picks another folder.
+shows the LAN address. Run it again to update. `MODLIGHT_DIR` picks another folder.
+
+**Port.** The server is published on port **7636** (unassigned at IANA, and used by none of the
+Coolify and Portainer templates), or on the next free port when that one is taken. `MODLIGHT_PORT=…`
+before `sh` chooses it. Inside the container it stays 8080, which a reverse proxy in the same Docker
+network, Coolify and ModLight Cloud's tunnel use. A server installed before 0.17 stays on 8080 until
+the script runs with `MODLIGHT_PORT=7636`; then change the address in the app.
+
+**Language.** English or German, in this order: `MODLIGHT_LANG`, the language of the app that paired
+last, the container's own locale. While none of these is known, the box is in English with a line on
+how to read it in German. `modlight-info de` (or `en`) shows the box in that language and keeps it.
+Errors at `/v1` are always in English; the app translates what `/admin` answers by its code.
 
 By hand:
 
@@ -40,10 +50,13 @@ services:
     image: ghcr.io/login-tb/modlight-server:latest
     pull_policy: always
     restart: unless-stopped
+    environment:
+      - HOST_PORT=7636          # the published port below, for the box
+      - MODLIGHT_LANG=en        # or de
     volumes:
       - modlight-data:/data
     ports:
-      - "8080:8080"
+      - "7636:8080"
 volumes:
   modlight-data:
 ```
@@ -120,7 +133,7 @@ Tokens are stored as SHA-256 hashes. A wrong key costs one second, so guessing i
 
 | Variable | Default | |
 |---|---|---|
-| `PORT` | `8080` | |
+| `PORT` | `8080` | the port inside the container |
 | `HOST` | `0.0.0.0` | the address to listen on |
 | `DATA_DIR` | `/data` | database `modlight.db` and `keys/master.key` |
 | `DATABASE_PATH`, `MASTER_KEY_PATH` | in `DATA_DIR` | |
@@ -129,7 +142,7 @@ Tokens are stored as SHA-256 hashes. A wrong key costs one second, so guessing i
 | `SERVICE_URL_*`, `SERVICE_FQDN_*` | set by Coolify | the service's domain, for the connection box |
 | `HOST_IP`, `HOST_PORT` | | the machine's LAN address and published port, for the connection box |
 | `PUBLIC_IP_LOOKUP` | `true` | `false`: do not ask api.ipify.org for the public IP at start |
-| `MODLIGHT_LANG` | `en` | `de`: the connection box in German |
+| `MODLIGHT_LANG` | the paired app's language | `en` or `de`: what the server prints in its container |
 | `MODLIGHT_CLOUD_CODE` | | activates ModLight Cloud once with this code |
 | `MODLIGHT_CLOUD_URL` | `https://modlight.cloud` | the cloud API, e.g. a staging instance |
 | `CLOUD_INFO_ADDRESS` | `127.0.0.1:9101` | where wireproxy reports the tunnel's state, loopback only |

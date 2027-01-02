@@ -1,6 +1,7 @@
 # Modlight server, e.g. as a Coolify "Docker Compose" resource.
 #
-# The container speaks plain HTTP on port 8080. Put it behind a reverse proxy with a certificate
+# The container speaks plain HTTP. On this machine it is reachable on port 7636 (MODLIGHT_PORT), which
+# no common service uses; inside the container it is always 8080. Put it behind a reverse proxy with a certificate
 # (Coolify does this when you give the service a domain) before it is reachable from the internet:
 # the Modlight app only connects to https:// addresses, except localhost and private LAN addresses.
 #
@@ -27,11 +28,13 @@ services:
       - HOST_IP=${HOST_IP:-}
       # Optional: the https address when you run your own reverse proxy (not needed in Coolify).
       - PUBLIC_URL=${PUBLIC_URL:-}
-      # Language of the connection box: en or de.
-      - MODLIGHT_LANG=${MODLIGHT_LANG:-en}
+      # The port published below, so the box shows the right one.
+      - HOST_PORT=${MODLIGHT_PORT:-7636}
+      # Language of what the server prints here: en or de. Empty: that of the app that paired.
+      - MODLIGHT_LANG=${MODLIGHT_LANG:-}
       # The box asks api.ipify.org once for the public IP; false turns that off.
       - PUBLIC_IP_LOOKUP=${PUBLIC_IP_LOOKUP:-true}
-      # Optional: ModLight Cloud. The activation code from your account at modlight.cloud; on the first
+      # Optional: ModLight Cloud. The activation code from your account at modlight.ai; on the first
       # start the server opens a tunnel and is reachable at https://<name>.modlight.cloud, without a
       # public IP or an open port. Later: docker exec <container> modlight-cloud <CODE>.
       - MODLIGHT_CLOUD_CODE=${MODLIGHT_CLOUD_CODE:-}
@@ -41,6 +44,6 @@ services:
     ports:
       # Remove this line when a reverse proxy on the same host forwards to the container, or when
       # ModLight Cloud is the only way in (the tunnel needs no open port).
-      - "8080:8080"
+      - "${MODLIGHT_PORT:-7636}:8080"
 volumes:
   modlight-data:
