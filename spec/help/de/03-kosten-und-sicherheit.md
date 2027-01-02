@@ -10,7 +10,25 @@ Beim Starten wählst du „Läuft bis“, etwa zwei Stunden oder eine Uhrzeit. M
 
 ## Leerlauf-Stopp
 
-Kommt eine Weile keine Anfrage, stoppt der Pod, standardmäßig nach 30 Minuten. Abschalten lässt sich das nicht, nur die Dauer ändern.
+Kommt eine Weile keine Anfrage, stoppt der Pod, standardmäßig nach 30 Minuten. Abschalten lässt sich das nicht, nur die Dauer ändern. Die einzige Ausnahme ist ein Zeitplan mit „Durchgehend verfügbar“.
+
+## Zeitplan
+
+Ein Start dauert 10 bis 25 Minuten. Soll ein Modell morgens schon bereit sein, klick auf seiner Seite auf „Zeitplan einrichten …“ und wähle Tage, „Bereit ab“ und „Bis“. ModLight startet dann 30 Minuten früher.
+
+- **„Durchgehend verfügbar“ an:** Das Modell bleibt bis zum Ende an, auch ohne Anfragen.
+- **Aus:** Es startet morgens und stoppt bei Leerlauf wie sonst. Die nächste Anfrage startet es wieder.
+
+![Einen Zeitplan einrichten](screenshots/de/schedule.png)
+
+Bevor du sicherst, steht da, was das pro Woche kostet. Bei 1 USD pro Stunde sind es für Montag bis Freitag von 8 bis 18 Uhr mit dem früheren Start 52,50 USD. Die Ausgabenlimits gelten immer. Reicht ein Limit nicht, sagt ModLight das vorher.
+
+- Stoppst du das Modell von Hand, bleibt es bis zum nächsten Zeitfenster aus, außer du startest es oder ein Agent fragt es an.
+- Ist keine erlaubte Karte frei, versucht ModLight es bis zum Ende des Zeitfensters weiter.
+- Scheitern drei Starts in einem Zeitfenster, hört ModLight bis zum nächsten auf, damit keine Kosten auflaufen.
+- Außerhalb der Zeiten startet eine Anfrage das Modell wie gewohnt.
+
+Auf einem ModLight-Server klappt das zuverlässig. Auf diesem Mac nur, solange er wach ist und ModLight läuft. „Diesen Mac in dieser Zeit wach halten“ verhindert, dass er von selbst einschläft. Klappst du ihn zu, schläft er trotzdem, und die Notbremse stoppt das Modell.
 
 ## Notbremse im Pod
 
@@ -47,4 +65,4 @@ Pro Modell entscheidest du, ob es zwischen zwei Läufen auf einer Festplatte bei
 - **Aus (Standard):** Am Ende eines Laufs löscht ModLight den Pod. Bis zum nächsten Start kostet nichts. Dafür lädt jeder Start das Modell neu, das dauert 10 bis 25 Minuten.
 - **An:** Der Pod wird nur gestoppt und behält seine Festplatte. Der nächste Start dauert etwa eine Minute. RunPod berechnet die Festplatte mit 0,20 USD pro GB und Monat, solange der Pod gestoppt ist, im Betrieb mit 0,10 USD. Abgerechnet wird stundenweise: Bei 30 GB sind das im gestoppten Zustand etwa 0,008 USD pro Stunde oder 6 USD im Monat.
 
-ModLight zeigt diese Kosten pro Stunde und pro Monat beim Anlegen, beim Start und beim Modell. Unter „Kosten“ steht jedes Modell mit dem, was es gerade kostet: im Betrieb GPU und Speicher, gestoppt mit behaltener Festplatte deren Preis, sonst nichts. ModLight rechnet diese Kosten in die Ausgabenlimits ein. Pods mit Festplatte, die länger als die eingestellte Frist nicht benutzt wurden (Geräte → Dieser Mac → RunPod, Standard 3 Tage), löscht ModLight samt Festplatte, vorher nie. Ist beim Fortsetzen die Karte auf dem Rechner des Pods belegt, bleibt der Pod mit seiner Festplatte erhalten. ModLight versucht es dann alle 30 Sekunden erneut, bis zu dem Ende, das du beim Start gewählt hast, und setzt den Pod fort, sobald die Karte frei ist. Das Modell zeigt so lange „Wartet auf eine Karte“. Mit „Warten beenden“ brichst du ab. „Auf neuer Karte starten …“ baut einen neuen Pod und lädt das Modell neu. Der alte Pod und seine Festplatte bleiben, bis der neue antwortet. Scheitert der neue, bleibt der alte erhalten. Den Schalter änderst du unter „Bearbeiten“, solange das Modell gestoppt ist.
+ModLight zeigt diese Kosten pro Stunde und pro Monat beim Anlegen, beim Start und beim Modell. Unter „Kosten“ steht jedes Modell mit dem, was es gerade kostet: im Betrieb GPU und Speicher, gestoppt mit behaltener Festplatte deren Preis, sonst nichts. ModLight rechnet diese Kosten in die Ausgabenlimits ein. Pods mit Festplatte, die länger als die eingestellte Frist nicht benutzt wurden (Geräte → Dieser Mac → RunPod, Standard 3 Tage), löscht ModLight samt Festplatte, vorher nie. Ist beim Fortsetzen die Karte auf dem Rechner des Pods belegt, bleibt der Pod mit seiner Festplatte erhalten. ModLight versucht es dann alle 30 Sekunden erneut, bis zu dem Ende, das du beim Start gewählt hast, und setzt den Pod fort, sobald die Karte frei ist. Darf das Modell eine andere Karte nehmen (siehe „Modelle und Grafikkarten“), lädt es ModLight stattdessen auf einer freien Karte neu. Das Modell zeigt so lange „Wartet auf eine Karte“. Mit „Warten beenden“ brichst du ab. „Auf neuer Karte starten …“ baut einen neuen Pod und lädt das Modell neu. Der alte Pod und seine Festplatte bleiben, bis der neue antwortet. Scheitert der neue, bleibt der alte erhalten. Den Schalter änderst du unter „Bearbeiten“, solange das Modell gestoppt ist.

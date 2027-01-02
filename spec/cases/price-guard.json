@@ -764,8 +764,530 @@
         "stepPercent" : 50
       },
       "title" : "Price guard for gguf-step-50"
+    },
+    {
+      "expected" : {
+        "above" : [
+          {
+            "choice" : {
+              "cloud" : "COMMUNITY",
+              "count" : 1,
+              "gpuId" : "NVIDIA RTX A6000"
+            },
+            "name" : "RTX A6000",
+            "pricePerHour" : 0.33000000000000002
+          },
+          {
+            "choice" : {
+              "cloud" : "SECURE",
+              "count" : 1,
+              "gpuId" : "NVIDIA RTX A6000"
+            },
+            "name" : "RTX A6000",
+            "pricePerHour" : 0.48999999999999999
+          },
+          {
+            "choice" : {
+              "cloud" : "COMMUNITY",
+              "count" : 1,
+              "gpuId" : "NVIDIA A100 80GB PCIe"
+            },
+            "name" : "A100 PCIe",
+            "pricePerHour" : 1.1899999999999999
+          },
+          {
+            "choice" : {
+              "cloud" : "COMMUNITY",
+              "count" : 1,
+              "gpuId" : "NVIDIA H100 80GB HBM3"
+            },
+            "name" : "H100 SXM",
+            "pricePerHour" : 2.3900000000000001
+          },
+          {
+            "choice" : {
+              "cloud" : "SECURE",
+              "count" : 1,
+              "gpuId" : "NVIDIA H100 80GB HBM3"
+            },
+            "name" : "H100 SXM",
+            "pricePerHour" : 2.6899999999999999
+          }
+        ],
+        "ceiling" : 0.68000000000000005,
+        "wanted" : {
+          "choice" : {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          "name" : "2 × RTX 4090",
+          "pricePerHour" : 0.68000000000000005
+        },
+        "within" : [
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          }
+        ]
+      },
+      "function" : "priceGuard",
+      "id" : "only-this-card",
+      "input" : {
+        "catalog" : "fixtures/catalog.json",
+        "choices" : [
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA A100 80GB PCIe"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA H100 80GB HBM3"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA H100 80GB HBM3"
+          }
+        ],
+        "maxPricePerHour" : null,
+        "otherCards" : {
+          "allowed" : false
+        },
+        "stepPercent" : 50
+      },
+      "title" : "Price guard for only-this-card"
+    },
+    {
+      "expected" : {
+        "above" : [
+          {
+            "choice" : {
+              "cloud" : "COMMUNITY",
+              "count" : 1,
+              "gpuId" : "NVIDIA H100 80GB HBM3"
+            },
+            "name" : "H100 SXM",
+            "pricePerHour" : 2.3900000000000001
+          },
+          {
+            "choice" : {
+              "cloud" : "SECURE",
+              "count" : 1,
+              "gpuId" : "NVIDIA H100 80GB HBM3"
+            },
+            "name" : "H100 SXM",
+            "pricePerHour" : 2.6899999999999999
+          }
+        ],
+        "ceiling" : 1.2,
+        "wanted" : {
+          "choice" : {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          "name" : "2 × RTX 4090",
+          "pricePerHour" : 0.68000000000000005
+        },
+        "within" : [
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA A100 80GB PCIe"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          }
+        ]
+      },
+      "function" : "priceGuard",
+      "id" : "only-this-card-but-approved",
+      "input" : {
+        "catalog" : "fixtures/catalog.json",
+        "choices" : [
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA A100 80GB PCIe"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA H100 80GB HBM3"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA H100 80GB HBM3"
+          }
+        ],
+        "maxPricePerHour" : 1.2,
+        "otherCards" : {
+          "allowed" : false
+        },
+        "stepPercent" : 50
+      },
+      "title" : "Price guard for only-this-card-but-approved"
+    },
+    {
+      "expected" : {
+        "above" : [
+          {
+            "choice" : {
+              "cloud" : "SECURE",
+              "count" : 2,
+              "gpuId" : "NVIDIA GeForce RTX 4090"
+            },
+            "name" : "2 × RTX 4090",
+            "pricePerHour" : 1.3799999999999999
+          },
+          {
+            "choice" : {
+              "cloud" : "SECURE",
+              "count" : 1,
+              "gpuId" : "NVIDIA A100 80GB PCIe"
+            },
+            "name" : "A100 PCIe",
+            "pricePerHour" : 1.6399999999999999
+          },
+          {
+            "choice" : {
+              "cloud" : "COMMUNITY",
+              "count" : 1,
+              "gpuId" : "NVIDIA H100 80GB HBM3"
+            },
+            "name" : "H100 SXM",
+            "pricePerHour" : 2.3900000000000001
+          },
+          {
+            "choice" : {
+              "cloud" : "SECURE",
+              "count" : 1,
+              "gpuId" : "NVIDIA H100 80GB HBM3"
+            },
+            "name" : "H100 SXM",
+            "pricePerHour" : 2.6899999999999999
+          }
+        ],
+        "ceiling" : 1.2,
+        "wanted" : {
+          "choice" : {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          "name" : "2 × RTX 4090",
+          "pricePerHour" : 0.68000000000000005
+        },
+        "within" : [
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA A100 80GB PCIe"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA L40S"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA L40S"
+          }
+        ]
+      },
+      "function" : "priceGuard",
+      "id" : "other-cards-up-to-a-price",
+      "input" : {
+        "catalog" : "fixtures/catalog.json",
+        "choices" : [
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA A100 80GB PCIe"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA H100 80GB HBM3"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA H100 80GB HBM3"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA A100 80GB PCIe"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA L40S"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA L40S"
+          }
+        ],
+        "maxPricePerHour" : null,
+        "otherCards" : {
+          "allowed" : true,
+          "maxPricePerHour" : 1.2
+        },
+        "stepPercent" : 50
+      },
+      "title" : "Price guard for other-cards-up-to-a-price"
+    },
+    {
+      "expected" : {
+        "above" : [
+          {
+            "choice" : {
+              "cloud" : "COMMUNITY",
+              "count" : 2,
+              "gpuId" : "NVIDIA GeForce RTX 4090"
+            },
+            "name" : "2 × RTX 4090",
+            "pricePerHour" : 0.68000000000000005
+          },
+          {
+            "choice" : {
+              "cloud" : "COMMUNITY",
+              "count" : 1,
+              "gpuId" : "NVIDIA L40S"
+            },
+            "name" : "L40S",
+            "pricePerHour" : 0.79000000000000004
+          },
+          {
+            "choice" : {
+              "cloud" : "SECURE",
+              "count" : 1,
+              "gpuId" : "NVIDIA L40S"
+            },
+            "name" : "L40S",
+            "pricePerHour" : 0.85999999999999999
+          },
+          {
+            "choice" : {
+              "cloud" : "COMMUNITY",
+              "count" : 1,
+              "gpuId" : "NVIDIA A100 80GB PCIe"
+            },
+            "name" : "A100 PCIe",
+            "pricePerHour" : 1.1899999999999999
+          },
+          {
+            "choice" : {
+              "cloud" : "SECURE",
+              "count" : 2,
+              "gpuId" : "NVIDIA GeForce RTX 4090"
+            },
+            "name" : "2 × RTX 4090",
+            "pricePerHour" : 1.3799999999999999
+          },
+          {
+            "choice" : {
+              "cloud" : "SECURE",
+              "count" : 1,
+              "gpuId" : "NVIDIA A100 80GB PCIe"
+            },
+            "name" : "A100 PCIe",
+            "pricePerHour" : 1.6399999999999999
+          },
+          {
+            "choice" : {
+              "cloud" : "COMMUNITY",
+              "count" : 1,
+              "gpuId" : "NVIDIA H100 80GB HBM3"
+            },
+            "name" : "H100 SXM",
+            "pricePerHour" : 2.3900000000000001
+          },
+          {
+            "choice" : {
+              "cloud" : "SECURE",
+              "count" : 1,
+              "gpuId" : "NVIDIA H100 80GB HBM3"
+            },
+            "name" : "H100 SXM",
+            "pricePerHour" : 2.6899999999999999
+          }
+        ],
+        "ceiling" : 0.5,
+        "wanted" : {
+          "choice" : {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          "name" : "2 × RTX 4090",
+          "pricePerHour" : 0.68000000000000005
+        },
+        "within" : [
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          }
+        ]
+      },
+      "function" : "priceGuard",
+      "id" : "other-cards-below-the-own-price",
+      "input" : {
+        "catalog" : "fixtures/catalog.json",
+        "choices" : [
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA A100 80GB PCIe"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA RTX A6000"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA H100 80GB HBM3"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA H100 80GB HBM3"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA A100 80GB PCIe"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 2,
+            "gpuId" : "NVIDIA GeForce RTX 4090"
+          },
+          {
+            "cloud" : "COMMUNITY",
+            "count" : 1,
+            "gpuId" : "NVIDIA L40S"
+          },
+          {
+            "cloud" : "SECURE",
+            "count" : 1,
+            "gpuId" : "NVIDIA L40S"
+          }
+        ],
+        "maxPricePerHour" : null,
+        "otherCards" : {
+          "allowed" : true,
+          "maxPricePerHour" : 0.5
+        },
+        "stepPercent" : 50
+      },
+      "title" : "Price guard for other-cards-below-the-own-price"
     }
   ],
-  "description" : "Which cards a start may book when the chosen one is taken. The first choice sets the reference price; a fallback may cost up to `stepPercent` more, or up to `maxPricePerHour` when the user approved a pricier card. Prices are per hour for the whole pod (price × cards), rounded to 0.001. Expected: the first choice with its price (`wanted`), the `ceiling`, the cards to try in their order (`within`) and the pricier ones, cheapest first (`above`). Choices come from `podChoices` for the model.",
+  "description" : "Which cards a start may book when the chosen one is taken. The first choice sets the reference price; a fallback may cost up to `stepPercent` more, or up to `maxPricePerHour` when the user approved a pricier card. Prices are per hour for the whole pod (price × cards), rounded to 0.001. Expected: the first choice with its price (`wanted`), the `ceiling`, the cards to try in their order (`within`) and the pricier ones, cheapest first (`above`). A model's own rule (`otherCards`, 0.18) replaces the step: only the first choice, or any card up to its price; an approved price wins over both. Choices come from `podChoices` for the model.",
   "recordedFrom" : "Swift engine (ModlightEngine), Modlight 0.3.2"
 }

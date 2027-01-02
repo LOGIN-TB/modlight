@@ -27,6 +27,13 @@ public enum ScheduleReason: String, Codable, Sendable, CaseIterable {
     case paused
     /// Modlight: the end the user chose when starting ("Läuft bis") has been reached.
     case runUntil = "run-until"
+    /// Stopped by hand, by its end or from outside: off until the next window.
+    case held
+    /// A request started it outside the window.
+    case woken
+    case retrySoon = "retry-soon"
+    /// The schedule booked its pods for this window and none stayed.
+    case startFailed = "start-failed"
 }
 
 public struct Action: Codable, Equatable, Sendable {
@@ -53,9 +60,15 @@ public struct Schedule: Codable, Equatable, Sendable {
     /// it stays identical to the server's.
     public var idleStopMinutes: Int
     public var maxRuntimeHours: Int
+    /// Available throughout the window: no idle stop inside it (0.18).
+    public var alwaysOn: Bool?
+    /// The start is tried this long before `startAt`, so the model is ready by then (0.18).
+    public var leadMinutes: Int?
 
     public init(enabled: Bool, timezone: String, weekdays: [Int], startAt: String?, stopAt: String?,
-                idleStopMinutes: Int, maxRuntimeHours: Int) {
+                idleStopMinutes: Int, maxRuntimeHours: Int, alwaysOn: Bool? = nil, leadMinutes: Int? = nil) {
+        self.alwaysOn = alwaysOn
+        self.leadMinutes = leadMinutes
         self.enabled = enabled
         self.timezone = timezone
         self.weekdays = weekdays
@@ -99,9 +112,25 @@ public struct PodState: Codable, Equatable, Sendable {
     public var idleStoppedAt: Date?
     /// Held by hand. Reported so the interface can say why nothing happens.
     public var paused: Bool
+    /// When the engine first answered: idleness does not count the time it took to load.
+    public var readyAt: Date?
+    /// Stopped by hand, by its chosen end or from outside: the schedule leaves it off for this window.
+    public var heldAt: Date?
+    /// A request started it: outside the window the idle stop ends it, not the schedule.
+    public var woken: Bool?
+    /// Pods the schedule booked since `scheduleTriedAt`'s window opened.
+    public var scheduledStarts: Int?
+    /// The schedule's last attempt to start it.
+    public var scheduleTriedAt: Date?
 
     public init(status: Status?, startedAt: Date?, lastRequestAt: Date?, engineReady: Bool,
-                inFlightRequests: Int, startedManually: Bool, idleStoppedAt: Date?, paused: Bool) {
+                inFlightRequests: Int, startedManually: Bool, idleStoppedAt: Date?, paused: Bool,
+                readyAt: Date? = nil, heldAt: Date? = nil, woken: Bool? = nil, scheduledStarts: Int? = nil, scheduleTriedAt: Date? = nil) {
+        self.readyAt = readyAt
+        self.heldAt = heldAt
+        self.woken = woken
+        self.scheduledStarts = scheduledStarts
+        self.scheduleTriedAt = scheduleTriedAt
         self.status = status
         self.startedAt = startedAt
         self.lastRequestAt = lastRequestAt
@@ -133,6 +162,14 @@ public struct Session: Codable, Equatable, Sendable {
     public init(runUntil: Date?) { self.runUntil = runUntil }
 }
 
+/// One occurrence of a schedule's window.
+public struct ScheduleWindow: Codable, Equatable, Sendable {
+    /// `startsAt` minus the lead: the first start is tried here.
+    public var opensAt: Date
+    public var startsAt: Date
+    public var closesAt: Date
+}
+
 public struct WakeDecision: Codable, Equatable, Sendable {
     public var admit: Bool
     public var because: String
@@ -141,11 +178,33 @@ public struct WakeDecision: Codable, Equatable, Sendable {
 public enum Scheduler {
     /// How far ahead a closing window is worth mentioning.
     public static let closingSoonMinutes = 30
+    /// Between two attempts of the schedule to start a pod.
+    public static let scheduleRetryMinutes = 5
+    /// Pods the schedule may book per window. More would bill failing starts all day.
+    public static let maxScheduledStarts = 3
+
+    /// The window of an enabled schedule `now` is in, its lead included.
+    public static func scheduleWindow(_ schedule: Schedule, now: Date) -> ScheduleWindow? {
+        guard schedule.enabled, let startAt = schedule.startAt, let stopAt = schedule.stopAt else { return nil }
+        let lead = TimeInterval(max(0, schedule.leadMinutes ?? 0) * 60)
+        guard let opened = windowOpenedAt(schedule, now: now) ?? windowOpenedAt(schedule, now: now.addingTimeInterval(lead)) else { return nil }
+        let startsAt = Date(timeIntervalSince1970: (opened.timeIntervalSince1970 / 60).rounded(.down) * 60)
+        return ScheduleWindow(opensAt: startsAt.addingTimeInterval(-lead), startsAt: startsAt,
+                              closesAt: startsAt.addingTimeInterval(TimeInterval(lengthMinutes(from: startAt, to: stopAt) * 60)))
+    }
+
+    /// Length of a window in minutes; one whose end is before its start crosses midnight.
+    public static func lengthMinutes(from startAt: String, to stopAt: String) -> Int {
+        (toMinutes(stopAt) - toMinutes(startAt) + 24 * 60) % (24 * 60)
+    }
 
     public static func decide(schedule: Schedule, pod: PodState, spend: Spend, session: Session? = nil,
                               now: Date) -> Action {
         let isUp = pod.status == .running
         let isComingUp = pod.status == .starting || pod.status == .provisioning
+        let window = scheduleWindow(schedule, now: now)
+        // Available throughout: inside the window only a spending limit ends it.
+        let alwaysOn = window != nil && schedule.alwaysOn == true && !pod.paused
 
         // Spend limits come first and are absolute.
         if isUp || isComingUp, let reason = limitReached(spend) {
@@ -156,8 +215,8 @@ public enum Scheduler {
         if isComingUp { return Action(.nothing, because: .starting) }
 
         if isUp {
-            let ceiling = exceedsRuntimeCeiling(schedule, pod, now)
-            let ended = runUntilReached(session, now)
+            let ceiling = !alwaysOn && exceedsRuntimeCeiling(schedule, pod, now)
+            let ended = !alwaysOn && runUntilReached(session, now)
 
             // Never cut off work in progress, except for the rules that exist to stop money
             // being spent: the runtime ceiling, the chosen end, and the spend limits above.
@@ -167,9 +226,10 @@ public enum Scheduler {
             if ceiling { return Action(.stop, because: .maxRuntime) }
             if ended { return Action(.stop, because: .runUntil) }
 
-            // Nothing is idle until it can serve, and idleness runs from this pod's own start.
-            if schedule.idleStopMinutes > 0 && pod.engineReady,
-               let since = laterOf(pod.startedAt, pod.lastRequestAt) {
+            // Nothing is idle until it can serve. Idleness runs from this pod's own start, and not
+            // from before the window a pod was made ready for.
+            if !alwaysOn, schedule.idleStopMinutes > 0 && pod.engineReady,
+               let since = [pod.startedAt, pod.lastRequestAt, pod.readyAt, window?.startsAt].compactMap({ $0 }).max() {
                 let idleMinutes = now.timeIntervalSince(since) / 60
                 if idleMinutes >= Double(schedule.idleStopMinutes) {
                     return Action(.stop, because: .idleTimeout)
@@ -182,18 +242,23 @@ public enum Scheduler {
         // Below the limits and runtime rules on purpose: a pause never keeps a pod alive past them.
         if pod.paused { return Action(.nothing, because: .paused) }
 
-        let wanted = isInsideWindow(schedule, now: now)
-
-        if wanted && !isUp {
+        if let window, !isUp {
             // Stopped for idleness inside this very window: stay down until the next window or
             // a request. Restarting here would undo the saving the idle rule just made.
-            if stoppedIdleInThisWindow(schedule, pod, now) {
+            if stoppedIdle(in: window, pod) {
                 return Action(.nothing, because: .idleUntilRequested)
+            }
+            if let held = pod.heldAt, held >= window.opensAt { return Action(.nothing, because: .held) }
+            if let tried = pod.scheduleTriedAt, tried >= window.opensAt {
+                if (pod.scheduledStarts ?? 0) >= maxScheduledStarts { return Action(.nothing, because: .startFailed) }
+                if now.timeIntervalSince(tried) < Double(scheduleRetryMinutes) * 60 { return Action(.nothing, because: .retrySoon) }
             }
             return Action(.start, because: .insideSchedule)
         }
 
-        if !wanted && isUp {
+        if window == nil && isUp {
+            if session?.runUntil != nil { return Action(.nothing, because: .manualStart) }
+            if pod.woken == true { return Action(.nothing, because: .woken) }
             // A manual start outranks the schedule until the pod has actually been used.
             if pod.startedManually && !hasBeenUsed(pod) {
                 return Action(.nothing, because: .manualStart)
@@ -288,11 +353,10 @@ public enum Scheduler {
         return now >= end
     }
 
-    private static func stoppedIdleInThisWindow(_ schedule: Schedule, _ pod: PodState, _ now: Date) -> Bool {
+    private static func stoppedIdle(in window: ScheduleWindow, _ pod: PodState) -> Bool {
         guard let stoppedAt = pod.idleStoppedAt else { return false }
         if let last = pod.lastRequestAt, last > stoppedAt { return false }
-        guard let openedAt = windowOpenedAt(schedule, now: now) else { return false }
-        return stoppedAt >= openedAt
+        return stoppedAt >= window.opensAt
     }
 
     private static func hasBeenUsed(_ pod: PodState) -> Bool {

@@ -52,7 +52,8 @@ struct StartSheet: View {
     private func priceBody(_ q: PriceQuestion) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text("\(q.wanted?.name ?? String(localized: "The chosen card")) Is Taken").font(.title2.weight(.semibold))
-            Text(q.wanted.map { String(localized: "The card you chose costs \(Format.perHour($0.pricePerHour)). Free right now are only cards that cost more than \(Format.perHour(q.ceiling)), the most a replacement may cost without asking. ModLight has booked nothing.") }
+            Text(model_.otherCards?.allowed == false ? String(localized: "This model waits for its own card. ModLight has booked nothing. These cards may be free now:")
+                 : q.wanted.map { String(localized: "The card you chose costs \(Format.perHour($0.pricePerHour)). Free right now are only cards that cost more than \(Format.perHour(q.ceiling)), the most a replacement may cost without asking. ModLight has booked nothing.") }
                  ?? String(localized: "Free right now are only cards that cost more than \(Format.perHour(q.ceiling)). ModLight has booked nothing."))
                 .font(.callout).fixedSize(horizontal: false, vertical: true)
             Form {
@@ -69,7 +70,7 @@ struct StartSheet: View {
             }
             .formStyle(.grouped)
             if let until = q.waitsUntil {
-                Text("Or wait: ModLight tries every 30 seconds until \(Format.time(until)) for a card up to \(Format.perHour(q.ceiling)) and then starts by itself. The model's page shows the waiting; Stop Waiting ends it.")
+                Text("Or wait: ModLight tries every 30 seconds until \(Format.time(until)) for \(model_.otherCards?.allowed == false ? String(localized: "this card") : String(localized: "a card up to \(Format.perHour(q.ceiling))")) and then starts by itself. The model's page shows the waiting; Stop Waiting ends it.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
             HStack {
@@ -128,7 +129,14 @@ struct StartSheet: View {
                 }
                 LabeledContent("Stops at", value: Format.time(end))
                 if let cost = model.maximumCost(of: model_, until: end) {
-                    LabeledContent("Costs at most", value: Format.money(cost))
+                    LabeledContent("Costs at most") {
+                        VStack(alignment: .trailing, spacing: 2) {
+                            Text(Format.money(cost))
+                            if let other = model.maximumCostOnOtherCard(of: model_, until: end) {
+                                Text("on another card up to \(Format.money(other))").font(.caption)
+                            }
+                        }
+                    }
                 }
                 if let gb = model.keptDiskGB(model_) {
                     LabeledContent("Afterwards, while stopped", value: String(localized: "\(Format.keptDisk(gb: gb)) for the disk"))

@@ -2,7 +2,7 @@ import { generateToken } from '../crypto.ts'
 import { hostingOf, iso, isPod, type ModelProvider, type ModelRun, parseDate, type ModlightModel, podStatus, type PodTelemetry, podTelemetry, type PricedChoice, type ServerSettings } from '../model.ts'
 import { allows, dataCenterIds, needsPlacementCheck, StoragePricing } from '../rules/hosting.ts'
 import * as podPlan from '../rules/podPlan.ts'
-import { admitWake, decide, type Spend } from '../rules/scheduler.ts'
+import { admitWake, decide, scheduleWindow, type Spend } from '../rules/scheduler.ts'
 import { engineFailureReason, GatewayFailure, looksDegenerate, summarizeEngineLog } from '../gateway/shape.ts'
 import { type AccountBalance, createWithFallback, NoCapacityError, RunpodClient, RunpodError } from '../runpod/client.ts'
 import { mayBeAvailable, type Pod, pricePerHour } from '../runpod/types.ts'
@@ -69,6 +69,10 @@ interface WatchdogStatus { engineAlive?: boolean; engineExitCode?: number; engin
 
 /** How long a start that a request woke waits for a busy machine's card. */
 const WOKEN_WAIT_FOR_CARD_MS = 30 * 60_000
+/** Stops after which the schedule leaves a model off until its next window. */
+const HOLDS: ReadonlySet<string> = new Set(['manual', 'run-until', 'max-runtime', 'app-quit'])
+/** Failures that only mean: no card of that kind or price now. */
+const NO_CARD: ReadonlySet<string> = new Set(['noCapacity', 'cardTooExpensive', 'noSuitableCard'])
 /** A start waiting for a card: to resume a pod, or a new pod within a price. */
 type WaitingForCard = NonNullable<ModelRun['waitingForCard']>
 
@@ -454,18 +458,20 @@ export class PodManager {
   }
 
   /** Starts (or resumes) a model's pod. Returns once RunPod has accepted it. `newPod`: the user
-   * chose a new card for a pod whose machine is busy; only then is a stopped pod deleted. */
+   * chose a new card for a pod whose machine is busy; only then, or when the model may move to
+   * another card by itself (`otherCards`), is a stopped pod deleted. `windowEnd`: the schedule
+   * starts it, and looks for a card until then. */
   start(id: string, runUntil: Date | null, manual = true, newPod = false, maxPricePerHour: number | null = null,
-    retrying: WaitingForCard | null = null): Promise<void> {
+    retrying: WaitingForCard | null = null, windowEnd: Date | null = null): Promise<void> {
     const running = this.starts.get(id)
     if (running) return running
-    const task = this.performStart(id, runUntil, manual, newPod, maxPricePerHour, retrying).finally(() => this.starts.delete(id))
+    const task = this.performStart(id, runUntil, manual, newPod, maxPricePerHour, retrying, windowEnd).finally(() => this.starts.delete(id))
     this.starts.set(id, task)
     return task
   }
 
   private async performStart(id: string, runUntil: Date | null, manual: boolean, newPod: boolean,
-    maxPricePerHour: number | null, retrying: WaitingForCard | null): Promise<void> {
+    maxPricePerHour: number | null, retrying: WaitingForCard | null, windowEnd: Date | null): Promise<void> {
     const model = this.store.model(id)
     if (!model) throw new GatewayFailure({ kind: 'unknownModel' })
     // An API model is always ready: there is nothing to start.
@@ -504,6 +510,7 @@ export class PodManager {
           this.store.updateRun(id, (r) => {
             r.runUntil = runUntil ? iso(runUntil) : null
             r.startedManually = r.startedManually || manual
+            if (manual) r.woken = false
           })
           return
         }
@@ -512,17 +519,20 @@ export class PodManager {
         const fresh = pod.env ? podPlan.freshenedEnv(pod.env, runUntil) : null
         if (fresh) await client.updateEnv(run.podId, fresh).catch(() => {})
         const resumed = await this.resumeWaitingForHost(client, run.podId)
-        this.markStarted(id, resumed, runUntil, manual, true)
+        this.markStarted(id, resumed, runUntil, manual, true, windowEnd !== null)
         return
       } catch (error) {
         if (error instanceof RunpodError && error.isHostGpuUnavailable) {
-          // Its machine gave the card away. The pod and its disk stay: deleting them would throw
-          // away the downloaded model long before its deletion date. The server keeps trying in
-          // the background until the run's end; the user may start on a new card.
+          // Its machine gave the card away. A model that may use other cards downloads again on
+          // one of them; the old pod goes only once the new one answers.
+          if (await this.movedToOtherCard(() => this.performStart(id, runUntil, manual, true, maxPricePerHour, retrying, windowEnd), model)) return
+          // Otherwise the pod and its disk stay: deleting them would throw away the downloaded
+          // model long before its deletion date. The server keeps trying in the background until
+          // the run's end; the user may start on a new card.
           const t = this.now()
           const waiting = {
-            until: iso(runUntil ?? new Date(t.getTime() + WOKEN_WAIT_FOR_CARD_MS)),
-            runUntil: runUntil ? iso(runUntil) : null, manual, lastTryAt: iso(t),
+            until: iso(runUntil ?? windowEnd ?? new Date(t.getTime() + WOKEN_WAIT_FOR_CARD_MS)),
+            runUntil: runUntil ? iso(runUntil) : null, manual, lastTryAt: iso(t), scheduled: windowEnd !== null,
           }
           this.store.updateRun(id, (r) => { r.phase = 'stopped'; r.lastReason = 'host-busy'; r.lastMessage = null; r.waitingForCard = waiting })
           throw new GatewayFailure({ kind: 'hostBusy' })
@@ -540,7 +550,7 @@ export class PodManager {
     }
 
     try {
-      await this.createPod(id, model, client, podKey, runUntil, manual, maxPricePerHour, retrying)
+      await this.createPod(id, model, client, podKey, runUntil, manual, maxPricePerHour, retrying, windowEnd)
     } catch (error) {
       // No new pod came of it: a replaced pod is the model's pod again.
       this.putBackReplacedPod(id)
@@ -548,8 +558,20 @@ export class PodManager {
     }
   }
 
+  /** True when `start` put the model on another card; false when none within its price was free. */
+  private async movedToOtherCard(start: () => Promise<void>, model: ModlightModel): Promise<boolean> {
+    if (!model.otherCards?.allowed) return false
+    try {
+      await start()
+      return true
+    } catch (error) {
+      if (error instanceof GatewayFailure && NO_CARD.has(error.error.kind)) return false
+      throw error
+    }
+  }
+
   private async createPod(id: string, model: ModlightModel, client: RunpodClient, podKey: string, runUntil: Date | null, manual: boolean,
-    maxPricePerHour: number | null, retrying: WaitingForCard | null): Promise<void> {
+    maxPricePerHour: number | null, retrying: WaitingForCard | null, windowEnd: Date | null): Promise<void> {
     const settings = this.settings.read()
     this.store.updateRun(id, (r) => { r.phase = 'creating'; r.lastReason = null; r.lastMessage = null; r.fellBackFrom = null })
     let priced: podPlan.PriceGuard | null = null
@@ -563,8 +585,8 @@ export class PodManager {
         podKey, huggingFaceToken: this.settings.secret('huggingFaceToken'), runUntil,
         heartbeatMinutes: settings.heartbeatMinutes, dataCenterIds: dataCenterIds(hosting, catalog), namePrefix: 'modlight-srv-',
       })
-      // Fallbacks up to the price step only; pricier cards that may be free are offered.
-      const guarded = podPlan.priceGuard(choices, catalog, settings.fallbackPriceStepPercent, maxPricePerHour)
+      // Fallbacks up to the model's price, or the device's price step, only; pricier cards that may be free are offered.
+      const guarded = podPlan.priceGuard(choices, catalog, settings.fallbackPriceStepPercent, maxPricePerHour, model.otherCards ?? null)
       priced = guarded
       const byId = new Map(catalog.map((g) => [g.id, g]))
       offered = guarded.above.filter((o) => mayBeAvailable(byId.get(o.choice.gpuId)?.availability))
@@ -587,22 +609,25 @@ export class PodManager {
         r.fellBackFrom = created.attempts.filter((a) => a.outcome !== 'created').map((a) => names.get(a.choice.gpuId) ?? a.choice.gpuId)
         r.wantedPricePerHour = created.attempts[0]?.outcome !== 'created' ? (guarded.wanted?.pricePerHour ?? null) : null
       })
-      this.markStarted(id, created.pod, runUntil, manual, false)
+      this.markStarted(id, created.pod, runUntil, manual, false, windowEnd !== null)
     } catch (error) {
       if (error instanceof NoCapacityError) {
         const tried = error.attempts.map((a) => a.choice.gpuId)
         const ceiling = priced?.ceiling ?? null
         // Nothing booked. Without a replaced pod to put back, keep trying within the price until
-        // the run's end (half an hour for a woken one), as for a busy machine.
-        if (ceiling != null && (offered.length > 0 || retrying)) {
+        // the run's end (half an hour for a woken one, the window's end for the schedule), as for a
+        // busy machine.
+        const onlyOwn = maxPricePerHour == null && model.otherCards?.allowed === false
+        if (ceiling != null && (offered.length > 0 || retrying || model.otherCards || windowEnd)) {
           const canWait = !this.store.run(id).replacing
           const waiting: WaitingForCard = {
-            until: retrying?.until ?? iso(runUntil ?? new Date(this.now().getTime() + WOKEN_WAIT_FOR_CARD_MS)),
-            runUntil: runUntil ? iso(runUntil) : null, manual, lastTryAt: iso(this.now()),
+            until: retrying?.until ?? iso(runUntil ?? windowEnd ?? new Date(this.now().getTime() + WOKEN_WAIT_FOR_CARD_MS)),
+            runUntil: runUntil ? iso(runUntil) : null, manual, lastTryAt: iso(this.now()), scheduled: windowEnd !== null,
+            approved: retrying ? (retrying.approved ?? false) : maxPricePerHour != null,
             maxPricePerHour: ceiling, wanted: priced?.wanted ?? null, pricier: offered,
           }
           this.store.updateRun(id, (r) => {
-            r.phase = 'stopped'; r.lastReason = 'card-too-expensive'; r.lastMessage = tried.join(', ')
+            r.phase = 'stopped'; r.lastReason = onlyOwn ? 'card-busy' : offered.length > 0 ? 'card-too-expensive' : 'no-capacity'; r.lastMessage = tried.join(', ')
             r.waitingForCard = canWait ? waiting : null
           })
           if (offered.length === 0) throw new GatewayFailure({ kind: 'noCapacity', tried })
@@ -622,7 +647,7 @@ export class PodManager {
     }
   }
 
-  private markStarted(id: string, pod: Pod, runUntil: Date | null, manual: boolean, resumed: boolean): void {
+  private markStarted(id: string, pod: Pod, runUntil: Date | null, manual: boolean, resumed: boolean, scheduled = false): void {
     const t = iso(this.now())
     this.loadProgress.delete(id)
     this.store.updateRun(id, (r) => {
@@ -636,6 +661,10 @@ export class PodManager {
       r.engineReady = false
       r.startedManually = manual
       r.runUntil = runUntil ? iso(runUntil) : null
+      r.woken = !manual && !scheduled
+      if (scheduled) { r.scheduledStarts = (r.scheduledStarts ?? 0) + 1; r.scheduleTriedAt = t }
+      r.readyAt = null
+      r.heldAt = null
       r.idleStoppedAt = null
       r.stoppedAt = null
       r.lastRequestAt = null
@@ -660,7 +689,7 @@ export class PodManager {
     const run = this.store.run(id)
     // Stopping a start that waits for its machine's card just ends the waiting.
     if (run.waitingForCard) {
-      this.store.updateRun(id, (r) => { r.waitingForCard = null })
+      this.store.updateRun(id, (r) => { r.waitingForCard = null; if (HOLDS.has(reason)) r.heldAt = iso(this.now()) })
       if (run.phase === 'stopped' || run.phase === 'failed') return
     }
     if (!run.podId) return
@@ -720,6 +749,7 @@ export class PodManager {
       r.lastReason = reason
       r.runUntil = null
       if (reason === 'idle-timeout') r.idleStoppedAt = t
+      if (HOLDS.has(reason)) r.heldAt = t
     })
   }
 
@@ -881,10 +911,11 @@ export class PodManager {
       try {
         const pod = await client.action(run.podId, 'start')
         this.store.updateRun(id, (r) => { r.lastReason = null })
-        this.markStarted(id, pod, parseDate(waiting.runUntil), waiting.manual, true)
+        this.markStarted(id, pod, parseDate(waiting.runUntil), waiting.manual, true, waiting.scheduled ?? false)
       } catch (error) {
         if (error instanceof RunpodError && error.isHostGpuUnavailable) {
           this.store.updateRun(id, (r) => { if (r.waitingForCard) r.waitingForCard.lastTryAt = iso(t) })
+          await this.moveWaiting(id, { ...waiting, lastTryAt: iso(t) })
         } else if (error instanceof RunpodError && error.isNotFound) {
           this.store.updateRun(id, (r) => { r.waitingForCard = null; r.podId = null; r.podStatus = null; r.lastReason = 'pod-gone' })
         } else if (error instanceof RunpodError) {
@@ -898,6 +929,17 @@ export class PodManager {
     }
   }
 
+  /** Its machine is still busy: on to another card, if the model may use one. */
+  private async moveWaiting(id: string, waiting: WaitingForCard): Promise<void> {
+    const model = this.store.model(id)
+    if (!model) return
+    const end = waiting.scheduled ? parseDate(waiting.until) : null
+    const moved = await this.movedToOtherCard(
+      () => this.start(id, parseDate(waiting.runUntil), waiting.manual, true, null, waiting, end), model,
+    ).catch(() => this.store.run(id).phase === 'failed')
+    if (!moved) this.store.updateRun(id, (r) => { r.phase = 'stopped'; r.lastReason = 'host-busy'; r.lastMessage = null; r.waitingForCard = waiting })
+  }
+
   /** A new pod waiting for a card within its price: tried again every 30 seconds until its end. */
   private async retryAffordableStart(id: string, run: ModelRun, waiting: WaitingForCard, t: Date): Promise<void> {
     const until = parseDate(waiting.until)
@@ -907,10 +949,12 @@ export class PodManager {
     }
     const last = parseDate(waiting.lastTryAt)
     if (last && t.getTime() - last.getTime() < this.cardRetryMs) return
+    // The model's own rule is asked again each time; only an approved price stands for this start.
+    const price = waiting.approved || !this.store.model(id)?.otherCards ? (waiting.maxPricePerHour ?? null) : null
     try {
-      await this.start(id, parseDate(waiting.runUntil), waiting.manual, false, waiting.maxPricePerHour ?? null, waiting)
+      await this.start(id, parseDate(waiting.runUntil), waiting.manual, false, price, waiting, waiting.scheduled ? until : null)
     } catch (error) {
-      if (error instanceof GatewayFailure && (error.error.kind === 'cardTooExpensive' || error.error.kind === 'noCapacity')) return
+      if (error instanceof GatewayFailure && NO_CARD.has(error.error.kind)) return
       // RunPod unreachable or refused: keep waiting unless the start ended it.
       const now = this.store.run(id)
       if (!now.waitingForCard && now.phase !== 'failed') {
@@ -1039,6 +1083,7 @@ export class PodManager {
       const before = r.phase
       // A status RunPod added since: keep the last known one rather than guess.
       if (podStatus.safeParse(pod.status).success) r.podStatus = pod.status
+      if (ready && !r.engineReady) r.readyAt = t
       r.engineReady = ready
       r.lastHeartbeatAt = heartbeatAt ?? null
       if (pod.dataCenterId) r.dataCenterId = pod.dataCenterId
@@ -1051,6 +1096,7 @@ export class PodManager {
           // Stopped by something other than Modlight: most likely the pod's own watchdog.
           if (wasRunning && before !== 'stopping' && !r.stoppedAt) {
             r.stoppedAt = t
+            r.heldAt = t
             r.lastReason = r.lastReason ?? 'stopped-outside'
           }
           break
@@ -1066,7 +1112,7 @@ export class PodManager {
     this.account(id, run)
     this.loadProgress.delete(id)
     this.samples.delete(id)
-    this.store.updateRun(id, (r) => { r.podId = null; r.podStatus = null; r.engineReady = false; r.phase = 'stopped'; r.lastReason = 'pod-gone' })
+    this.store.updateRun(id, (r) => { r.podId = null; r.podStatus = null; r.engineReady = false; r.phase = 'stopped'; r.lastReason = 'pod-gone'; if (run.podStatus === 'RUNNING') r.heldAt = iso(this.now()) })
     this.putBackReplacedPod(id)
   }
 
@@ -1107,15 +1153,30 @@ export class PodManager {
   private async applyRules(id: string): Promise<void> {
     const model = this.store.model(id)
     if (!model) return
+    const now = this.now()
+    const window = scheduleWindow(model.schedule, now)
+    // Available throughout: an end chosen for before the window's would only stop the pod in it. The
+    // next heartbeat tells the pod's own deadline.
+    const end = parseDate(this.store.run(id).runUntil)
+    if (window && model.schedule.alwaysOn && end && end < window.closesAt) this.store.updateRun(id, (r) => { r.runUntil = null })
     const run = this.store.run(id)
     const action = decide(model.schedule, {
       status: run.podId ? (run.podStatus ?? null) : null,
       startedAt: parseDate(run.startedAt), lastRequestAt: parseDate(run.lastRequestAt), engineReady: run.engineReady,
       inFlightRequests: this.requestsInFlight(id), startedManually: run.startedManually,
       idleStoppedAt: parseDate(run.idleStoppedAt), paused: false,
-    }, this.spend(), { runUntil: parseDate(run.runUntil) }, this.now())
+      readyAt: parseDate(run.readyAt), heldAt: parseDate(run.heldAt), woken: run.woken ?? false,
+      scheduledStarts: run.scheduledStarts ?? 0, scheduleTriedAt: parseDate(run.scheduleTriedAt),
+    }, this.spend(), { runUntil: parseDate(run.runUntil) }, now)
     if (action.do === 'stop') await this.stop(id, action.because).catch((e) => this.log(`stop ${id} failed: ${e}`))
-    if (action.do === 'start') await this.start(id, null, false).catch((e) => this.log(`start ${id} failed: ${e}`))
+    // Waiting for a card already, or a spending limit would refuse it.
+    if (action.do !== 'start' || !window || run.waitingForCard || !admitWake(this.spend()).admit) return
+    const tried = parseDate(run.scheduleTriedAt)
+    this.store.updateRun(id, (r) => {
+      if (!tried || tried < window.opensAt) r.scheduledStarts = 0
+      r.scheduleTriedAt = iso(now)
+    })
+    await this.start(id, null, false, false, null, null, window.closesAt).catch((e) => this.log(`start ${id} failed: ${e}`))
   }
 
   private async deleteLongStopped(): Promise<void> {

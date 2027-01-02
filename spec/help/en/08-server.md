@@ -46,15 +46,15 @@ The server pays for its pods with its own RunPod key and for its ready models wi
 
 Agents that used a model through this Mac connect to the server after the model moved there.
 
-Agents talk to the server with a key of their own, not this Mac's. Under "Agents", choose a model on the server and then "Create Key…", ideally one per agent or computer. A key can be limited to some models. It is shown only right after it is created; copy it then, because the server keeps only a fingerprint.
+Agents talk to the server with a key of their own, not this Mac's. Under "Agents", choose a model on the server and then the key in step 3, or create a new one there, ideally one per agent or computer. A key can be limited to some models. The server stores only a fingerprint. This Mac remembers the keys you create or enter on it in its keychain; more under "Connect Your Agent".
 
-The finished text below then contains the new key. The shell functions are named after the server, for a server named "Office" `claude-modlight-office`, so they sit beside the ones for this Mac.
+The finished text below then contains the chosen key. The shell functions are named after the server, for a server named "Office" `claude-modlight-office`, so they sit beside the ones for this Mac.
 
 ![Connecting an agent to a server](screenshots/en/server-connection.png)
 
 ## While the Mac is off
 
-The server stops pods by the same rules as the Mac: at the end of "runs until", after idling, at the spending limits. A stopped model starts by itself when an agent asks for it, as long as the limits allow it.
+The server stops pods by the same rules as the Mac: at the end of "runs until", after idling, at the spending limits. A stopped model starts by itself when an agent asks for it, as long as the limits allow it. With a schedule (see "Costs and Safety") it is ready before the first request.
 
 If the server goes down, each of its pods stops itself after the configured time (15 minutes by default). The server only acts on pods it created itself. This Mac's pods and other pods in your RunPod account are left alone.
 

@@ -59,7 +59,8 @@ enum SpecRuntime {
         case "priceGuard":
             let g = PodPlan.priceGuard(choices: try decode([GPUChoice].self, input["choices"]), catalog: try catalog(input["catalog"]),
                                        stepPercent: try decode(Int.self, input["stepPercent"]),
-                                       maxPricePerHour: try decode(Double?.self, input["maxPricePerHour"]))
+                                       maxPricePerHour: try decode(Double?.self, input["maxPricePerHour"]),
+                                       otherCards: try decode(OtherCards?.self, input["otherCards"]))
             got = ["wanted": try g.wanted.map { try json($0) } ?? NSNull(), "ceiling": g.ceiling as Any? ?? NSNull(),
                    "within": try json(g.within), "above": try json(g.above)]
         case "podRequest":

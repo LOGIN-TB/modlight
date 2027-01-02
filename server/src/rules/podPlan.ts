@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { engineOf, type GPUChoice, type HostingPolicy, type InferenceEngine, type ModlightModel, type PricedChoice, ANYWHERE } from '../model.ts'
+import { engineOf, type GPUChoice, type HostingPolicy, type InferenceEngine, type ModlightModel, type OtherCards, type PricedChoice, ANYWHERE } from '../model.ts'
 import type { CreatePodRequest, GPUType } from '../runpod/types.ts'
 import { pricePerHour } from '../runpod/types.ts'
 import { sameChoice } from '../runpod/types.ts'
@@ -104,8 +104,13 @@ export const storagePerHour = (model: ModlightModel): number =>
 
 export const proxyURL = (podId: string, port: number): string => `https://${podId}-${port}.proxy.runpod.net`
 
-/** The fallback order for a start: the user's card first, then the suggestion for the goal. */
-export function choices(model: ModlightModel, catalog: GPUType[], hosting: HostingPolicy = ANYWHERE, limit = 6): GPUChoice[] {
+/**
+ * The fallback order for a start: the user's card first, then the suggestion for the goal. With a
+ * price of its own for other cards the model gets more of them, so that one within it is not missed;
+ * "only this card" gives none when the hosting rules exclude that card.
+ */
+export function choices(model: ModlightModel, catalog: GPUType[], hosting: HostingPolicy = ANYWHERE,
+  limit = model.otherCards?.allowed ? 12 : 6): GPUChoice[] {
   const ordered = options(model, catalog, model.goal, { context: model.contextTokens, concurrency: model.concurrency, hosting })
     .map((o) => o.choice)
   const preferred = model.preferredGPU
@@ -113,7 +118,7 @@ export function choices(model: ModlightModel, catalog: GPUType[], hosting: Hosti
     const rest = ordered.filter((c) => !sameChoice(c, preferred))
     return [preferred, ...rest].slice(0, limit)
   }
-  return ordered.slice(0, limit)
+  return preferred && model.otherCards?.allowed === false ? [] : ordered.slice(0, limit)
 }
 
 /** The cards a start may book without asking, and the pricier ones it may only offer. */
@@ -134,9 +139,11 @@ const round3 = (value: number): number => Math.round(value * 1000) / 1000
  * The cards of a start split by price. The first choice sets the reference; a fallback may cost up
  * to `stepPercent` more, or up to `maxPricePerHour` when the user approved a pricier card. Prices
  * are per hour for the whole pod. A card without a price counts as too expensive; without a
- * reference price and no maximum, nothing is held back. Port of PodPlan.priceGuard.
+ * reference price and no maximum, nothing is held back. The model's own rule (`otherCards`) replaces
+ * the step: only the first choice, or any card up to its price. Port of PodPlan.priceGuard.
  */
-export function priceGuard(choices: GPUChoice[], catalog: GPUType[], stepPercent: number, maxPricePerHour: number | null = null): PriceGuard {
+export function priceGuard(choices: GPUChoice[], catalog: GPUType[], stepPercent: number, maxPricePerHour: number | null = null,
+  otherCards: OtherCards | null = null): PriceGuard {
   const cards = new Map(catalog.map((g) => [g.id, g]))
   const priced = (choice: GPUChoice): PricedChoice | null => {
     const card = cards.get(choice.gpuId)
@@ -147,7 +154,12 @@ export function priceGuard(choices: GPUChoice[], catalog: GPUType[], stepPercent
   const first = choices[0]
   if (!first) return { wanted: null, ceiling: null, within: [], above: [] }
   const wanted = priced(first)
-  const ceiling = maxPricePerHour ?? (wanted ? round3(wanted.pricePerHour * (1 + Math.max(0, stepPercent) / 100)) : null)
+  const byPrice = (a: PricedChoice, b: PricedChoice): number => a.pricePerHour - b.pricePerHour
+  if (maxPricePerHour == null && otherCards?.allowed === false) {
+    const others = choices.slice(1).map(priced).filter((c) => c !== null)
+    return { wanted, ceiling: wanted?.pricePerHour ?? null, within: [first], above: others.sort(byPrice) }
+  }
+  const ceiling = maxPricePerHour ?? otherCards?.maxPricePerHour ?? (wanted ? round3(wanted.pricePerHour * (1 + Math.max(0, stepPercent) / 100)) : null)
   if (ceiling == null) return { wanted, ceiling: null, within: choices, above: [] }
   const within: GPUChoice[] = []
   const above: PricedChoice[] = []
@@ -156,6 +168,6 @@ export function priceGuard(choices: GPUChoice[], catalog: GPUType[], stepPercent
     if (item && item.pricePerHour <= ceiling + 1e-9) within.push(choice)
     else if (item) above.push(item)
   }
-  above.sort((a, b) => a.pricePerHour - b.pricePerHour)
+  above.sort(byPrice)
   return { wanted, ceiling, within, above }
 }

@@ -24,13 +24,20 @@ The speed is an estimate from the card's memory bandwidth, and usually below wha
 
 ## When the card is taken
 
-Free cards are scarce at RunPod and change within seconds. If your card is taken when you start, ModLight tries the next ones from the suggestion list, as long as they hold the configured context. The model then shows which card it got, and in orange when it costs more than yours.
+Free cards are scarce at RunPod and change within seconds. You decide for each model what happens then, when you add it or under "Edit…":
 
-A replacement may cost at most 50 % more than your card; set this under "Devices" at the device → RunPod → "Another card may cost more by". Above that ModLight books nothing:
+- **"Wait for this card only":** ModLight tries every 30 seconds until the card is free and takes no other.
+- **"Use another card, up to a price":** ModLight tries your card first, then the next suitable ones up to that price per hour. Which ones those are right now, and what they cost, is listed below. The preset is half more than your card costs.
 
-- **Started by hand:** the start window says your card is taken and lists the free, pricier cards with their price and how much more they cost. Start on one of them, or let ModLight wait.
-- **Waiting:** ModLight tries every 30 seconds until the run's end for a card within the price and then starts by itself. The model's page shows "Waiting for a Card" and the cheapest free card, which you can still choose. "Stop Waiting" ends it.
-- **Woken by an agent, or started by a server:** nobody can be asked, so ModLight waits for half an hour without booking the pricier card. The agent gets an error that says why.
+This also holds when an agent wakes the model or a schedule starts it. The model then shows which card it got, in orange when it costs more than yours. Spending limits apply regardless.
+
+If no allowed card is free, ModLight books nothing:
+
+- **Started by hand:** the start window lists the cards that may be free, with their price and how much more they cost. Start on one of them, or let ModLight wait.
+- **Waiting:** ModLight keeps trying until the end of the run or the schedule and then starts by itself. The model's page shows "Waiting for a Card". "Stop Waiting" ends it.
+- **Woken by an agent:** ModLight waits for half an hour. The agent gets an error that says why.
+
+Models from an older version keep the earlier rule until you edit them: a replacement may cost at most as much more as set under "Devices" at the device → RunPod → "Another card may cost more by", 50 % at first.
 
 ![The start asks before a pricier card](screenshots/en/start-price.png)
 

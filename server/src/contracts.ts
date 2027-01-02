@@ -129,6 +129,7 @@ export function openapi(): object {
             id: { type: 'string' }, name: { type: 'string' }, createdAt: { type: 'string' }, lastUsedAt: { type: ['string', 'null'] },
             revokedAt: { type: ['string', 'null'] }, models: { type: ['array', 'null'], items: { type: 'string', format: 'uuid' } },
             token: { type: 'string', description: 'Only in the answer to POST /admin/client-tokens.' },
+            fingerprint: { type: 'string', description: 'The first 12 hex digits of the SHA-256 of the key (0.18), to recognise a key entered again.' },
           },
         },
         Cloud: { ...schema(cloudInfo), description: 'ModLight Cloud (0.15): the address under modlight.cloud this server is reachable at through its own tunnel, the subscription status from the last report, and the tunnel.' },

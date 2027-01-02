@@ -1,3 +1,5 @@
+import { FINGERPRINT_LENGTH } from '../src/auth/tokens.ts'
+import { sha256 } from '../src/crypto.ts'
 import { strict as assert } from 'node:assert'
 import { randomBytes } from 'node:crypto'
 import { createServer, type IncomingMessage, type Server as HttpServer, type ServerResponse } from 'node:http'
@@ -211,6 +213,7 @@ describe('Modlight server', () => {
 
   beforeEach(async () => {
     runpod.requests = []
+    runpod.hostBusyFor = 0
     runpod.pods.clear()
     runpod.createScript = []
     runpod.taken = new Set()
@@ -241,6 +244,14 @@ describe('Modlight server', () => {
     const response = await admin('POST', '/admin/client-tokens', { name: 'agent', models })
     return response.json().token
   }
+
+  test('the list shows the start of each key\'s hash, by which an app recognises a key, and never the key', async () => {
+    assert.equal(sha256('ml-example').slice(0, FINGERPRINT_LENGTH), 'c26b957bf2c5') // As in AccessKeysTests.swift.
+    const client = await clientToken()
+    const answer = await admin('GET', '/admin/client-tokens')
+    assert.ok(answer.json().some((t: { fingerprint: string }) => t.fingerprint === sha256(client).slice(0, 12)))
+    assert.ok(!answer.body.includes(client) && !answer.body.includes(sha256(client)))
+  })
 
   test('a pairing code works once, survives wrong guesses up to the limit, and keys stay apart', async () => {
     const code = s.pairing.issue().code
@@ -594,6 +605,143 @@ describe('Modlight server', () => {
     assert.equal(run.gpu?.gpuId, 'NVIDIA RTX A6000')
     assert.equal(run.waitingForCard ?? null, null)
     assert.equal(runpod.pods.size, 1)
+  })
+
+  const A6000 = { preferredGPU: { gpuId: 'NVIDIA RTX A6000', cloud: 'COMMUNITY', count: 2 } }
+
+  test('"only this card" books no other, and waits although cheaper ones are free', async () => {
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { ...A6000, otherCards: { allowed: false } }))
+    runpod.taken = new Set(['NVIDIA RTX A6000'])
+    const until = new Date(Date.now() + 3_600_000).toISOString()
+    assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, { until })).json().error.code, 'card_too_expensive')
+    let run = s.store.run(MODEL_ID)
+    assert.equal(run.lastReason, 'card-busy')
+    assert.equal(Math.trunc(Date.parse(run.waitingForCard!.until) / 1000), Math.trunc(Date.parse(until) / 1000))
+    await s.manager.tick()
+    assert.equal(runpod.pods.size, 0, 'the retry keeps to the rule too')
+    runpod.taken = new Set()
+    await s.manager.tick()
+    run = s.store.run(MODEL_ID)
+    assert.equal(run.gpu?.gpuId, 'NVIDIA RTX A6000')
+    assert.equal(run.startedManually, true)
+  })
+
+  test('another card up to the model\'s own price is booked, whatever the device\'s price step says', async () => {
+    await admin('PATCH', '/admin/settings', { fallbackPriceStepPercent: 0 })
+    runpod.taken = new Set(['NVIDIA RTX A6000'])
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { ...A6000, otherCards: { allowed: true, maxPricePerHour: 2.5 } }))
+    assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, {})).statusCode, 200)
+    const run = s.store.run(MODEL_ID)
+    assert.notEqual(run.gpu?.gpuId, 'NVIDIA RTX A6000')
+    assert.ok(run.pricePerHour! <= 2.5 && run.wantedPricePerHour === 0.66)
+  })
+
+  test('a model that may use other cards leaves a busy machine for one, and keeps the old pod until the new one answers', async () => {
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { keepDisk: true, otherCards: { allowed: true, maxPricePerHour: 2.5 } }))
+    await admin('POST', `/admin/models/${MODEL_ID}/start`, {})
+    await admin('POST', `/admin/models/${MODEL_ID}/stop`)
+    const podId = s.store.run(MODEL_ID).podId!
+
+    // No card anywhere: it waits with its old pod.
+    runpod.hostBusyFor = 1000
+    runpod.taken = new Set(runpod.catalog.gpus.map((g) => g.id))
+    assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, {})).json().error.code, 'host_busy')
+    await s.manager.tick()
+    let run = s.store.run(MODEL_ID)
+    assert.equal(run.podId, podId)
+    assert.equal(run.lastReason, 'host-busy')
+    assert.ok(run.waitingForCard && !run.replacing)
+
+    // One elsewhere comes free: it moves there.
+    runpod.taken = new Set()
+    pod.loading = true
+    await s.manager.tick()
+    run = s.store.run(MODEL_ID)
+    assert.notEqual(run.podId, podId)
+    assert.equal(run.replacing?.podId, podId)
+    assert.ok(runpod.pods.has(podId) && !run.waitingForCard)
+    pod.loading = false
+    await s.manager.refresh(MODEL_ID)
+    assert.ok(!runpod.pods.has(podId), 'the new one answered: the old pod is gone')
+  })
+
+  describe('schedule', () => {
+    /** A window around now in UTC, from `before` minutes ago to `after` minutes ahead. */
+    const around = (before: number, after: number, more: object = {}) => {
+      const at = (minutes: number) => new Date(Date.now() + minutes * 60_000).toISOString().slice(11, 16)
+      return { schedule: { enabled: true, timezone: 'UTC', weekdays: [0, 1, 2, 3, 4, 5, 6], startAt: at(-before), stopAt: at(after),
+        idleStopMinutes: 30, maxRuntimeHours: 12, ...more } }
+    }
+    const put = (more: object) => admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { keepDisk: true, ...more }))
+    const back = (field: string, minutes: number) => s.store.updateRun(MODEL_ID, (r) => {
+      Object.assign(r, { [field]: new Date(Date.now() - minutes * 60_000).toISOString() })
+    })
+
+    test('it starts ahead of the window, stays off when stopped by hand, and a request wakes it again', async () => {
+      await put(around(-20, 120, { alwaysOn: true, leadMinutes: 30 }))
+      await s.manager.tick()
+      let run = s.store.run(MODEL_ID)
+      assert.equal(run.podStatus, 'RUNNING')
+      assert.deepEqual([run.startedManually, run.woken, run.scheduledStarts], [false, false, 1])
+      await admin('POST', `/admin/models/${MODEL_ID}/stop`)
+      back('scheduleTriedAt', 6)
+      await s.manager.tick()
+      run = s.store.run(MODEL_ID)
+      assert.deepEqual([run.phase, run.lastReason], ['stopped', 'manual'])
+      const client = await clientToken()
+      await s.app.inject({ method: 'POST', url: '/v1/chat/completions', headers: { authorization: `Bearer ${client}` },
+        payload: { model: 'coder', messages: [{ role: 'user', content: 'hi' }] } })
+      assert.equal(s.store.run(MODEL_ID).phase, 'ready')
+      assert.equal(s.store.run(MODEL_ID).woken, true)
+    })
+
+    test('available throughout: neither idle time nor an earlier end stops it inside the window', async () => {
+      await put(around(200, 120, { alwaysOn: true }))
+      await admin('POST', `/admin/models/${MODEL_ID}/start`, { until: new Date(Date.now() + 60_000).toISOString() })
+      await s.manager.tick()
+      assert.equal(s.store.run(MODEL_ID).runUntil ?? null, null, 'the end is the window\'s')
+      for (const field of ['startedAt', 'readyAt']) back(field, 190)
+      await s.manager.tick()
+      assert.equal(s.store.run(MODEL_ID).phase, 'ready')
+      await put(around(200, 120))
+      await s.manager.tick()
+      assert.equal(s.store.run(MODEL_ID).lastReason, 'idle-timeout')
+    })
+
+    test('no card: it waits for one until the window ends', async () => {
+      runpod.taken = new Set(runpod.catalog.gpus.map((g) => g.id))
+      await put({ ...around(10, 120), otherCards: { allowed: true, maxPricePerHour: 2.5 } })
+      await s.manager.tick()
+      const waiting = s.store.run(MODEL_ID).waitingForCard
+      assert.equal(s.store.run(MODEL_ID).lastReason, 'no-capacity')
+      assert.ok(Math.abs(Date.parse(waiting!.until) - Date.now() - 120 * 60_000) < 120_000)
+      runpod.taken = new Set()
+      await s.manager.tick()
+      assert.equal(s.store.run(MODEL_ID).podStatus, 'RUNNING')
+      assert.equal(s.store.run(MODEL_ID).woken, false, 'still the schedule\'s start')
+    })
+
+    test('pods that fail are not booked all day: three per window, five minutes apart', async () => {
+      await put(around(60, 120))
+      pod.engineAlive = false
+      const creates = () => runpod.requests.filter((r) => r.method === 'POST' && (r.path === '/v2/pods' || r.body?.action === 'start')).length
+      for (let i = 1; i <= 5; i++) {
+        await s.manager.tick()
+        await s.manager.tick()
+        assert.equal(creates(), Math.min(i, 3), 'one start per attempt')
+        back('scheduleTriedAt', 6)
+      }
+      assert.equal(s.store.run(MODEL_ID).phase, 'failed')
+    })
+
+    test('a spending limit keeps the schedule from starting', async () => {
+      await put(around(10, 120))
+      await admin('PATCH', '/admin/settings', { timezone: 'UTC' })
+      s.store.addSpend(new Date().toISOString().slice(0, 10), 50)
+      await s.manager.tick()
+      assert.equal(runpod.pods.size, 0)
+      assert.equal(s.store.run(MODEL_ID).scheduleTriedAt ?? null, null)
+    })
   })
 
   test('a busy machine keeps the stopped pod and its disk; only a chosen new card replaces it', async () => {

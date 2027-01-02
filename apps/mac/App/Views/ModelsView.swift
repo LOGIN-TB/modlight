@@ -95,6 +95,7 @@ struct ModelDetailView: View {
 
     private var run: ModelRun { model.run(item.id) }
     private var source: Source { model.source(of: item.id) }
+    private var waitsForOwnCard: Bool { run.lastReason == "card-busy" }
     private var isIdle: Bool { run.phase == .stopped || run.phase == .failed }
 
     var body: some View {
@@ -130,7 +131,10 @@ struct ModelDetailView: View {
                 if let waiting = run.waitingForCard {
                     HStack(spacing: 10) {
                         ProgressView().controlSize(.small)
-                        if let ceiling = waiting.maxPricePerHour {
+                        if waitsForOwnCard, let wanted = waiting.wanted {
+                            Text("\(wanted.name) (\(Format.perHour(wanted.pricePerHour))) is taken. ModLight tries every 30 seconds until \(Format.time(waiting.until)) and starts once it is free.")
+                                .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+                        } else if let ceiling = waiting.maxPricePerHour {
                             Text(waiting.wanted.map { String(localized: "\($0.name) (\(Format.perHour($0.pricePerHour))) is taken. ModLight tries every 30 seconds until \(Format.time(waiting.until)) for a card up to \(Format.perHour(ceiling)) and then starts by itself.") }
                                  ?? String(localized: "ModLight tries every 30 seconds until \(Format.time(waiting.until)) for a card up to \(Format.perHour(ceiling)) and then starts by itself."))
                                 .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -144,7 +148,8 @@ struct ModelDetailView: View {
                     if waiting.maxPricePerHour != nil, let cheapest = waiting.pricier?.first {
                         HStack {
                             Button("Start on \(cheapest.name) for \(Format.perHour(cheapest.pricePerHour))…") { pricierStart = cheapest }
-                            Text("Free right now, at a higher price.").font(.caption).foregroundStyle(.secondary)
+                            Text(cheapest.pricePerHour > waiting.wanted?.pricePerHour ?? 0 ? "Free right now, at a higher price." : "Free right now.")
+                                .font(.caption).foregroundStyle(.secondary)
                         }
                         .confirmationDialog("Start \(item.name) on \(cheapest.name)?", isPresented: Binding(
                             get: { pricierStart != nil }, set: { if !$0 { pricierStart = nil } })) {
@@ -200,16 +205,22 @@ struct ModelDetailView: View {
             }
 
             Section("Costs") {
-                if let price = run.pricePerHour ?? item.expectedPricePerHour {
+                if let price = model.hourlyPrice(of: item) {
                     LabeledContent("While it runs", value: Describe.price(gpu: price, storage: run.storagePerHour ?? PodPlan.storagePerHour(for: item)))
                 }
                 LabeledContent("While stopped") {
                     if let gb = model.keptDiskGB(item) { Text("\(Format.keptDisk(gb: gb)) for the kept disk") } else { Text("nothing") }
                 }
                 LabeledContent("Stops when idle for", value: "\(item.schedule.idleStopMinutes) min")
+                if let rule = item.otherCards {
+                    LabeledContent("If the card is taken", value: rule.allowed
+                        ? String(localized: "another card up to \(Format.perHour(rule.maxPricePerHour ?? 0))") : String(localized: "wait for it"))
+                }
                 if let end = run.runUntil, !isIdle { LabeledContent("Runs until", value: Format.time(end)) }
                 if !model.servers.isEmpty { LabeledContent("Runs on", value: model.name(of: source)) }
             }
+
+            if run.managedBy == nil { ScheduleSection(item: item, run: run) }
 
             TechnicalDetailsToggle(isOn: $showsDetails)
             if showsDetails {

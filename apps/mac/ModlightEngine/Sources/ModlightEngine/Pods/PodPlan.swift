@@ -121,8 +121,10 @@ public enum PodPlan {
     /// without asking: that is how a 0.79 $/h start once ended on a card for 7.99 $/h.
     /// Prices are per hour for the whole pod (price × cards). A card without a price counts as
     /// too expensive; without a reference price and no maximum, nothing is held back.
+    /// The model's own rule (`otherCards`) replaces the step: only the first choice, or any card up
+    /// to its price.
     public static func priceGuard(choices: [GPUChoice], catalog: [RunpodGPUType], stepPercent: Int,
-                                  maxPricePerHour: Double? = nil) -> PriceGuard {
+                                  maxPricePerHour: Double? = nil, otherCards: OtherCards? = nil) -> PriceGuard {
         let cards = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
         func priced(_ choice: GPUChoice) -> PricedChoice? {
             guard let card = cards[choice.gpuId], let price = card.pricePerHour(in: choice.cloud) else { return nil }
@@ -131,7 +133,11 @@ public enum PodPlan {
         }
         guard let first = choices.first else { return PriceGuard(wanted: nil, ceiling: nil, within: [], above: []) }
         let wanted = priced(first)
-        let ceiling = maxPricePerHour ?? wanted.map { ($0.pricePerHour * (1 + Double(max(0, stepPercent)) / 100) * 1000).rounded() / 1000 }
+        if maxPricePerHour == nil, otherCards?.allowed == false {
+            return PriceGuard(wanted: wanted, ceiling: wanted?.pricePerHour, within: [first],
+                              above: choices.dropFirst().compactMap(priced).sorted { $0.pricePerHour < $1.pricePerHour })
+        }
+        let ceiling = maxPricePerHour ?? otherCards?.maxPricePerHour ?? wanted.map { ($0.pricePerHour * (1 + Double(max(0, stepPercent)) / 100) * 1000).rounded() / 1000 }
         guard let ceiling else { return PriceGuard(wanted: wanted, ceiling: nil, within: choices, above: []) }
         var within: [GPUChoice] = []
         var above: [PricedChoice] = []
@@ -149,15 +155,20 @@ public enum PodPlan {
 
     /// The fallback order for a start: the user's card first, then the suggestion for the goal.
     /// Every fallback holds the configured context (vLLM refuses to start otherwise, after the
-    /// download) and obeys the hosting rules.
+    /// download) and obeys the hosting rules. With a price of its own for other cards the model gets
+    /// more of them, so that one within it is not missed; "only this card" gives none when the
+    /// hosting rules exclude that card.
     public static func choices(for model: ModlightModel, catalog: [RunpodGPUType], hosting: HostingPolicy = .anywhere,
-                               limit: Int = 6) -> [GPUChoice] {
+                               limit: Int? = nil) -> [GPUChoice] {
+        let limit = limit ?? (model.otherCards?.allowed == true ? 12 : 6)
         var ordered = GPUSuggestion.options(for: model.info, catalog: catalog, goal: model.goal,
                                             context: model.contextTokens, concurrency: model.concurrency,
                                             hosting: hosting).map(\.choice)
         if let preferred = model.preferredGPU, hosting.clouds.contains(preferred.cloud) {
             ordered.removeAll { $0 == preferred }
             ordered.insert(preferred, at: 0)
+        } else if model.preferredGPU != nil, model.otherCards?.allowed == false {
+            return []
         }
         return Array(ordered.prefix(limit))
     }

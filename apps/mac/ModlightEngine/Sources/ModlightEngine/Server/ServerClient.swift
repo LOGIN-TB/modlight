@@ -295,7 +295,17 @@ public struct ClientToken: Codable, Sendable, Equatable, Identifiable {
     public var revokedAt: Date?
     /// Model ids this key may use; nil means every model.
     public var models: [UUID]?
+    /// Only in the answer to creating it, and for keys this Mac knows (`AccessKeys`).
     public var token: String?
+    /// Recognises a key entered again (`AccessKeys.match`); nil from a server before 0.18.
+    public var fingerprint: String?
+
+    public init(id: String, name: String, models: [UUID]? = nil, token: String? = nil) {
+        self.id = id
+        self.name = name
+        self.models = models
+        self.token = token
+    }
 }
 
 public struct PairedDevice: Codable, Sendable, Equatable, Identifiable {

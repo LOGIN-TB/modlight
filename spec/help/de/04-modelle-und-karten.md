@@ -24,13 +24,20 @@ Das Tempo ist eine Schätzung aus der Speicherbandbreite der Karte. Sie liegt me
 
 ## Wenn die Karte vergeben ist
 
-Freie Karten sind bei RunPod knapp und wechseln innerhalb von Sekunden. Ist deine Karte beim Start vergeben, probiert ModLight die nächsten aus der Vorschlagsliste, sofern sie den eingestellten Kontext fassen. Danach steht im Modell, welche Karte es geworden ist, in Orange, wenn sie mehr kostet als deine.
+Freie Karten sind bei RunPod knapp und wechseln innerhalb von Sekunden. Was dann passieren soll, legst du für jedes Modell beim Anlegen oder unter „Bearbeiten …“ fest:
 
-Ein Ersatz darf höchstens 50 % mehr kosten als deine Karte; einstellbar unter „Geräte“ beim Gerät → RunPod → „Andere Karte darf mehr kosten“. Darüber bucht ModLight nichts:
+- **„Nur auf diese Karte warten“:** ModLight versucht es alle 30 Sekunden, bis die Karte frei ist, und nimmt keine andere.
+- **„Andere Karte nehmen, bis zu einem Preis“:** ModLight versucht zuerst deine Karte, dann die nächsten passenden bis zu diesem Preis pro Stunde. Welche das gerade sind und was sie kosten, steht darunter. Voreingestellt ist die Hälfte mehr, als deine Karte kostet.
 
-- **Von Hand gestartet:** Das Start-Fenster sagt, dass deine Karte belegt ist, und listet die freien, teureren Karten mit Preis und Aufschlag. Starte auf einer davon oder lass ModLight warten.
-- **Warten:** ModLight versucht es bis zum Ende des Laufs alle 30 Sekunden mit Karten im Preisrahmen und startet dann von selbst. Die Seite des Modells zeigt „Wartet auf eine Karte“ und die günstigste freie Karte, die du weiterhin wählen kannst. „Warten beenden“ bricht ab.
-- **Von einem Agenten geweckt oder vom Server gestartet:** Niemand kann gefragt werden, also wartet ModLight eine halbe Stunde, ohne die teurere Karte zu buchen. Der Agent bekommt eine Fehlermeldung mit dem Grund.
+Das gilt auch, wenn ein Agent das Modell weckt oder ein Zeitplan es startet. Danach steht im Modell, welche Karte es geworden ist, in Orange, wenn sie mehr kostet als deine. Die Ausgabenlimits gelten unabhängig davon.
+
+Ist keine erlaubte Karte frei, bucht ModLight nichts:
+
+- **Von Hand gestartet:** Das Start-Fenster listet die Karten, die vielleicht frei sind, mit Preis und Aufschlag. Starte auf einer davon oder lass ModLight warten.
+- **Warten:** ModLight versucht es bis zum Ende des Laufs oder des Zeitplans weiter und startet dann von selbst. Die Seite des Modells zeigt „Wartet auf eine Karte“. „Warten beenden“ bricht ab.
+- **Von einem Agenten geweckt:** ModLight wartet eine halbe Stunde. Der Agent bekommt eine Fehlermeldung mit dem Grund.
+
+Modelle aus einer älteren Version behalten die bisherige Regel, bis du sie bearbeitest: Ein Ersatz darf höchstens so viel mehr kosten, wie unter „Geräte“ beim Gerät → RunPod → „Andere Karte darf mehr kosten“ steht, anfangs 50 %.
 
 ![Der Start fragt vor einer teureren Karte](screenshots/de/start-price.png)
 

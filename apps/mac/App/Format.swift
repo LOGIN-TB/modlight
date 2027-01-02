@@ -16,6 +16,9 @@ enum Format {
     /// US dollars in the display currency.
     static func display(_ usd: Double) -> Double { rates.amount(usd: usd, in: currency) }
 
+    /// The other way round: an amount entered in the display currency, in US dollars.
+    static func usd(_ amount: Double) -> Double { rates.usd(amount, from: currency) }
+
     static func money(_ usd: Double) -> String {
         let amount = display(usd)
         return amount.formatted(.currency(code: currency.code).precision(.fractionLength(amount < 10 ? 2 : 0)))
@@ -297,6 +300,7 @@ enum Describe {
         case "outside-region": String(localized: "RunPod placed the pod outside your chosen region, so ModLight deleted it straight away. Try again, or allow more regions under Edit.")
         case "host-busy": String(localized: "The card on the pod's machine was taken, so it could not resume. Its disk with the model is kept.")
         case "card-too-expensive": String(localized: "The chosen card was taken, and the free ones cost more than the set extra cost. Nothing was booked.")
+        case "card-busy": String(localized: "The chosen card is taken. This model waits for it instead of using another.")
         case "engine-stuck": String(localized: "The engine made no progress for 10 minutes while loading (often a stalled download on that machine), so ModLight stopped the pod. Start again, or start on a new card. Its last line:")
         case "gpu-unusable": String(localized: "The RunPod machine could not use its card (a CUDA error before the model was loaded). That is the machine, not the model: start on a new card, or choose another card type under Edit.")
         case "garbage-output": String(localized: "Start test failed: the model answered only with repeated characters, so ModLight stopped it. This build of the model does not work on this card (often a broken quantisation); try another build, such as a GGUF, or another card. Its answer:")
@@ -304,6 +308,30 @@ enum Describe {
         case "taken-back": String(localized: "Taken back from another Mac.")
         default: code
         }
+    }
+
+    /// The days of the week (0 = Sunday) in the order of the user's calendar.
+    static var weekOrder: [Int] { (0..<7).map { ($0 + Calendar.current.firstWeekday - 1) % 7 } }
+
+    /// "Mon–Fri, 08:00–18:00", in the schedule's own time.
+    static func schedule(_ schedule: Schedule) -> String {
+        let names = Calendar.current.shortStandaloneWeekdaySymbols
+        let order = weekOrder
+        let places = order.indices.filter { schedule.weekdays.contains(order[$0]) }
+        let days: String
+        if places.count == 7 {
+            days = String(localized: "every day")
+        } else if let first = places.first, let last = places.last, places.count > 2, last - first == places.count - 1 {
+            days = "\(names[order[first]])–\(names[order[last]])"
+        } else {
+            days = places.map { names[order[$0]] }.joined(separator: ", ")
+        }
+        func clock(_ text: String?) -> String {
+            let parts = (text ?? "").split(separator: ":").compactMap { Int($0) }
+            guard parts.count == 2, let date = Calendar.current.date(bySettingHour: parts[0], minute: parts[1], second: 0, of: .now) else { return "–" }
+            return date.formatted(date: .omitted, time: .shortened)
+        }
+        return "\(days), \(clock(schedule.startAt))–\(clock(schedule.stopAt))"
     }
 
     /// "EU only · Secure Cloud", for summaries and the model's detail.

@@ -147,6 +147,11 @@ final class AppModel {
             guard let self, let model = self.state.models.first(where: { $0.id == id }) else { return }
             Task { await self.extend(model, by: 3600) }
         }
+        // Whoever only uses a server has set up everything there is; the welcome would come at every start.
+        loops.append(Task { [weak self] in
+            guard let self, !(await self.manager.state().servers.isEmpty) else { return }
+            self.showingSetup = false
+        })
         loops.append(Task { [weak self] in
             await self?.reloadState()
             self?.startGateway()
@@ -194,11 +199,36 @@ final class AppModel {
         loops.append(Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }
+                self.keepAwakeForSchedules()
                 await self.manager.tick()
                 let busy = self.state.activeRuns.contains { $0.1.phase != .ready }
                 try? await Task.sleep(for: .seconds(busy ? 10 : 20))
             }
         })
+    }
+
+    // MARK: Schedules
+
+    static let keepAwakeKey = "keepAwakeForSchedules"
+    /// Held while a schedule's window of this Mac is open and the user wants it awake for that.
+    @ObservationIgnored private var scheduleActivity: NSObjectProtocol?
+
+    func keepAwakeForSchedules() {
+        let wanted = UserDefaults.standard.bool(forKey: Self.keepAwakeKey)
+            && state.podModels.contains { state.run($0.id).managedBy == nil && Scheduler.scheduleWindow($0.schedule, now: .now) != nil }
+        if wanted, scheduleActivity == nil {
+            scheduleActivity = ProcessInfo.processInfo.beginActivity(options: .idleSystemSleepDisabled, reason: "A model is scheduled to be ready")
+        } else if !wanted, let activity = scheduleActivity {
+            ProcessInfo.processInfo.endActivity(activity)
+            scheduleActivity = nil
+        }
+    }
+
+    /// A server before 0.18 would drop a schedule's and a price rule's new fields without a word.
+    func supportsSchedules(_ source: Source) -> Bool {
+        guard case .server(let id) = source else { return true }
+        guard let version = server(id)?.snapshot?.version else { return false }
+        return version.compare("0.18.0", options: .numeric) != .orderedAscending
     }
 
     func reloadState() async {
@@ -718,12 +748,26 @@ final class AppModel {
 
     // MARK: Costs
 
+    /// The hourly price of the pod the model has, or else of the card it would start on. A run keeps
+    /// the price of its last pod after that is deleted, which may have been on another card.
+    func hourlyPrice(of model: ModlightModel) -> Double? {
+        let run = run(model.id)
+        return run.podId != nil ? run.pricePerHour ?? model.expectedPricePerHour : model.expectedPricePerHour ?? run.pricePerHour
+    }
+
     /// What a run of `model` until `end` costs at most: cards plus storage.
     func maximumCost(of model: ModlightModel, until end: Date) -> Double? {
         let run = run(model.id)
-        guard let price = run.pricePerHour ?? model.expectedPricePerHour else { return nil }
+        guard let price = hourlyPrice(of: model) else { return nil }
         let storage = run.storagePerHour ?? PodPlan.storagePerHour(for: model)
         return GPUSuggestion.cost(pricePerHour: price + storage, from: .now, until: end)
+    }
+
+    /// The same on the most expensive card the model may take by itself; nil when that is its own.
+    func maximumCostOnOtherCard(of model: ModlightModel, until end: Date) -> Double? {
+        guard let rule = model.otherCards, rule.allowed, let most = rule.maxPricePerHour, let own = model.expectedPricePerHour,
+              most > own + 0.005 else { return nil }
+        return GPUSuggestion.cost(pricePerHour: most + PodPlan.storagePerHour(for: model), from: .now, until: end)
     }
 
     /// Size of the disk a model keeps while its pod is stopped, if it keeps one: the pod's own
@@ -788,6 +832,7 @@ struct PriceQuestion: Equatable {
     /// "+240 %" against the chosen card, or nil without its price.
     func extra(_ option: PricedChoice) -> String? {
         guard let base = wanted?.pricePerHour, base > 0 else { return nil }
-        return "+\(Int(((option.pricePerHour / base - 1) * 100).rounded())) %"
+        let percent = Int(((option.pricePerHour / base - 1) * 100).rounded())
+        return percent < 0 ? "−\(-percent) %" : "+\(percent) %"
     }
 }

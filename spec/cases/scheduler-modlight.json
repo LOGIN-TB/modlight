@@ -1,8 +1,9 @@
 {
   "description": "New rules from the Modlight redesign (2026-11-20). Agreed; `status` names which implementations pass them: 'swift' = ModlightEngine (apps/mac/ModlightEngine), the Node server does not yet (milestone 2). They extend scheduler.json and do not change any of its expectations. Same input format, plus an optional `session` on decide and a new function `admitWake`.",
   "functions": {
-    "decide": "as in scheduler.json; input may add session {runUntil: ISO timestamp | null}",
-    "admitWake": "input {spend} -> {admit: boolean, because: reason}. Called by the gateway BEFORE it wakes a stopped pod for an incoming request."
+    "decide": "as in scheduler.json; input may add session {runUntil: ISO timestamp | null}, schedule {alwaysOn, leadMinutes} and pod {readyAt, heldAt, woken, scheduledStarts, scheduleTriedAt}, all optional (0.18)",
+    "admitWake": "input {spend} -> {admit: boolean, because: reason}. Called by the gateway BEFORE it wakes a stopped pod for an incoming request.",
+    "scheduleWindow": "input {schedule, now} -> {opensAt, startsAt, closesAt} | null. The window of an enabled schedule including its lead: `opensAt` is `startAt` minus `leadMinutes`, when a start is tried first."
   },
   "cases": [
     {
@@ -238,6 +239,1165 @@
       "expected": {
         "admit": true,
         "because": "within-limits"
+      }
+    },
+    {
+      "id": "scheduleWindow/before-the-lead",
+      "title": "nothing before the lead",
+      "function": "scheduleWindow",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "now": "2026-09-01T05:29:00.000Z"
+      },
+      "expected": null
+    },
+    {
+      "id": "scheduleWindow/opens-with-the-lead",
+      "title": "the lead belongs to the window, so the pod is ready when it starts",
+      "function": "scheduleWindow",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "now": "2026-09-01T05:30:00.000Z"
+      },
+      "expected": {
+        "opensAt": "2026-09-01T05:30:00.000Z",
+        "startsAt": "2026-09-01T06:00:00.000Z",
+        "closesAt": "2026-09-01T16:00:00.000Z"
+      }
+    },
+    {
+      "id": "scheduleWindow/inside",
+      "title": "inside the window; seconds do not move it",
+      "function": "scheduleWindow",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "now": "2026-09-01T09:00:42.000Z"
+      },
+      "expected": {
+        "opensAt": "2026-09-01T05:30:00.000Z",
+        "startsAt": "2026-09-01T06:00:00.000Z",
+        "closesAt": "2026-09-01T16:00:00.000Z"
+      }
+    },
+    {
+      "id": "scheduleWindow/over",
+      "title": "over at its end",
+      "function": "scheduleWindow",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "now": "2026-09-01T16:00:00.000Z"
+      },
+      "expected": null
+    },
+    {
+      "id": "scheduleWindow/without-a-lead",
+      "title": "a schedule from before 0.18 has no lead",
+      "function": "scheduleWindow",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": null
+        },
+        "now": "2026-09-01T05:45:00.000Z"
+      },
+      "expected": null
+    },
+    {
+      "id": "scheduleWindow/disabled",
+      "title": "a disabled schedule has no window",
+      "function": "scheduleWindow",
+      "input": {
+        "schedule": {
+          "enabled": false,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "now": "2026-09-01T09:00:00.000Z"
+      },
+      "expected": null
+    },
+    {
+      "id": "scheduleWindow/lead-across-midnight",
+      "title": "a window at ten past midnight is prepared the evening before, though that day is not in the schedule",
+      "function": "scheduleWindow",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "00:10",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "now": "2026-09-06T21:45:00.000Z"
+      },
+      "expected": {
+        "opensAt": "2026-09-06T21:40:00.000Z",
+        "startsAt": "2026-09-06T22:10:00.000Z",
+        "closesAt": "2026-09-07T16:00:00.000Z"
+      }
+    },
+    {
+      "id": "scheduleWindow/night-shift",
+      "title": "a window across midnight keeps its opening after midnight",
+      "function": "scheduleWindow",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "22:00",
+          "stopAt": "06:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "now": "2026-09-02T01:00:00.000Z"
+      },
+      "expected": {
+        "opensAt": "2026-09-01T19:30:00.000Z",
+        "startsAt": "2026-09-01T20:00:00.000Z",
+        "closesAt": "2026-09-02T04:00:00.000Z"
+      }
+    },
+    {
+      "id": "decide/starts-with-the-lead",
+      "title": "a start takes 10 to 25 minutes, so it begins ahead of the window",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": null,
+          "startedAt": null,
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": false,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T05:30:00.000Z"
+      },
+      "expected": {
+        "do": "start",
+        "because": "inside-schedule"
+      }
+    },
+    {
+      "id": "decide/not-before-the-lead",
+      "title": "not earlier than the lead",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": null,
+          "startedAt": null,
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": false,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T05:29:00.000Z"
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "already-correct"
+      }
+    },
+    {
+      "id": "decide/idleness-runs-from-the-window",
+      "title": "a pod ready ahead of the window is not idle at its opening",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T05:30:00.000Z",
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "readyAt": "2026-09-01T05:50:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T06:10:00.000Z"
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "already-correct"
+      }
+    },
+    {
+      "id": "decide/idleness-after-the-opening",
+      "title": "unused for the idle time after the opening it stops as usual",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T05:30:00.000Z",
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "readyAt": "2026-09-01T05:50:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T06:30:00.000Z"
+      },
+      "expected": {
+        "do": "stop",
+        "because": "idle-timeout"
+      }
+    },
+    {
+      "id": "decide/idleness-runs-from-readiness",
+      "title": "a pod that took half an hour to load is not idle the moment it can answer",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T08:00:00.000Z",
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "readyAt": "2026-09-01T08:35:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T08:36:00.000Z"
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "already-correct"
+      }
+    },
+    {
+      "id": "decide/always-on-has-no-idle-stop",
+      "title": "available throughout: no idle stop inside the window",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T05:30:00.000Z",
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "readyAt": "2026-09-01T05:50:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T12:00:00.000Z"
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "already-correct"
+      }
+    },
+    {
+      "id": "decide/always-on-ignores-the-runtime-ceiling",
+      "title": "available throughout: the window is the ceiling, also one longer than maxRuntimeHours",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "22:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T05:30:00.000Z",
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "readyAt": "2026-09-01T05:50:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T18:30:00.000Z"
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "already-correct"
+      }
+    },
+    {
+      "id": "decide/always-on-ignores-an-earlier-end",
+      "title": "available throughout: a manual end inside the window does not end it",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T05:30:00.000Z",
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": true,
+          "inFlightRequests": 0,
+          "readyAt": "2026-09-01T05:50:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T10:00:00.000Z",
+        "session": {
+          "runUntil": "2026-09-01T10:00:00.000Z"
+        }
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "already-correct"
+      }
+    },
+    {
+      "id": "decide/always-on-ends-with-the-window",
+      "title": "available throughout ends with the window",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T05:30:00.000Z",
+          "lastRequestAt": "2026-09-01T15:50:00.000Z",
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "readyAt": "2026-09-01T05:50:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T16:00:00.000Z"
+      },
+      "expected": {
+        "do": "stop",
+        "because": "outside-schedule"
+      }
+    },
+    {
+      "id": "decide/always-on-keeps-the-spending-limit",
+      "title": "a spending limit stops it all the same",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T05:30:00.000Z",
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "readyAt": "2026-09-01T05:50:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 10,
+          "monthUsd": 0,
+          "dailyLimitUsd": 10,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T12:00:00.000Z"
+      },
+      "expected": {
+        "do": "stop",
+        "because": "daily-limit"
+      }
+    },
+    {
+      "id": "decide/stopped-by-hand-stays-off",
+      "title": "stopped by hand inside the window: off until the next one, a request or a start by hand",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "EXITED",
+          "startedAt": "2026-09-01T05:30:00.000Z",
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": false,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "scheduledStarts": 1,
+          "scheduleTriedAt": "2026-09-01T05:30:00.000Z",
+          "heldAt": "2026-09-01T08:00:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T09:00:00.000Z"
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "held"
+      }
+    },
+    {
+      "id": "decide/stopped-by-hand-in-the-lead-stays-off",
+      "title": "also when it was stopped during the lead",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "EXITED",
+          "startedAt": "2026-09-01T05:30:00.000Z",
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": false,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "scheduledStarts": 1,
+          "scheduleTriedAt": "2026-09-01T05:30:00.000Z",
+          "heldAt": "2026-09-01T05:40:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T06:30:00.000Z"
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "held"
+      }
+    },
+    {
+      "id": "decide/held-until-the-next-window",
+      "title": "the next window starts it again",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "EXITED",
+          "startedAt": "2026-09-01T05:30:00.000Z",
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": false,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "scheduledStarts": 1,
+          "scheduleTriedAt": "2026-09-01T05:30:00.000Z",
+          "heldAt": "2026-09-01T08:00:00.000Z"
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-02T05:30:00.000Z"
+      },
+      "expected": {
+        "do": "start",
+        "because": "inside-schedule"
+      }
+    },
+    {
+      "id": "decide/woken-outside-runs-until-idle",
+      "title": "a request outside the window wakes the pod and the idle stop ends it, not the schedule",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T17:50:00.000Z",
+          "lastRequestAt": "2026-09-01T18:06:00.000Z",
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "readyAt": "2026-09-01T18:05:00.000Z",
+          "woken": true
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T18:10:00.000Z"
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "woken"
+      }
+    },
+    {
+      "id": "decide/woken-outside-stops-when-idle",
+      "title": "woken outside the window: idle stop as without a schedule",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T17:50:00.000Z",
+          "lastRequestAt": "2026-09-01T18:06:00.000Z",
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "readyAt": "2026-09-01T18:05:00.000Z",
+          "woken": true
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T18:40:00.000Z"
+      },
+      "expected": {
+        "do": "stop",
+        "because": "idle-timeout"
+      }
+    },
+    {
+      "id": "decide/a-chosen-end-outlasts-the-window",
+      "title": "started by hand until later than the window: the chosen end counts",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "RUNNING",
+          "startedAt": "2026-09-01T12:00:00.000Z",
+          "lastRequestAt": "2026-09-01T16:20:00.000Z",
+          "idleStoppedAt": null,
+          "engineReady": true,
+          "paused": false,
+          "startedManually": true,
+          "inFlightRequests": 0
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T16:30:00.000Z",
+        "session": {
+          "runUntil": "2026-09-01T18:00:00.000Z"
+        }
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "manual-start"
+      }
+    },
+    {
+      "id": "decide/a-failed-start-waits-before-the-next",
+      "title": "a start that failed is tried again after five minutes, not with every tick",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": null,
+          "startedAt": null,
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": false,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "scheduleTriedAt": "2026-09-01T05:30:00.000Z",
+          "scheduledStarts": 0
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T05:34:00.000Z"
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "retry-soon"
+      }
+    },
+    {
+      "id": "decide/a-failed-start-is-tried-again",
+      "title": "tried again after five minutes",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": false,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": null,
+          "startedAt": null,
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": false,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "scheduleTriedAt": "2026-09-01T05:30:00.000Z",
+          "scheduledStarts": 0
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T05:35:00.000Z"
+      },
+      "expected": {
+        "do": "start",
+        "because": "inside-schedule"
+      }
+    },
+    {
+      "id": "decide/three-pods-are-enough",
+      "title": "three pods booked in one window and none stayed: no more, so the cost does not pile up",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "EXITED",
+          "startedAt": null,
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": false,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "scheduleTriedAt": "2026-09-01T07:00:00.000Z",
+          "scheduledStarts": 3
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-01T08:00:00.000Z"
+      },
+      "expected": {
+        "do": "nothing",
+        "because": "start-failed"
+      }
+    },
+    {
+      "id": "decide/a-new-window-counts-anew",
+      "title": "the next window counts its starts anew",
+      "function": "decide",
+      "input": {
+        "schedule": {
+          "enabled": true,
+          "timezone": "Europe/Berlin",
+          "weekdays": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "startAt": "08:00",
+          "stopAt": "18:00",
+          "idleStopMinutes": 30,
+          "maxRuntimeHours": 12,
+          "alwaysOn": true,
+          "leadMinutes": 30
+        },
+        "pod": {
+          "status": "EXITED",
+          "startedAt": null,
+          "lastRequestAt": null,
+          "idleStoppedAt": null,
+          "engineReady": false,
+          "paused": false,
+          "startedManually": false,
+          "inFlightRequests": 0,
+          "scheduleTriedAt": "2026-09-01T07:00:00.000Z",
+          "scheduledStarts": 3
+        },
+        "spend": {
+          "todayUsd": 0,
+          "monthUsd": 0,
+          "dailyLimitUsd": null,
+          "monthlyLimitUsd": null
+        },
+        "now": "2026-09-02T05:30:00.000Z"
+      },
+      "expected": {
+        "do": "start",
+        "because": "inside-schedule"
       }
     }
   ]

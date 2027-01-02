@@ -45,6 +45,7 @@ function podState(p: any): scheduler.PodState {
     status: p.status ?? null, startedAt: date(p.startedAt), lastRequestAt: date(p.lastRequestAt),
     engineReady: p.engineReady, inFlightRequests: p.inFlightRequests, startedManually: p.startedManually,
     idleStoppedAt: date(p.idleStoppedAt), paused: p.paused,
+    readyAt: date(p.readyAt), heldAt: date(p.heldAt), woken: p.woken, scheduledStarts: p.scheduledStarts, scheduleTriedAt: date(p.scheduleTriedAt),
   }
 }
 
@@ -74,6 +75,10 @@ function run(c: SpecCase): unknown {
     case 'isInsideWindow': return scheduler.isInsideWindow(schedule(i.schedule), new Date(i.now))
     case 'minutesUntilStop': return scheduler.minutesUntilStop(schedule(i.schedule), new Date(i.now))
     case 'windowOpenedAt': return { __date: toIso(scheduler.windowOpenedAt(schedule(i.schedule), new Date(i.now))) }
+    case 'scheduleWindow': {
+      const window = scheduler.scheduleWindow(schedule(i.schedule), new Date(i.now))
+      return window && { opensAt: toIso(window.opensAt), startsAt: toIso(window.startsAt), closesAt: toIso(window.closesAt) }
+    }
     case 'localParts': return scheduler.localParts(new Date(i.instant), i.timeZone)
     case 'admitWake': return scheduler.admitWake(i.spend)
     case 'estimateKvHeadroomGib': return capacity.kvHeadroomGiB(i.gpuMemoryGib, i.weightsGib)
@@ -89,7 +94,7 @@ function run(c: SpecCase): unknown {
           contextTokens: o.contextTokens, contextCeiling: o.contextCeiling, dataCenters: o.dataCenters }))
     }
     case 'podChoices': return podPlan.choices(modlightModel.parse(i.model), catalog(i.catalog), i.hosting)
-    case 'priceGuard': return podPlan.priceGuard(i.choices, catalog(i.catalog), i.stepPercent, i.maxPricePerHour ?? null)
+    case 'priceGuard': return podPlan.priceGuard(i.choices, catalog(i.catalog), i.stepPercent, i.maxPricePerHour ?? null, i.otherCards ?? null)
     case 'podRequest': {
       const model = modlightModel.parse(i.model)
       const request = podPlan.request(model, { podKey: i.podKey, huggingFaceToken: i.huggingFaceToken, runUntil: date(i.runUntil),

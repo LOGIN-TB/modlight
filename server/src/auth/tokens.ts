@@ -10,6 +10,8 @@ import type { Db } from '../store/db.ts'
 
 export type TokenKind = 'device' | 'client'
 const TABLE: Record<TokenKind, string> = { device: 'devices', client: 'client_tokens' }
+/** 48 bits of the SHA-256 of a 256-bit random value: enough to tell keys apart, useless to guess one. */
+export const FINGERPRINT_LENGTH = 12
 const PREFIX: Record<TokenKind, string> = { device: 'mld-', client: 'ml-' }
 
 export interface Identity {
@@ -26,6 +28,8 @@ export interface TokenSummary {
   lastUsedAt: string | null
   revokedAt: string | null
   models: string[] | null
+  /** The start of the key's hash: an app recognises a key entered again by it. */
+  fingerprint: string
 }
 
 interface Row {
@@ -101,7 +105,7 @@ export class TokenStore {
     const rows = this.db.prepare(`SELECT * FROM ${TABLE[kind]} ORDER BY created_at DESC`).all() as Row[]
     return rows.map((r) => ({
       id: r.id, name: r.name, createdAt: r.created_at, lastUsedAt: r.last_used_at, revokedAt: r.revoked_at,
-      models: parseModels(r.models),
+      models: parseModels(r.models), fingerprint: r.token_hash.slice(0, FINGERPRINT_LENGTH),
     }))
   }
 

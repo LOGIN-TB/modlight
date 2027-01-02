@@ -37,6 +37,10 @@ final class ServerMirror: Identifiable {
     private(set) var status: Status = .connecting
     private(set) var lastContact: Date?
     var tokens: [ClientToken] = []
+    /// The access keys this Mac can show, from the keychain.
+    fileprivate(set) var knownKeys = AccessKeys()
+    /// The active access keys, with their text where this Mac knows it.
+    var accessKeys: [ClientToken] { knownKeys.merged(with: tokens) }
     /// "Connect to ModLight Cloud" under way. Kept here so it goes on while another page is open.
     fileprivate(set) var cloudLink: CloudLinkProgress?
     fileprivate var cloudLinkTask: Task<Void, Never>?
@@ -88,9 +92,10 @@ final class ServerMirror: Identifiable {
     }
 
     /// Sample data for the help snapshots; never used against a real server.
-    func showForSnapshots(_ sample: ServerSnapshot, tokens: [ClientToken]) {
+    func showForSnapshots(_ sample: ServerSnapshot, tokens: [ClientToken], known: [ClientToken] = []) {
         snapshot = sample
         self.tokens = tokens
+        knownKeys = AccessKeys(known: known)
         status = .online
     }
 
@@ -649,6 +654,7 @@ extension AppModel {
     func removeServer(_ id: UUID) async {
         cancelCloudLink(id)
         try? keychain.delete(.serverToken(id))
+        try? keychain.delete(.accessKeys(id))
         _ = try? await manager.store.update { $0.servers.removeAll { $0.id == id } }
         if selection == .device(.server(id)) { selection = .devices }
         if modelFilter == .server(id) { modelFilter = nil }
@@ -741,7 +747,32 @@ extension AppModel {
 
     func loadTokens(_ id: UUID) async {
         guard let server = server(id) else { return }
-        if let tokens = try? await server.client(keychain).clientTokens() { server.tokens = tokens }
+        if server.knownKeys.known.isEmpty { server.knownKeys = keychain.accessKeys(of: id) }
+        let asked = Set(server.knownKeys.known.map(\.id))
+        guard let tokens = try? await server.client(keychain).clientTokens() else { return }
+        server.tokens = tokens
+        var keys = server.knownKeys
+        keys.update(from: tokens, asked: asked)
+        if keys != server.knownKeys { keep(keys, for: server) }
+    }
+
+    private func keep(_ keys: AccessKeys, for server: ServerMirror) {
+        server.knownKeys = keys
+        try? keychain.write(keys, of: server.id)
+    }
+
+    /// Creates an access key at a server and keeps it in this Mac's keychain, so it can be shown again.
+    func createAccessKey(on server: ServerMirror, name: String, models: [UUID]?) async throws(ServerError) -> ClientToken {
+        let key = try await server.client(keychain).createClientToken(name: name, models: models)
+        remember(key, for: server)
+        await loadTokens(server.id)
+        return key
+    }
+
+    func remember(_ key: ClientToken, for server: ServerMirror) {
+        var keys = server.knownKeys
+        keys.remember(key)
+        keep(keys, for: server)
     }
 }
 

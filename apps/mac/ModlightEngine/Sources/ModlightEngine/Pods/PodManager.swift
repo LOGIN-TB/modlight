@@ -40,6 +40,14 @@ public enum ModlightError: Error, Sendable, Equatable {
     case provider(ProviderFailure)
     /// The provider does not serve this API path (e.g. Venice has no legacy `/v1/completions`).
     case unsupportedPath(String, ModelProvider)
+
+    /// Only that no card of that kind or price is free now.
+    var meansNoCard: Bool {
+        switch self {
+        case .noCapacity, .cardTooExpensive, .noSuitableCard: true
+        default: false
+        }
+    }
 }
 
 /// Where the gateway forwards a request.
@@ -185,20 +193,22 @@ public actor PodManager {
 
     /// Starts (or resumes) a model's pod. Returns once RunPod has accepted it; the engine then
     /// needs minutes to load, which `tick` follows.
-    /// `newPod`: the user chose a new card for a pod whose machine is busy. Only then is a stopped
-    /// pod with its disk deleted to build a new one.
+    /// `newPod`: the user chose a new card for a pod whose machine is busy. Only then, or when the
+    /// model may move to another card by itself (`otherCards`), is a stopped pod with its disk
+    /// deleted to build a new one.
     /// `maxPricePerHour`: the user approved a pricier card; cards up to this price may be booked.
     public func start(_ id: UUID, until runUntil: Date?, manual: Bool = true, newPod: Bool = false,
                       maxPricePerHour: Double? = nil) async throws {
         try await start(id, until: runUntil, manual: manual, newPod: newPod, maxPricePerHour: maxPricePerHour, retrying: nil)
     }
 
+    /// `windowEnd`: the schedule starts it, and looks for a card until then.
     private func start(_ id: UUID, until runUntil: Date?, manual: Bool, newPod: Bool, maxPricePerHour: Double?,
-                       retrying: WaitingForCard?) async throws {
+                       retrying: WaitingForCard?, windowEnd: Date? = nil) async throws {
         if let running = starts[id] { return try await running.value }
         let task = Task {
             try await self.performStart(id, until: runUntil, manual: manual, newPod: newPod,
-                                        maxPricePerHour: maxPricePerHour, retrying: retrying)
+                                        maxPricePerHour: maxPricePerHour, retrying: retrying, windowEnd: windowEnd)
         }
         starts[id] = task
         defer { starts[id] = nil }
@@ -206,7 +216,7 @@ public actor PodManager {
     }
 
     private func performStart(_ id: UUID, until runUntil: Date?, manual: Bool, newPod: Bool,
-                              maxPricePerHour: Double?, retrying: WaitingForCard?) async throws {
+                              maxPricePerHour: Double?, retrying: WaitingForCard?, windowEnd: Date?) async throws {
         let state = await store.current()
         guard let model = state.models.first(where: { $0.id == id }) else { throw ModlightError.unknownModel(id.uuidString) }
         // An API model is always ready: there is nothing to start.
@@ -241,6 +251,7 @@ public actor PodManager {
                     try await updateRun(id) {
                         $0.runUntil = runUntil
                         $0.startedManually = $0.startedManually || manual
+                        if manual { $0.woken = false }
                     }
                     return
                 }
@@ -250,14 +261,22 @@ public actor PodManager {
                     try? await client.updateEnv(pod: podId, to: fresh)
                 }
                 let resumed = try await resumeWaitingForHost(client, podId)
-                try await markStarted(id, pod: resumed, runUntil: runUntil, manual: manual, resumed: true)
+                try await markStarted(id, pod: resumed, runUntil: runUntil, manual: manual, resumed: true, scheduled: windowEnd != nil)
                 return
             } catch let error as RunpodError where error.isHostGPUUnavailable {
-                // Its machine gave the card away. The pod and its disk stay: deleting them would
-                // throw away the downloaded model long before its deletion date. Modlight keeps
-                // trying in the background until the run's end; the user may start on a new card.
-                let waiting = WaitingForCard(until: runUntil ?? now().addingTimeInterval(Self.wokenWaitForCard),
-                                             runUntil: runUntil, manual: manual, lastTryAt: now())
+                // Its machine gave the card away. A model that may use other cards downloads again
+                // on one of them; the old pod goes only once the new one answers.
+                if model.otherCards?.allowed == true {
+                    do {
+                        return try await performStart(id, until: runUntil, manual: manual, newPod: true,
+                                                      maxPricePerHour: maxPricePerHour, retrying: retrying, windowEnd: windowEnd)
+                    } catch let error as ModlightError where error.meansNoCard {}
+                }
+                // Otherwise the pod and its disk stay: deleting them would throw away the
+                // downloaded model long before its deletion date. Modlight keeps trying in the
+                // background until the run's end; the user may start on a new card.
+                let waiting = WaitingForCard(until: runUntil ?? windowEnd ?? now().addingTimeInterval(Self.wokenWaitForCard),
+                                             runUntil: runUntil, manual: manual, lastTryAt: now(), scheduled: windowEnd != nil)
                 try await updateRun(id) {
                     $0.phase = .stopped; $0.lastReason = "host-busy"; $0.lastMessage = nil; $0.waitingForCard = waiting
                 }
@@ -274,7 +293,8 @@ public actor PodManager {
 
         do {
             try await createPod(id, model: model, state: state, client: client, podKey: podKey, owner: owner,
-                                runUntil: runUntil, manual: manual, maxPricePerHour: maxPricePerHour, retrying: retrying)
+                                runUntil: runUntil, manual: manual, maxPricePerHour: maxPricePerHour, retrying: retrying,
+                                windowEnd: windowEnd)
         } catch {
             // No new pod came of it: a replaced pod is the model's pod again.
             try? await putBackReplacedPod(id)
@@ -287,7 +307,7 @@ public actor PodManager {
 
     private func createPod(_ id: UUID, model: ModlightModel, state: ModlightState, client: RunpodClient, podKey: String,
                            owner: String?, runUntil: Date?, manual: Bool, maxPricePerHour: Double?,
-                           retrying: WaitingForCard?) async throws {
+                           retrying: WaitingForCard?, windowEnd: Date?) async throws {
         try await updateRun(id) { $0.phase = .creating; $0.lastReason = nil; $0.lastMessage = nil; $0.fellBackFrom = nil }
         var priced: PriceGuard?
         var offered: [PricedChoice] = []
@@ -300,10 +320,10 @@ public actor PodManager {
             let request = PodPlan.request(for: model, podKey: podKey, huggingFaceToken: token, runUntil: runUntil,
                                           heartbeatMinutes: state.settings.heartbeatMinutes,
                                           dataCenterIds: hosting.dataCenterIds(in: catalog), owner: owner)
-            // Fallbacks up to the price step only; pricier cards that may be free are offered.
+            // Fallbacks up to the model's price, or the device's price step, only; pricier cards that may be free are offered.
             let guarded = PodPlan.priceGuard(choices: choices, catalog: catalog,
                                              stepPercent: state.settings.fallbackPriceStepPercent,
-                                             maxPricePerHour: maxPricePerHour)
+                                             maxPricePerHour: maxPricePerHour, otherCards: model.otherCards)
             priced = guarded
             let byId = Dictionary(catalog.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
             offered = guarded.above.filter { byId[$0.choice.gpuId]?.availability.map(\.mayBeAvailable) ?? true }
@@ -326,18 +346,24 @@ public actor PodManager {
                 $0.fellBackFrom = created.attempts.filter { $0.outcome != .created }.map { names[$0.choice.gpuId] ?? $0.choice.gpuId }
                 $0.wantedPricePerHour = created.usedFallback ? guarded.wanted?.pricePerHour : nil
             }
-            try await markStarted(id, pod: created.pod, runUntil: runUntil, manual: manual, resumed: false)
+            try await markStarted(id, pod: created.pod, runUntil: runUntil, manual: manual, resumed: false,
+                                  scheduled: windowEnd != nil)
         } catch let error as NoCapacityError {
             let tried = error.attempts.map(\.choice.gpuId)
             // Nothing booked. Without a replaced pod to put back, keep trying within the price,
-            // until the run's end (half an hour for a woken one), as for a busy machine.
+            // until the run's end (half an hour for a woken one, the window's end for the schedule),
+            // as for a busy machine.
             let canWait = await store.current().run(id).replacing == nil
-            if let ceiling = priced?.ceiling, !offered.isEmpty || retrying != nil {
-                let waiting = WaitingForCard(until: retrying?.until ?? runUntil ?? now().addingTimeInterval(Self.wokenWaitForCard),
+            if let ceiling = priced?.ceiling, !offered.isEmpty || retrying != nil || model.otherCards != nil || windowEnd != nil {
+                let onlyOwn = maxPricePerHour == nil && model.otherCards?.allowed == false
+                let reason = onlyOwn ? "card-busy" : offered.isEmpty ? "no-capacity" : "card-too-expensive"
+                let waiting = WaitingForCard(until: retrying?.until ?? runUntil ?? windowEnd ?? now().addingTimeInterval(Self.wokenWaitForCard),
                                              runUntil: runUntil, manual: manual, lastTryAt: now(),
-                                             maxPricePerHour: ceiling, wanted: priced?.wanted, pricier: offered)
+                                             maxPricePerHour: ceiling, wanted: priced?.wanted, pricier: offered,
+                                             approved: retrying.map { $0.approved ?? false } ?? (maxPricePerHour != nil),
+                                             scheduled: windowEnd != nil)
                 try await updateRun(id) {
-                    $0.phase = .stopped; $0.lastReason = "card-too-expensive"; $0.lastMessage = tried.joined(separator: ", ")
+                    $0.phase = .stopped; $0.lastReason = reason; $0.lastMessage = tried.joined(separator: ", ")
                     $0.waitingForCard = canWait ? waiting : nil
                 }
                 if offered.isEmpty { throw ModlightError.noCapacity(tried) }
@@ -367,7 +393,8 @@ public actor PodManager {
         }
     }
 
-    private func markStarted(_ id: UUID, pod: RunpodPod, runUntil: Date?, manual: Bool, resumed: Bool) async throws {
+    private func markStarted(_ id: UUID, pod: RunpodPod, runUntil: Date?, manual: Bool, resumed: Bool,
+                             scheduled: Bool = false) async throws {
         let t = now()
         loadProgress[id] = nil
         try await updateRun(id) {
@@ -381,6 +408,10 @@ public actor PodManager {
             $0.engineReady = false
             $0.startedManually = manual
             $0.runUntil = runUntil
+            $0.woken = !manual && !scheduled
+            if scheduled { $0.scheduledStarts = ($0.scheduledStarts ?? 0) + 1; $0.scheduleTriedAt = t }
+            $0.readyAt = nil
+            $0.heldAt = nil
             $0.idleStoppedAt = nil
             $0.stoppedAt = nil
             $0.lastRequestAt = nil
@@ -404,7 +435,8 @@ public actor PodManager {
         let run = state.run(id)
         // Stopping a start that waits for its machine's card just ends the waiting.
         if run.waitingForCard != nil {
-            try await updateRun(id) { $0.waitingForCard = nil }
+            let t = now()
+            try await updateRun(id) { $0.waitingForCard = nil; if Self.holds.contains(reason) { $0.heldAt = t } }
             if run.phase == .stopped || run.phase == .failed { return }
         }
         guard let podId = run.podId else { return }
@@ -453,8 +485,12 @@ public actor PodManager {
             $0.lastReason = reason
             $0.runUntil = nil
             if reason == ScheduleReason.idleTimeout.rawValue { $0.idleStoppedAt = t }
+            if Self.holds.contains(reason) { $0.heldAt = t }
         }
     }
+
+    /// Stops after which the schedule leaves a model off until its next window.
+    private static let holds: Set<String> = ["manual", "run-until", "max-runtime", "app-quit"]
 
     /// Moves "Läuft bis" and tells the pod's watchdog at once.
     public func extend(_ id: UUID, until: Date) async throws {
@@ -930,9 +966,12 @@ public actor PodManager {
             do {
                 let pod = try await client.perform(.start, onPod: podId)
                 try? await updateRun(id) { $0.lastReason = nil }
-                try? await markStarted(id, pod: pod, runUntil: waiting.runUntil, manual: waiting.manual, resumed: true)
+                try? await markStarted(id, pod: pod, runUntil: waiting.runUntil, manual: waiting.manual, resumed: true,
+                                       scheduled: waiting.scheduled ?? false)
             } catch let error as RunpodError where error.isHostGPUUnavailable {
-                try? await updateRun(id) { $0.waitingForCard?.lastTryAt = t }
+                var waiting = waiting
+                waiting.lastTryAt = t
+                await moveWaiting(id, waiting, model: state.models.first { $0.id == id })
             } catch let error as RunpodError where error.isNotFound {
                 try? await updateRun(id) { $0.waitingForCard = nil; $0.podId = nil; $0.podStatus = nil; $0.lastReason = "pod-gone" }
             } catch let error as RunpodError {
@@ -945,6 +984,22 @@ public actor PodManager {
         }
     }
 
+    /// Its machine is still busy: on to another card if the model may use one, else it waits on.
+    private func moveWaiting(_ id: UUID, _ waiting: WaitingForCard, model: ModlightModel?) async {
+        if model?.otherCards?.allowed == true {
+            do {
+                return try await start(id, until: waiting.runUntil, manual: waiting.manual, newPod: true, maxPricePerHour: nil,
+                                       retrying: waiting, windowEnd: waiting.scheduled == true ? waiting.until : nil)
+            } catch let error as ModlightError where error.meansNoCard {
+            } catch {
+                if await store.current().run(id).phase == .failed { return }
+            }
+        }
+        try? await updateRun(id) {
+            $0.phase = .stopped; $0.lastReason = "host-busy"; $0.lastMessage = nil; $0.waitingForCard = waiting
+        }
+    }
+
     /// A new pod waiting for a card within its price: tried again every 30 seconds until its end.
     private func retryAffordableStart(_ id: UUID, run: ModelRun, waiting: WaitingForCard, state: ModlightState, at t: Date) async {
         guard run.managedBy == nil, run.phase == .stopped || run.phase == .failed, t < waiting.until,
@@ -953,10 +1008,13 @@ public actor PodManager {
             return
         }
         if let last = waiting.lastTryAt, t.timeIntervalSince(last) < cardRetryInterval { return }
+        // The model's own rule is asked again each time; only an approved price stands for this start.
+        let hasRule = state.models.first { $0.id == id }?.otherCards != nil
         do {
             try await start(id, until: waiting.runUntil, manual: waiting.manual, newPod: false,
-                            maxPricePerHour: waiting.maxPricePerHour, retrying: waiting)
-        } catch ModlightError.cardTooExpensive, ModlightError.noCapacity {
+                            maxPricePerHour: waiting.approved == true || !hasRule ? waiting.maxPricePerHour : nil, retrying: waiting,
+                            windowEnd: waiting.scheduled == true ? waiting.until : nil)
+        } catch let error as ModlightError where error.meansNoCard {
             // Still waiting: createPod kept the waiting with this try's time.
         } catch {
             // RunPod unreachable or refused: keep waiting unless the start cleared it.
@@ -1110,6 +1168,7 @@ public actor PodManager {
         try? await updateRun(id) {
             guard $0.podId == podId else { return } // Gone or replaced while we asked.
             $0.podStatus = pod.status
+            if engineReady && !$0.engineReady { $0.readyAt = t }
             $0.engineReady = engineReady
             $0.lastHeartbeatAt = heartbeatTime
             if let center = pod.dataCenterId { $0.dataCenterId = center }
@@ -1122,6 +1181,7 @@ public actor PodManager {
                 // Stopped by something other than Modlight: most likely the pod's own watchdog.
                 if wasRunning && $0.phase != .stopping && $0.stoppedAt == nil {
                     $0.stoppedAt = t
+                    $0.heldAt = t
                     $0.lastReason = $0.lastReason ?? "stopped-outside"
                 }
             case .error: $0.phase = .failed; $0.lastReason = "pod-error"
@@ -1136,7 +1196,9 @@ public actor PodManager {
         account(id: id, run: run)
         loadProgress[id] = nil
         samples[id] = nil
+        let t = now()
         try? await updateRun(id) {
+            if $0.podStatus == .running { $0.heldAt = t }
             $0.podId = nil; $0.podStatus = nil; $0.engineReady = false; $0.phase = .stopped; $0.lastReason = "pod-gone"
         }
         try? await putBackReplacedPod(id)
@@ -1171,17 +1233,30 @@ public actor PodManager {
     private func applyRules(_ id: UUID) async {
         let state = await store.current()
         guard let model = state.models.first(where: { $0.id == id }) else { return }
-        let run = state.run(id)
+        var run = state.run(id)
         guard run.managedBy == nil else { return } // Released while the tick ran.
-        let podState = PodState(
-            status: run.podId == nil ? nil : run.podStatus, startedAt: run.startedAt, lastRequestAt: run.lastRequestAt,
-            engineReady: run.engineReady, inFlightRequests: inFlight[id] ?? 0, startedManually: run.startedManually,
-            idleStoppedAt: run.idleStoppedAt, paused: false)
-        let action = Scheduler.decide(schedule: model.schedule, pod: podState, spend: state.spend(on: now()),
-                                      session: Session(runUntil: run.runUntil), now: now())
+        let t = now()
+        let window = Scheduler.scheduleWindow(model.schedule, now: t)
+        // Available throughout: an end chosen for before the window's would only stop the pod in it.
+        // The next heartbeat tells the pod's own deadline.
+        if let window, model.schedule.alwaysOn == true, let end = run.runUntil, end < window.closesAt {
+            run.runUntil = nil
+            try? await updateRun(id) { $0.runUntil = nil }
+        }
+        let spend = state.spend(on: t)
+        let action = Scheduler.decide(schedule: model.schedule, pod: run.podState(inFlight: inFlight[id] ?? 0), spend: spend,
+                                      session: Session(runUntil: run.runUntil), now: t)
         switch action.do {
         case .stop: try? await stop(id, reason: action.because.rawValue)
-        case .start: try? await start(id, until: nil, manual: false)
+        case .start:
+            // Waiting for a card already, or a spending limit would refuse it.
+            guard let window, run.waitingForCard == nil, Scheduler.admitWake(spend: spend).admit else { return }
+            let first = run.scheduleTriedAt.map { $0 < window.opensAt } ?? true
+            try? await updateRun(id) {
+                if first { $0.scheduledStarts = 0 }
+                $0.scheduleTriedAt = t
+            }
+            try? await start(id, until: nil, manual: false, newPod: false, maxPricePerHour: nil, retrying: nil, windowEnd: window.closesAt)
         case .nothing: break
         }
     }

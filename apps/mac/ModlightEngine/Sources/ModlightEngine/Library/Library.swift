@@ -27,6 +27,8 @@ public struct ModlightModel: Codable, Sendable, Equatable, Identifiable {
     public var preferredGPU: GPUChoice?
     /// That card's hourly price when the model was set up, for estimates before the first start.
     public var expectedPricePerHour: Double?
+    /// What to do when that card is taken. Nil: another card up to the device's price step.
+    public var otherCards: OtherCards?
     /// Optional recurring window plus idle stop and runtime ceiling. Idle stop is never 0.
     public var schedule: Schedule
     public var createdAt: Date
@@ -104,7 +106,7 @@ public struct ModlightModel: Codable, Sendable, Equatable, Identifiable {
 
     private enum CodingKeys: String, CodingKey {
         case id, name, repoId, format, weightBytes, nativeContextTokens, toolCallParser, reasoningParser,
-             contextTokens, concurrency, goal, preferredGPU, expectedPricePerHour, schedule, createdAt,
+             contextTokens, concurrency, goal, preferredGPU, expectedPricePerHour, otherCards, schedule, createdAt,
              kvProfile, keepDisk, hosting, preferredGPUName, quant, provider, api
     }
 
@@ -123,6 +125,7 @@ public struct ModlightModel: Codable, Sendable, Equatable, Identifiable {
         goal = try c.decodeIfPresent(SuggestionGoal.self, forKey: .goal) ?? .balanced
         preferredGPU = try c.decodeIfPresent(GPUChoice.self, forKey: .preferredGPU)
         expectedPricePerHour = try c.decodeIfPresent(Double.self, forKey: .expectedPricePerHour)
+        otherCards = try c.decodeIfPresent(OtherCards.self, forKey: .otherCards)
         schedule = try c.decodeIfPresent(Schedule.self, forKey: .schedule) ?? Self.defaultSchedule
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         kvProfile = try c.decodeIfPresent(KVProfile.self, forKey: .kvProfile)
@@ -176,6 +179,12 @@ public struct ModelRun: Codable, Sendable, Equatable {
     public var lastRequestAt: Date?
     public var idleStoppedAt: Date?
     public var stoppedAt: Date?
+    /// For the schedule (0.18), see `PodState`.
+    public var readyAt: Date?
+    public var heldAt: Date?
+    public var woken: Bool?
+    public var scheduledStarts: Int?
+    public var scheduleTriedAt: Date?
     public var engineReady = false
     public var startedManually = false
     /// "Läuft bis". Nil for a pod a request woke; idle stop and the runtime ceiling end those.
@@ -236,12 +245,26 @@ public struct WaitingForCard: Codable, Sendable, Equatable {
     public var wanted: PricedChoice?
     /// Cards that might be free but cost more than the ceiling, cheapest first.
     public var pricier: [PricedChoice]?
+    /// The user approved `maxPricePerHour` for this start; otherwise the model's rule counts.
+    public var approved: Bool?
+    /// The schedule started it (0.18).
+    public var scheduled: Bool?
 
     public init(until: Date, runUntil: Date?, manual: Bool, lastTryAt: Date? = nil,
-                maxPricePerHour: Double? = nil, wanted: PricedChoice? = nil, pricier: [PricedChoice]? = nil) {
+                maxPricePerHour: Double? = nil, wanted: PricedChoice? = nil, pricier: [PricedChoice]? = nil,
+                approved: Bool? = nil, scheduled: Bool? = nil) {
+        self.approved = approved; self.scheduled = scheduled
         self.until = until; self.runUntil = runUntil; self.manual = manual; self.lastTryAt = lastTryAt
         self.maxPricePerHour = maxPricePerHour; self.wanted = wanted; self.pricier = pricier
     }
+}
+
+/// Another card when the chosen one is taken: never, or up to a price per hour for the whole pod (0.18).
+public struct OtherCards: Codable, Sendable, Equatable {
+    public var allowed: Bool
+    public var maxPricePerHour: Double?
+
+    public init(allowed: Bool, maxPricePerHour: Double? = nil) { self.allowed = allowed; self.maxPricePerHour = maxPricePerHour }
 }
 
 /// A card choice with its name and price per hour for the whole pod.
