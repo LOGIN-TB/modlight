@@ -255,8 +255,11 @@ struct AgentsView: View {
         let usable = server.accessKeys.filter { $0.allows(item.id) }
         if let accessKey {
             HStack {
-                Picker("Key", selection: Binding(get: { accessKey.id }, set: { choose($0, of: server.id) })) {
+                Picker(selection: Binding(get: { accessKey.id }, set: { choose($0, of: server.id) })) {
                     ForEach(usable) { Text($0.name).tag($0.id) }
+                } label: {
+                    Text("Key for \(server.entry.name)")
+                    Text("The agent signs in to \(server.entry.name) with it. Shown here is the key's name.")
                 }
                 if accessKey.token != nil, agent != .other { Button(showKey ? "Hide" : "Show") { showKey.toggle() } }
                 Button("New Key…") { creatingKey = server.id }.disabled(server.status != .online)
@@ -267,7 +270,11 @@ struct AgentsView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     if accessKey == nil {
                         Text("The agent needs a key for \(server.entry.name)")
-                        Text("It is filled into the text as soon as you create it.").font(.caption).foregroundStyle(.secondary)
+                        Group {
+                            if agent == .other { Text("Address, key and model name appear here once you have created it.") }
+                            else { Text("It is filled into the text as soon as you create it.") }
+                        }
+                        .font(.caption).foregroundStyle(.secondary)
                     } else {
                         Text("This Mac does not know this key yet")
                         Text("The server cannot show it. Enter it once, or create a new one for this agent.").font(.caption).foregroundStyle(.secondary)
@@ -277,15 +284,20 @@ struct AgentsView: View {
                 if accessKey != nil || server.tokens.contains(where: { $0.revokedAt == nil }) {
                     Button("Enter Key…") { enteringKey = server.id }.disabled(server.status != .online)
                 }
-                Button("Create Key") { Task { await createKey(server) } }
-                    .buttonStyle(.borderedProminent)
-                    .disabled(creating || server.status != .online)
+                Group {
+                    // ModLight cannot know what another agent is called, so the sheet asks.
+                    if agent == .other { Button("Create Key…") { creatingKey = server.id } }
+                    else { Button("Create Key") { Task { await createKey(server) } } }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(creating || server.status != .online)
             }
         }
         if let keyError { Label(keyError, systemImage: "exclamationmark.triangle").foregroundStyle(.red) }
     }
 
-    /// One click: a key for every model, named after the agent and this Mac.
+    /// One click: a key for every model, named after the agent. Not after this Mac: the agent may
+    /// run anywhere, and a Mac's name reads as if requests went through it.
     private func createKey(_ server: ServerMirror) async {
         creating = true
         defer { creating = false }
@@ -298,8 +310,7 @@ struct AgentsView: View {
     }
 
     private func keyName(_ server: ServerMirror) -> String {
-        let mac = Host.current().localizedName ?? "Mac"
-        let name = agent == .other ? mac : String(localized: "\(agent.name) on \(mac)")
+        let name = agent.name
         let taken = Set(server.accessKeys.map(\.name))
         return ([name] + (2...99).map { "\(name) \($0)" }).first { !taken.contains($0) } ?? name
     }

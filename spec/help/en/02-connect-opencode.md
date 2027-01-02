@@ -34,7 +34,7 @@ If the file already has content, take over only the entry under `providers`. The
 
 At the bottom of "Agents" are the keys: one for this Mac, and for each ModLight server as many as you create. "Create New…" replaces this Mac's key; the old one stops working at once.
 
-For a model on a server, step 3 lets you choose under "Key" which one the agent uses. If there is none yet, "Create Key" makes one, such as "Claude Code on Studio Mac", and puts it into the text at once.
+For a model on a server, the agent signs in with one of that server's keys. You choose which one in step 3, for a server named "Office" under "Key for Office". It shows the key's name, not the device requests go through. If there is none yet, "Create Key" makes one, names it after the agent, such as "Claude Code", and puts it into the text at once. For "Another agent" you enter the name yourself.
 
 ModLight keeps the keys you create here in this Mac's keychain, so it can show them again later. The server itself stores only a fingerprint. An older key, or one from another Mac, you enter once with "Enter Key…"; ModLight checks it with the server and then remembers it. If you no longer have it, create a new one. Revoking a key also removes it from the keychain.
 

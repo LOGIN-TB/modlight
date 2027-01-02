@@ -183,6 +183,7 @@ struct NewAccessKeySheet: View {
             Text("New Key").font(.title2.weight(.semibold))
             Form {
                 TextField("For", text: $name, prompt: Text("e.g. OpenCode on the laptop"))
+                Text("Only a name, so you can tell your keys apart later.").font(.callout).foregroundStyle(.secondary)
                 Toggle("Only some models", isOn: $limited)
                 if limited {
                     ForEach(server.models) { item in

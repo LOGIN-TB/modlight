@@ -1308,7 +1308,6 @@ DE = {
     "Your own GPU needs a RunPod key on this device.": "Eine eigene GPU braucht einen RunPod-Schlüssel auf diesem Gerät.",
     "%@ (%@) is taken. ModLight tries every 30 seconds until %@ and starts once it is free.": "%@ (%@) ist belegt. ModLight versucht es alle 30 Sekunden bis %@ und startet, sobald sie frei ist.",
     "%@ does not accept this key. It may be revoked or belong to another server.": "%@ nimmt diesen Schlüssel nicht an. Vielleicht ist er widerrufen oder gehört zu einem anderen Server.",
-    "%@ on %@": "%@ auf %@",
     "%@ starts and stops the model, also while this Mac is off.": "%@ startet und stoppt das Modell, auch wenn dieser Mac aus ist.",
     "%lld starts failed in this window, so ModLight does not try again before the next one. That keeps the cost down.": "%lld Starts sind in diesem Zeitfenster gescheitert. ModLight versucht es erst im nächsten wieder, damit keine Kosten auflaufen.",
     "a card up to %@": "eine Karte bis %@",
@@ -1378,4 +1377,8 @@ DE = {
     "Strata was two to three and a half times as fast as llama.cpp in our tests with this model, depending on the card. It is a young engine: if it fails, switch back to Automatic.": "Strata war in unseren Tests mit diesem Modell je nach Karte zwei- bis dreieinhalbmal so schnell wie llama.cpp. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“.",
     "Basalt was three to five times as fast as llama.cpp in our tests with this model. It runs on RTX 50 and RTX PRO Blackwell cards only and loads its own 4-bit file of the model. It is a young engine: if it fails, switch back to Automatic.": "Basalt war in unseren Tests mit diesem Modell drei- bis fünfmal so schnell wie llama.cpp. Es läuft nur auf Karten der Reihen RTX 50 und RTX PRO Blackwell und lädt eine eigene 4-Bit-Datei des Modells. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“.",
     "A new pod can take 5–20 minutes: the GPU host first downloads the engine, then the model.": "Ein neuer Pod kann 5–20 Minuten brauchen: Der Host lädt zuerst die Engine, dann das Modell.",
+    "Key for %@": "Schlüssel für %@",
+    "The agent signs in to %@ with it. Shown here is the key's name.": "Damit meldet sich der Agent bei %@ an. Angezeigt wird der Name des Schlüssels.",
+    "Address, key and model name appear here once you have created it.": "Adresse, Schlüssel und Modellname stehen hier, sobald du ihn erstellt hast.",
+    "Only a name, so you can tell your keys apart later.": "Nur ein Name, damit du deine Schlüssel später auseinanderhältst.",
 }
