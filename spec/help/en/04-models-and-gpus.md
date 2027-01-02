@@ -8,11 +8,31 @@ Coding agents need models that can make tool calls. ModLight reads this from the
 
 ## GGUF models
 
-Many models on Hugging Face exist only as GGUF. ModLight runs them with llama.cpp and every other format with vLLM. ModLight picks the engine from the format.
+Many models on Hugging Face exist only as GGUF. ModLight runs them with llama.cpp and every other format with vLLM. ModLight picks the engine from the format. For some models you can choose another one, see "Strata and Basalt".
 
 A GGUF repository usually holds the model in many quantisations, such as Q4_K_M, Q8_0 or BF16. You pick one during the check; ModLight suggests Q4_K_M, llama.cpp's own default. As a rule of thumb, 4 bits need half the memory of 8 bits and lose little. Below 4 bits (Q2, Q3) models get noticeably worse at code and tool calls. Q8_0 and BF16 are close to the original but need two to four times the memory.
 
 ModLight reads how much memory a token needs from the GGUF file's header, without downloading the model. llama.cpp's engine is about 4 GB, much smaller than vLLM's, so a new pod is often ready sooner. MLX builds run on Apple chips only, not at RunPod.
+
+## Strata and Basalt (experimental)
+
+For some models ModLight offers the field "Engine" when you add them and under "Edit…". The preset is "Automatic", which means llama.cpp or vLLM. You can choose between two young engines that were much faster in our tests. Measured on 2 January 2027 with Qwen4-35B-A3B on an RTX PRO 6000, tokens per second for a single request. Basalt ran twice, on two different machines, hence two values:
+
+| Engine | Writing code | Editing code | German text | Cards | Models |
+|---|---|---|---|---|---|
+| llama.cpp | 163 | 168 | 163 | almost all | all GGUF models |
+| Strata | 572 | 724 | 430 | NVIDIA from the RTX generation on | Qwen4-35B-A3B as GGUF by unsloth in UD-Q4_K_XL |
+| Basalt | 496 and 705 | 910 and 1,262 | 296 and 430 | RTX 50 and RTX PRO Blackwell | Qwen4-35B-A3B |
+
+Both guess the next words ahead, so they are fastest when text repeats, as when editing code. On an A100, Strata was about two and a half times as fast as llama.cpp.
+
+With 32,768 tokens of context, the model also fits on a single 32 GB card with either engine. On an RTX PRO 4500 Blackwell, Strata wrote 329, 501 and 254 tokens per second and Basalt 492, 854 and 307, in the order of the table.
+
+Basalt loads its own 4-bit file of the model, whichever quantisation you picked. We did not compare the quality of the answers.
+
+Both engines come from small projects and change quickly, so ModLight pins their version. If a model does not start with one, or answers badly, set the engine back to "Automatic". After a change, the next start downloads the model again, even if it was kept on disk.
+
+Models on a server need ModLight server 0.19 or later.
 
 ## Economical, balanced or fast
 

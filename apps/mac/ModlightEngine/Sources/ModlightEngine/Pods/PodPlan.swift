@@ -13,13 +13,24 @@ public enum PodPlan {
 
     /// llama.cpp's server image, `full` because it carries the Python the watchdog needs. Pinned to
     /// a build; its cuda12 flavour needs a host with CUDA 12.8 or newer (NVIDIA_REQUIRE_CUDA).
-    public static let llamaImage = "ghcr.io/ggml-org/llama.cpp:full-cuda12-b12602"
+    /// b13043 is the first one measured with Qwen4 (2027-01-02, A100). Before another one, look at
+    /// llama.cpp issue 34920 and PR 34963: Qwen4's answers can collapse into slashes on CUDA. In this
+    /// build one of the first 24 measured answers looked suspicious, and none of 320 repeated ones
+    /// did (RTX PRO 6000, one and four slots, 2027-01-02).
+    public static let llamaImage = llamaImageFamily + "b13043"
+    static let llamaImageFamily = "ghcr.io/ggml-org/llama.cpp:full-cuda12-"
     public static let llamaMinCudaVersion = "12.8"
 
-    public static func image(for engine: InferenceEngine) -> String { engine == .vllm ? image : llamaImage }
-    public static func minCudaVersion(for engine: InferenceEngine) -> String {
-        engine == .vllm ? minCudaVersion : llamaMinCudaVersion
+    public static func image(for engine: InferenceEngine) -> String {
+        EngineCatalog.bundled.engine(engine)?.image ?? (engine == .vllm ? image : llamaImage)
     }
+    public static func minCudaVersion(for engine: InferenceEngine) -> String {
+        EngineCatalog.bundled.engine(engine)?.minCudaVersion ?? (engine == .vllm ? minCudaVersion : llamaMinCudaVersion)
+    }
+    /// What boot.sh calls the engine.
+    static func bootName(of engine: InferenceEngine) -> String { engine == .llamaCpp ? "llamacpp" : engine.rawValue }
+    /// Where a kept disk is mounted. Strata and Basalt keep everything under /data.
+    static func mountPath(for engine: InferenceEngine) -> String { engine.isExperimental ? "/data" : "/workspace" }
     public static let enginePort = 8000
     public static let watchdogPort = 8001
     /// Extra time past "Läuft bis" before the pod's own deadline fires. The app stops it on time;
@@ -39,6 +50,26 @@ public enum PodPlan {
         return fresh == env ? nil : fresh
     }
 
+    /// A stopped pod also keeps the engine image it was created with. This version's llama.cpp when
+    /// the pod has another build of the same image, which needs the same CUDA on the host; nil when
+    /// nothing changes. Without it, a pod made by 0.18.0 would never learn to load Qwen4.
+    public static func freshenedImage(_ image: String?) -> String? {
+        guard let image, image.hasPrefix(llamaImageFamily), image != llamaImage else { return nil }
+        return llamaImage
+    }
+
+    /// True when a stopped pod was made for another engine than the model uses now. It cannot be
+    /// resumed then: image, files and disk belong to the old engine.
+    public static func isForOtherEngine(_ env: [String: String]?, than model: ModlightModel) -> Bool {
+        guard let made = env?["MODLIGHT_ENGINE"] else { return false }
+        return made != bootName(of: model.engine)
+    }
+
+    /// The same from the app's own record, for prices shown before RunPod is asked.
+    public static func isForOtherEngine(_ run: ModelRun, than model: ModlightModel) -> Bool {
+        run.podId != nil && (run.engine ?? bootName(of: model.format == .gguf ? .llamaCpp : .vllm)) != bootName(of: model.engine)
+    }
+
     public static func request(for model: ModlightModel, podKey: String, huggingFaceToken: String?,
                                runUntil: Date?, heartbeatMinutes: Int, dataCenterIds: [String]? = nil,
                                owner: String? = nil) -> CreatePodRequest {
@@ -54,19 +85,24 @@ public enum PodPlan {
             "MODLIGHT_WATCHDOG_B64": resource("watchdog", "py").base64EncodedString(),
             "MODLIGHT_BOOT_B64": resource("boot", "sh").base64EncodedString(),
             "MODLIGHT_TP": String(cards),
-            "MODLIGHT_ENGINE": model.engine == .vllm ? "vllm" : "llamacpp",
+            "MODLIGHT_ENGINE": bootName(of: model.engine),
             // Xet's high-performance mode replaced hf_transfer for fast Hub downloads.
             "HF_XET_HIGH_PERFORMANCE": "1",
         ]
         // With a kept disk, downloads go there so a resumed pod starts without downloading.
-        if model.keepDisk {
+        if model.keepDisk && !model.engine.isExperimental {
             env["HF_HOME"] = "/workspace/hf"
             env["LLAMA_CACHE"] = "/workspace/llama-cache"
         }
-        if model.engine == .llamaCpp {
-            env["MODLIGHT_QUANT"] = model.quant ?? "Q4_K_M"
+        if model.engine != .vllm {
+            // Basalt loads its own file instead.
+            if model.engine != .basalt { env["MODLIGHT_QUANT"] = model.quant ?? "Q4_K_M" }
             env["MODLIGHT_PARALLEL"] = String(max(1, model.concurrency))
         }
+        // The pinned version and the engine's own name or file for this model.
+        env.merge(EngineCatalog.bundled.engine(model.engine)?.env ?? [:]) { $1 }
+        env.merge(EngineCatalog.bundled.model(model.engine, repoId: model.repoId, quant: model.quant)?.env ?? [:]) { $1 }
+        if model.keepDisk && model.engine.isExperimental { env["MODLIGHT_VOLUME_PATH"] = mountPath(for: model.engine) }
         if let parser = model.toolCallParser { env["MODLIGHT_TOOL_PARSER"] = parser }
         if let parser = model.reasoningParser { env["MODLIGHT_REASONING_PARSER"] = parser }
         if let token = huggingFaceToken, !token.isEmpty { env["HF_TOKEN"] = token }
@@ -82,18 +118,23 @@ public enum PodPlan {
             env: env,
             entrypoint: ["/bin/bash", "-c"],
             cmd: [#"echo "$MODLIGHT_BOOT_B64" | base64 -d > /tmp/modlight-boot.sh && exec bash /tmp/modlight-boot.sh"#],
-            mounts: model.keepDisk ? .init(persistentGB: persistentGB(for: model)) : nil,
+            mounts: model.keepDisk ? .init(persistentGB: persistentGB(for: model), path: mountPath(for: model.engine)) : nil,
             dataCenterIds: dataCenterIds)
     }
 
     /// Room for the weights plus tokenizer, compile caches and a margin.
     public static func persistentGB(for model: ModlightModel) -> Int {
-        Int((model.weightBytes / 1_000_000_000 * 1.15).rounded(.up)) + 10
+        modelGB(for: model) + 10
+    }
+
+    private static func modelGB(for model: ModlightModel) -> Int {
+        let factor = EngineCatalog.bundled.engine(model.engine)?.diskFactor ?? 1.15
+        return Int((model.downloadBytes / 1_000_000_000 * factor).rounded(.up))
     }
 
     /// Without a kept disk the download lands on the container disk, which must hold it.
     public static func containerGB(for model: ModlightModel) -> Int {
-        model.keepDisk ? 30 : Int((model.weightBytes / 1_000_000_000 * 1.15).rounded(.up)) + 20
+        model.keepDisk ? 30 : modelGB(for: model) + 20
     }
 
     /// Storage cost per hour while this model's pod runs.

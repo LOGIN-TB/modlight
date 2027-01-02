@@ -1,6 +1,7 @@
 import { generateToken } from '../crypto.ts'
 import { hostingOf, iso, isPod, type ModelProvider, type ModelRun, parseDate, type ModlightModel, podStatus, type PodTelemetry, podTelemetry, type PricedChoice, type ServerSettings } from '../model.ts'
 import { allows, dataCenterIds, needsPlacementCheck, StoragePricing } from '../rules/hosting.ts'
+import { engineOf } from '../rules/engines.ts'
 import * as podPlan from '../rules/podPlan.ts'
 import { admitWake, decide, scheduleWindow, type Spend } from '../rules/scheduler.ts'
 import { engineFailureReason, GatewayFailure, looksDegenerate, summarizeEngineLog } from '../gateway/shape.ts'
@@ -407,6 +408,7 @@ export class PodManager {
     const adopted = pod
     this.store.updateRun(model.id, (r) => {
       r.podId = adopted.id
+      r.engine = adopted.env?.MODLIGHT_ENGINE ?? null
       r.podStatus = adopted.status
       r.phase = running ? 'loading' : 'stopped'
       r.gpu = adopted.gpu ? { gpuId: adopted.gpu.id, cloud: adopted.cloud ?? 'COMMUNITY', count } : (model.preferredGPU ?? null)
@@ -471,7 +473,7 @@ export class PodManager {
   }
 
   private async performStart(id: string, runUntil: Date | null, manual: boolean, newPod: boolean,
-    maxPricePerHour: number | null, retrying: WaitingForCard | null, windowEnd: Date | null): Promise<void> {
+    maxPricePerHour: number | null, retrying: WaitingForCard | null, windowEnd: Date | null, otherEngine = false): Promise<void> {
     const model = this.store.model(id)
     if (!model) throw new GatewayFailure({ kind: 'unknownModel' })
     // An API model is always ready: there is nothing to start.
@@ -496,7 +498,7 @@ export class PodManager {
         }
       }
       const replaced = run.replacing ?? {
-        podId: run.podId, gpu: run.gpu, gpuName: run.gpuName, pricePerHour: run.pricePerHour, persistentGB: run.persistentGB,
+        podId: run.podId, engine: run.engine, gpu: run.gpu, gpuName: run.gpuName, pricePerHour: run.pricePerHour, persistentGB: run.persistentGB,
         containerGB: run.containerGB, storagePerHour: run.storagePerHour, dataCenterId: run.dataCenterId, hosting: run.hosting,
       }
       this.store.updateRun(id, (r) => { r.replacing = replaced; r.podId = null; r.podStatus = null; r.persistentGB = null })
@@ -514,10 +516,15 @@ export class PodManager {
           })
           return
         }
+        if (podPlan.isForOtherEngine(pod.env, model)) {
+          return await this.performStart(id, runUntil, manual, true, maxPricePerHour, retrying, windowEnd, true)
+        }
         this.store.updateRun(id, (r) => { r.phase = 'creating'; r.lastReason = null; r.lastMessage = null })
         // Resume with this version's start script and watchdog, not the ones it was made with.
         const fresh = pod.env ? podPlan.freshenedEnv(pod.env, runUntil) : null
         if (fresh) await client.updateEnv(run.podId, fresh).catch(() => {})
+        const image = podPlan.freshenedImage(pod.image)
+        if (image) await client.updateImage(run.podId, image).catch(() => {})
         const resumed = await this.resumeWaitingForHost(client, run.podId)
         this.markStarted(id, resumed, runUntil, manual, true, windowEnd !== null)
         return
@@ -550,7 +557,7 @@ export class PodManager {
     }
 
     try {
-      await this.createPod(id, model, client, podKey, runUntil, manual, maxPricePerHour, retrying, windowEnd)
+      await this.createPod(id, model, client, podKey, runUntil, manual, maxPricePerHour, retrying, windowEnd, otherEngine)
     } catch (error) {
       // No new pod came of it: a replaced pod is the model's pod again.
       this.putBackReplacedPod(id)
@@ -571,7 +578,7 @@ export class PodManager {
   }
 
   private async createPod(id: string, model: ModlightModel, client: RunpodClient, podKey: string, runUntil: Date | null, manual: boolean,
-    maxPricePerHour: number | null, retrying: WaitingForCard | null, windowEnd: Date | null): Promise<void> {
+    maxPricePerHour: number | null, retrying: WaitingForCard | null, windowEnd: Date | null, otherEngine: boolean): Promise<void> {
     const settings = this.settings.read()
     this.store.updateRun(id, (r) => { r.phase = 'creating'; r.lastReason = null; r.lastMessage = null; r.fellBackFrom = null })
     let priced: podPlan.PriceGuard | null = null
@@ -598,6 +605,7 @@ export class PodManager {
       const name = names.get(created.choice.gpuId) ?? created.choice.gpuId
       this.store.updateRun(id, (r) => {
         r.podId = created.pod.id
+        r.engine = podPlan.bootName(engineOf(model))
         r.gpu = created.choice
         r.gpuName = created.choice.count > 1 ? `${created.choice.count} × ${name}` : name
         r.pricePerHour = price
@@ -616,10 +624,10 @@ export class PodManager {
         const ceiling = priced?.ceiling ?? null
         // Nothing booked. Without a replaced pod to put back, keep trying within the price until
         // the run's end (half an hour for a woken one, the window's end for the schedule), as for a
-        // busy machine.
+        // busy machine. An old pod of another engine is no way back, so that start waits too.
         const onlyOwn = maxPricePerHour == null && model.otherCards?.allowed === false
         if (ceiling != null && (offered.length > 0 || retrying || model.otherCards || windowEnd)) {
-          const canWait = !this.store.run(id).replacing
+          const canWait = otherEngine || !this.store.run(id).replacing
           const waiting: WaitingForCard = {
             until: retrying?.until ?? iso(runUntil ?? windowEnd ?? new Date(this.now().getTime() + WOKEN_WAIT_FOR_CARD_MS)),
             runUntil: runUntil ? iso(runUntil) : null, manual, lastTryAt: iso(this.now()), scheduled: windowEnd !== null,
@@ -881,7 +889,7 @@ export class PodManager {
     if (!replaced) return
     this.store.updateRun(id, (r) => {
       Object.assign(r, {
-        podId: replaced.podId, gpu: replaced.gpu, gpuName: replaced.gpuName, pricePerHour: replaced.pricePerHour,
+        podId: replaced.podId, engine: replaced.engine, gpu: replaced.gpu, gpuName: replaced.gpuName, pricePerHour: replaced.pricePerHour,
         persistentGB: replaced.persistentGB, containerGB: replaced.containerGB, storagePerHour: replaced.storagePerHour,
         dataCenterId: replaced.dataCenterId, hosting: replaced.hosting,
       })
@@ -895,7 +903,7 @@ export class PodManager {
     for (const [id, run] of Object.entries(this.store.runs())) {
       const waiting = run.waitingForCard
       if (!waiting) continue
-      if (!run.podId && waiting.maxPricePerHour != null) {
+      if (waiting.maxPricePerHour != null) {
         await this.retryAffordableStart(id, run, waiting, t)
         continue
       }
@@ -909,6 +917,12 @@ export class PodManager {
       const client = this.clientOrNull()
       if (!client) return
       try {
+        // The model may have been given another engine while it waited; `start` then builds a new pod.
+        const model = this.store.model(id)
+        if (model && podPlan.isForOtherEngine((await client.pod(run.podId)).env, model)) {
+          await this.start(id, parseDate(waiting.runUntil), waiting.manual, false, null, waiting, waiting.scheduled ? until : null)
+          continue
+        }
         const pod = await client.action(run.podId, 'start')
         this.store.updateRun(id, (r) => { r.lastReason = null })
         this.markStarted(id, pod, parseDate(waiting.runUntil), waiting.manual, true, waiting.scheduled ?? false)

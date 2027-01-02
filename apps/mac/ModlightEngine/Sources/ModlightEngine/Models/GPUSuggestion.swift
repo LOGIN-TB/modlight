@@ -94,13 +94,14 @@ public enum GPUSuggestion {
             if !includeUnavailable, let a = gpu.availability, !a.mayBeAvailable { continue }
             if !includeUnavailable, !gpu.mayHaveCuda(atLeast: PodPlan.minCudaVersion(for: engine)) { continue }
             if !includeUnavailable, !hosting.mayHaveCapacity(gpu) { continue }
-            guard CardSupport.runsEngineImage(gpu.id, engine: engine), model.format.runs(on: gpu.id) else { continue }
+            guard CardSupport.runsEngineImage(gpu.id, engine: engine), engine.isExperimental || model.format.runs(on: gpu.id) else { continue }
             let baseSpeed = speeds.tokensPerSecond(gpuId: gpu.id, weightsGB: model.weightsGB)
             let centers = (gpu.dataCenters ?? []).map(\.id).filter { hosting.allows(dataCenterId: $0) }
 
             for cloud in hosting.clouds {
                 guard let price = gpu.pricePerHour(in: cloud) else { continue }
-                for count in cardCounts where count <= gpu.maxCards(in: cloud) {
+                // Strata and Basalt are set up for one card.
+                for count in engine.isExperimental ? [1] : cardCounts where count <= gpu.maxCards(in: cloud) {
                     // vLLM's tensor parallel splits the attention heads; llama.cpp splits layers.
                     if engine == .vllm, let heads = model.kvProfile?.attentionHeads, heads % count != 0 { continue }
                     let plan = Capacity.plan(gpuMemoryGiB: Double(gpu.memory), weightsGiB: model.weightsGiB,

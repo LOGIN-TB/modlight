@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { ANYWHERE, engineOf, type GPUChoice, type HostingPolicy, type ModlightModel, type SuggestionGoal } from '../model.ts'
+import { ANYWHERE, type GPUChoice, type HostingPolicy, type ModlightModel, type SuggestionGoal } from '../model.ts'
+import { cardBytes, engineOf, isExperimental } from './engines.ts'
 import { type GPUType, mayBeAvailable, mayHaveCuda, maxCards, pricePerHour } from '../runpod/types.ts'
 import { specPath } from '../spec.ts'
 import { bytesToGiB, CardSupport, DEFAULT_KV_BYTES_PER_TOKEN, plan } from './capacity.ts'
@@ -45,9 +46,9 @@ export function options(
 ): GPUOption[] {
   const context = Math.min(requested, model.nativeContextTokens ?? requested)
   const kv = model.kvProfile?.bytesPerToken ?? DEFAULT_KV_BYTES_PER_TOKEN
-  const engine = engineOf(model.format)
-  const weightsGiB = bytesToGiB(model.weightBytes)
-  const weightsGB = model.weightBytes / 1_000_000_000
+  const engine = engineOf(model)
+  const weightsGiB = bytesToGiB(cardBytes(model))
+  const weightsGB = cardBytes(model) / 1_000_000_000
   const result: GPUOption[] = []
 
   for (const gpu of catalog) {
@@ -55,14 +56,15 @@ export function options(
     if (!includeUnavailable && gpu.availability != null && !mayBeAvailable(gpu.availability)) continue
     if (!includeUnavailable && !mayHaveCuda(gpu, minCudaVersion(engine))) continue
     if (!includeUnavailable && !mayHaveCapacity(hosting, gpu)) continue
-    if (!CardSupport.runsEngineImage(gpu.id, engine) || !formatRuns(model.format, gpu.id)) continue
+    if (!CardSupport.runsEngineImage(gpu.id, engine) || !(isExperimental(engine) || formatRuns(model.format, gpu.id))) continue
     const baseSpeed = tokensPerSecond(gpu.id, weightsGB)
     const centers = (gpu.dataCenters ?? []).map((c) => c.id).filter((id) => allows(hosting, id))
 
     for (const cloud of clouds(hosting)) {
       const price = pricePerHour(gpu, cloud)
       if (price == null) continue
-      for (const count of CARD_COUNTS) {
+      // Strata and Basalt are set up for one card.
+      for (const count of isExperimental(engine) ? [1] : CARD_COUNTS) {
         if (count > maxCards(gpu, cloud)) continue
         // vLLM's tensor parallel splits the attention heads; llama.cpp splits layers.
         const heads = model.kvProfile?.attentionHeads

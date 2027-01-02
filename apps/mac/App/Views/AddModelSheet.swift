@@ -92,7 +92,7 @@ struct AddModelSheet: View {
             Divider()
             footer
         }
-        .frame(width: 760, height: 600)
+        .frame(width: 760, height: step == .card && offersEngines ? 720 : 600)
         .task {
             if !hostingLoaded {
                 let fallback = model.defaultHosting(in: target)
@@ -149,7 +149,7 @@ struct AddModelSheet: View {
             case .card:
                 Button("Continue") { prepareFinish(); step = .finish }
                     .buttonStyle(.glassProminent).keyboardShortcut(.defaultAction)
-                    .disabled(chosen == nil)
+                    .disabled(selectedOption == nil)
             case .finish:
                 if editing == nil {
                     Button("Add Only") { Task { await save(start: false) } }
@@ -366,6 +366,8 @@ struct AddModelSheet: View {
     }
 
     private func recompute(_ info: ModelInfo) {
+        // Opening a saved model sets its values before the cards are here; its card must survive that.
+        guard !catalog.isEmpty else { return }
         let previous = selectedOption?.choice ?? options.first { $0.id == chosen }?.choice ?? choice(from: chosen)
         options = GPUSuggestion.options(for: info, catalog: catalog, goal: goal, context: context, hosting: hosting)
         let result = GPUSuggestion.reselect(previous: previous, userPicked: userPicked, options: options)
@@ -373,11 +375,20 @@ struct AddModelSheet: View {
         switch result.change {
         case .unchanged:
             selectionNote = nil
+        case .moreCards where info.engine.isExperimental:
+            selectionNote = String(localized: "\(info.engine.title) uses one card; the selection follows.")
         case .moreCards(_, let to):
             selectionNote = String(localized: "Your card needs \(to.count) of itself for \(Format.tokens(context)) tokens; the selection follows.")
-        case .replaced:
+        case .replaced(let card):
             userPicked = false
-            selectionNote = String(localized: "Your card no longer holds \(Format.tokens(context)) tokens here, so the suggestion is selected.")
+            guard CardSupport.runsEngineImage(card.gpuId, engine: info.engine) else {
+                selectionNote = String(localized: "\(info.engine.title) does not run on your card, so the suggestion is selected.")
+                break
+            }
+            let soldOut = GPUSuggestion.options(for: info, catalog: catalog, goal: goal, context: context, hosting: hosting, includeUnavailable: true)
+                .contains { $0.choice == card }
+            selectionNote = soldOut ? String(localized: "Your card is taken right now, so the suggestion is selected.")
+                : String(localized: "Your card no longer holds \(Format.tokens(context)) tokens here, so the suggestion is selected.")
         }
     }
 
@@ -386,6 +397,23 @@ struct AddModelSheet: View {
         guard let parts = id?.split(separator: "|", omittingEmptySubsequences: false), parts.count == 3,
               let cloud = RunpodCloud(rawValue: String(parts[0])), let count = Int(parts[2]) else { return nil }
         return GPUChoice(gpuId: String(parts[1]), cloud: cloud, count: count)
+    }
+
+    private var offersEngines: Bool { info?.engineChoices.isEmpty == false && model.supportsEngineChoice(target) }
+
+    private var engineChoice: Binding<InferenceEngine?> {
+        Binding(get: { info.flatMap { $0.engine.isExperimental ? $0.engine : nil } }, set: { value in
+            info?.engineChoice = value
+            if let info { recompute(info) }
+        })
+    }
+
+    private var engineNote: String? {
+        switch info?.engine {
+        case .strata: String(localized: "Strata was two to three and a half times as fast as llama.cpp in our tests with this model, depending on the card. It is a young engine: if it fails, switch back to Automatic.")
+        case .basalt: String(localized: "Basalt was three to five times as fast as llama.cpp in our tests with this model. It runs on RTX 50 and RTX PRO Blackwell cards only and loads its own 4-bit file of the model. It is a young engine: if it fails, switch back to Automatic.")
+        default: nil
+        }
     }
 
     /// Card memory the model needs for the chosen context, so the effect of the context is visible.
@@ -412,6 +440,12 @@ struct AddModelSheet: View {
                         Text("\(Format.tokens($0)) tokens").tag($0)
                     }
                 }
+                if offersEngines {
+                    Picker("Engine", selection: engineChoice) {
+                        Text("Automatic (llama.cpp or vLLM)").tag(InferenceEngine?.none)
+                        ForEach(info?.engineChoices ?? [], id: \.self) { Text("\($0.title) (experimental)").tag(Optional($0)) }
+                    }
+                }
                 Picker("What matters most?", selection: $goal) {
                     Text("Economical").tag(SuggestionGoal.economical)
                     Text("Balanced").tag(SuggestionGoal.balanced)
@@ -420,7 +454,7 @@ struct AddModelSheet: View {
                 .pickerStyle(.segmented)
             }
             .formStyle(.grouped)
-            .frame(height: 196)
+            .frame(height: offersEngines ? 236 : 196)
             .scrollDisabled(true)
             .onChange(of: goal) { if let info { recompute(info) } }
             .onChange(of: context) { if let info { recompute(info) } }
@@ -433,6 +467,9 @@ struct AddModelSheet: View {
                 if !loadingCatalog { Text("\(options.count) options").foregroundStyle(.secondary) }
             }
             .font(.callout)
+            if let engineNote {
+                Label(engineNote, systemImage: "flask").font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
             if let selectionNote {
                 Label(selectionNote, systemImage: "arrow.triangle.2.circlepath").font(.callout).foregroundStyle(.orange)
             }
@@ -456,7 +493,8 @@ struct AddModelSheet: View {
                 TableColumn("Memory") { o in Text("\(o.memoryGiB * o.choice.count) GB") }.width(70)
                 TableColumn("Cloud") { o in Text(o.choice.cloud == .secure ? "Secure" : "Community") }.width(84)
                 TableColumn("Price") { o in Text(Format.perHour(o.pricePerHour)) }.width(80)
-                TableColumn("Speed (est.)") { o in Text(Format.speed(o.estimatedTokensPerSecond)) }.width(100)
+                // The estimate is made for llama.cpp and vLLM.
+                TableColumn("Speed (est.)") { o in Text(Format.speed(info?.engine.isExperimental == true ? nil : o.estimatedTokensPerSecond)) }.width(100)
                 TableColumn("Where") { o in Text(o.dataCenters.isEmpty ? "–" : o.dataCenters.prefix(2).joined(separator: ", ")) }.width(110)
             }
             Text("Longer contexts need more memory, so they may need a larger card or several. Speeds are estimates from memory bandwidth. What happens when the chosen card is taken is up to you in the next step.")
@@ -490,6 +528,7 @@ struct AddModelSheet: View {
                                  schedule: schedule, createdAt: editing?.createdAt ?? Date(), kvProfile: info.kvProfile,
                                  keepDisk: keepDisk, hosting: hosting, preferredGPUName: option.label, quant: info.quant)
         item.expectedPricePerHour = option.pricePerHour
+        item.engineChoice = engineChoice.wrappedValue
         if model.supportsSchedules(target) { item.otherCards = otherCards ?? usualRule(for: option) }
         return item
     }

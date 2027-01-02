@@ -317,7 +317,7 @@
             "id" : "NVIDIA RTX A6000",
             "minCudaVersion" : "12.8"
           },
-          "image" : "ghcr.io/ggml-org/llama.cpp:full-cuda12-b12602",
+          "image" : "ghcr.io/ggml-org/llama.cpp:full-cuda12-b13043",
           "name" : "modlight-coder-30b-gguf",
           "ports" : [
             "8000/http",
@@ -418,7 +418,7 @@
             "id" : "placeholder",
             "minCudaVersion" : "12.8"
           },
-          "image" : "ghcr.io/ggml-org/llama.cpp:full-cuda12-b12602",
+          "image" : "ghcr.io/ggml-org/llama.cpp:full-cuda12-b13043",
           "mounts" : {
             "persistent" : {
               "path" : "/workspace",
@@ -1203,8 +1203,53 @@
         }
       },
       "title" : "Cards tried for tiny-limit-six"
+    },
+    {
+      "expected" : "ghcr.io/ggml-org/llama.cpp:full-cuda12-b13043",
+      "function" : "freshenedImage",
+      "id" : "image-older-llama",
+      "input" : {
+        "image" : "ghcr.io/ggml-org/llama.cpp:full-cuda12-b12602"
+      },
+      "title" : "A stopped pod made by 0.18.0 resumes with this version's llama.cpp, or Qwen4 would never load on it"
+    },
+    {
+      "expected" : null,
+      "function" : "freshenedImage",
+      "id" : "image-current-llama",
+      "input" : {
+        "image" : "ghcr.io/ggml-org/llama.cpp:full-cuda12-b13043"
+      },
+      "title" : "Nothing to change"
+    },
+    {
+      "expected" : null,
+      "function" : "freshenedImage",
+      "id" : "image-other-cuda",
+      "input" : {
+        "image" : "ghcr.io/ggml-org/llama.cpp:full-cuda13-b12602"
+      },
+      "title" : "An image for another CUDA stays: its host may not run this one"
+    },
+    {
+      "expected" : null,
+      "function" : "freshenedImage",
+      "id" : "image-vllm",
+      "input" : {
+        "image" : "vllm/vllm-openai:v0.28.0"
+      },
+      "title" : "vLLM's image stays"
+    },
+    {
+      "expected" : null,
+      "function" : "freshenedImage",
+      "id" : "image-unknown",
+      "input" : {
+        "image" : null
+      },
+      "title" : "RunPod names no image"
     }
   ],
-  "description" : "The pod Modlight asks RunPod for, and the order of cards it tries. `podRequest` expects the request body (CreatePodRequest; absent optional fields are left out) with the two base64 pod scripts replaced by markers, plus disk sizes and the storage cost per hour. `podChoices` expects the cards tried in order.",
+  "description" : "The pod Modlight asks RunPod for, and the order of cards it tries. `podRequest` expects the request body (CreatePodRequest; absent optional fields are left out) with the two base64 pod scripts replaced by markers, plus disk sizes and the storage cost per hour. `podChoices` expects the cards tried in order. `freshenedImage`: the image a stopped pod gets before it resumes, null when it keeps its own.",
   "recordedFrom" : "Swift engine (ModlightEngine), Modlight 0.3.2"
 }

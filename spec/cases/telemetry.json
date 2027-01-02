@@ -134,6 +134,52 @@
       }
     },
     {
+      "id": "engineTelemetry/basalt",
+      "status": "pod",
+      "title": "Basalt: its own counter names; the KV cache is tokens used of the tokens it can hold, the prefix cache counts in tokens",
+      "function": "engineTelemetry",
+      "input": {
+        "metrics": "basalt_requests_running{model_name=\"m\"} 1\nbasalt_requests_waiting{model_name=\"m\"} 0\nbasalt_kv_cache_used_tokens{model_name=\"m\"} 8192\nbasalt_kv_cache_capacity_tokens{model_name=\"m\"} 32768\nbasalt_prompt_tokens_total{model_name=\"m\"} 80000\nbasalt_generation_tokens_total{model_name=\"m\"} 12000\nbasalt_prefix_cache_hit_tokens_total{model_name=\"m\"} 40000\nbasalt_prefix_cache_query_tokens_total{model_name=\"m\"} 80000\nbasalt_prompt_seconds_total{model_name=\"m\"} 3.5\nbasalt_decode_seconds_total{model_name=\"m\"} 28.5\n",
+        "previousMetrics": "basalt_prompt_tokens_total{model_name=\"m\"} 60000\nbasalt_generation_tokens_total{model_name=\"m\"} 8000\nbasalt_prompt_seconds_total{model_name=\"m\"} 1.5\nbasalt_decode_seconds_total{model_name=\"m\"} 18.5\n",
+        "seconds": 10
+      },
+      "expected": {
+        "running": 1,
+        "waiting": 0,
+        "kvCachePercent": 25.0,
+        "promptTokensPerSecond": 2000.0,
+        "generationTokensPerSecond": 400.0,
+        "promptTokensTotal": 80000,
+        "generationTokensTotal": 12000,
+        "promptCacheHitPercent": 50.0,
+        "promptSpeed": 10000.0,
+        "generationSpeed": 400.0
+      }
+    },
+    {
+      "id": "engineTelemetry/strata",
+      "status": "pod",
+      "title": "Strata: vLLM's names for most, its own for the time spent reading prompts",
+      "function": "engineTelemetry",
+      "input": {
+        "metrics": "vllm:num_requests_running{model_name=\"m\"} 0\nvllm:num_requests_waiting{model_name=\"m\"} 0\nvllm:kv_cache_usage_perc{model_name=\"m\"} 0.0\nvllm:prompt_tokens_total{model_name=\"m\"} 81328\nvllm:generation_tokens_total{model_name=\"m\"} 12396\nvllm:prefix_cache_queries_total{model_name=\"m\"} 81328\nvllm:prefix_cache_hits_total{model_name=\"m\"} 40000\nvllm:inter_token_latency_seconds_sum{model_name=\"m\"} 50.8996\nvllm:inter_token_latency_seconds_count{model_name=\"m\"} 12357\nstrata:totals_prompt_seconds_total{model_name=\"m\"} 9.095\n",
+        "previousMetrics": "vllm:prompt_tokens_total{model_name=\"m\"} 71328\nvllm:generation_tokens_total{model_name=\"m\"} 10396\nvllm:inter_token_latency_seconds_sum{model_name=\"m\"} 40.8996\nvllm:inter_token_latency_seconds_count{model_name=\"m\"} 10357\nstrata:totals_prompt_seconds_total{model_name=\"m\"} 7.095\n",
+        "seconds": 10
+      },
+      "expected": {
+        "running": 0,
+        "waiting": 0,
+        "kvCachePercent": 0.0,
+        "promptTokensPerSecond": 1000.0,
+        "generationTokensPerSecond": 200.0,
+        "promptTokensTotal": 81328,
+        "generationTokensTotal": 12396,
+        "promptCacheHitPercent": 49.2,
+        "promptSpeed": 5000.0,
+        "generationSpeed": 200.0
+      }
+    },
+    {
       "id": "engineTelemetry/old-vllm-cache-name",
       "status": "pod",
       "title": "Older vLLM called the KV cache gauge gpu_cache_usage_perc",

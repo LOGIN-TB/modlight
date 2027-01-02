@@ -166,6 +166,59 @@ struct ScheduleFlowTests {
         try await a.manager.stop(model.id)
     }
 
+    /// A model with a kept, stopped pod that was made for Strata; the model itself uses vLLM.
+    private func madeForStrata(_ runpod: SharedRunPod) async throws -> (TakeOverFlowTests.Mac, ModlightModel, String) {
+        var model = PriceGuardFlowTests.model()
+        model.keepDisk = true
+        model.otherCards = OtherCards(allowed: false)
+        let a = try await mac(runpod, model)
+        try await a.manager.start(model.id, until: nil)
+        try await a.manager.stop(model.id)
+        let old = try #require(await a.manager.state().run(model.id).podId)
+        await runpod.setEnv(old, "MODLIGHT_ENGINE", "strata")
+        let id = model.id
+        try await a.manager.store.update { $0.runs[id]?.engine = "strata" }
+        return (a, model, old)
+    }
+
+    @Test func anotherEngineChosenWhileWaitingReplacesTheOldPod() async throws {
+        let runpod = SharedRunPod()
+        let (a, model, old) = try await madeForStrata(runpod)
+        defer { a.cleanUp(models: [model.id]) }
+        let until = Date().addingTimeInterval(3600), id = model.id
+        try await a.manager.store.update { $0.runs[id]?.waitingForCard = WaitingForCard(until: until, runUntil: until, manual: true) }
+        await a.manager.tick()
+        let run = await a.manager.state().run(model.id)
+        #expect(run.podId != old && run.engine == "vllm")
+        #expect(await runpod.pods[old]?.status != "RUNNING")
+    }
+
+    @Test func afterAChangeOfEngineATakenCardIsWaitedFor() async throws {
+        let runpod = SharedRunPod()
+        let (a, model, old) = try await madeForStrata(runpod)
+        defer { a.cleanUp(models: [model.id]) }
+        #expect(PodPlan.isForOtherEngine(await a.manager.state().run(model.id), than: model), "the next start costs the new card's price")
+        await runpod.setTaken(["NVIDIA RTX A4000"])
+        await #expect(throws: ModlightError.self) { try await a.manager.start(model.id, until: Date().addingTimeInterval(3600)) }
+        var run = await a.manager.state().run(model.id)
+        #expect(run.podId == old && run.engine == "strata" && run.waitingForCard != nil, "the old pod is put back, the start waits")
+        await a.manager.tick()
+        #expect(await a.manager.state().run(model.id).waitingForCard != nil, "still taken: still waiting")
+        await runpod.setTaken([])
+        await a.manager.tick()
+        run = await a.manager.state().run(model.id)
+        #expect(run.podId != old && run.waitingForCard == nil && run.engine == "vllm")
+        #expect(!PodPlan.isForOtherEngine(run, than: model))
+    }
+
+    @Test func automaticGoesToTheServerAsAnExplicitNull() throws {
+        var model = PriceGuardFlowTests.model()
+        func sent() throws -> Any? { (try JSONSerialization.jsonObject(with: ServerClient.saved(model)) as? [String: Any])?["engineChoice"] }
+        #expect(try sent() is NSNull)
+        model.engineChoice = .strata
+        #expect(try sent() as? String == "strata")
+    }
+
     @Test func aBusyMachineIsLeftForAnotherCardWhenTheModelMayMove() async throws {
         let runpod = SharedRunPod()
         var model = PriceGuardFlowTests.model()

@@ -138,6 +138,9 @@ export const modlightModel = z.object({
   preferredGPUName: optional(z.string()),
   /** GGUF: the quantisation llama.cpp loads (`-hf repo:quant`). */
   quant: optional(z.string()),
+  /** An experimental engine the user picked (`strata`, `basalt`); ignored for models it does not
+   * serve. Missing: the usual one for the format (0.19). */
+  engineChoice: optional(z.string()),
   /** Where the model runs: a pod (`runpod`) or an API provider. Missing before 0.11: a pod. */
   provider: modelProvider.default('runpod'),
   /** API models: the provider's id, prices and traits. */
@@ -148,8 +151,8 @@ export type ModlightModel = z.infer<typeof modlightModel>
 /** Modlight starts and stops a pod for this model; false for API models, which are always ready. */
 export const isPod = (model: Pick<ModlightModel, 'provider'>): boolean => (model.provider ?? 'runpod') === 'runpod'
 
-export type InferenceEngine = 'vllm' | 'llamaCpp'
-export const engineOf = (format: WeightFormat): InferenceEngine => (format === 'gguf' ? 'llamaCpp' : 'vllm')
+/** `strata` and `basalt` are experimental; see rules/engines.ts for which one serves a model. */
+export type InferenceEngine = 'vllm' | 'llamaCpp' | 'strata' | 'basalt'
 
 export const podStatus = z.enum(['RUNNING', 'STARTING', 'PROVISIONING', 'EXITED', 'ERROR', 'TERMINATED'])
 export type PodStatus = z.infer<typeof podStatus>
@@ -164,6 +167,8 @@ export type PricedChoice = z.infer<typeof pricedChoice>
 
 export const modelRun = z.object({
   podId: optional(z.string()),
+  /** The engine the pod was made with, as in `MODLIGHT_ENGINE` (0.19). Unset: the usual one for the model's format. */
+  engine: optional(z.string()),
   gpu: optional(gpuChoice),
   gpuName: optional(z.string()),
   pricePerHour: optional(z.number()),
@@ -216,6 +221,7 @@ export const modelRun = z.object({
   /** "Start on a New Card": the old pod, kept until the new one answers, put back if it fails. */
   replacing: optional(z.object({
     podId: z.string(),
+    engine: optional(z.string()),
     gpu: optional(gpuChoice),
     gpuName: optional(z.string()),
     pricePerHour: optional(z.number()),

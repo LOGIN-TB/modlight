@@ -86,7 +86,7 @@ enum TakeOverFixture {
 /// One RunPod account two Macs share: pods keep their name, status and environment, can be
 /// renamed, listed, stopped, resumed and deleted. Heartbeats and engine probes answer 200.
 actor SharedRunPod: HTTPTransport {
-    struct Pod { var name: String; var status: String; var env: [String: String] }
+    struct Pod { var name: String; var status: String; var env: [String: String]; var image = "" }
     struct Template { var name: String; var env: [String: String] }
     var pods: [String: Pod] = [:]
     var templates: [String: Template] = [:]
@@ -121,6 +121,7 @@ actor SharedRunPod: HTTPTransport {
     func name(of id: String) -> String? { pods[id]?.name }
     func env(of id: String) -> [String: String]? { pods[id]?.env }
     func setEnv(_ id: String, _ key: String, _ value: String) { pods[id]?.env[key] = value }
+    func setImage(_ id: String, _ image: String) { pods[id]?.image = image }
     /// Gone at RunPod, as if deleted in its console.
     func drop(_ id: String) { pods[id] = nil }
     func rename(_ id: String, to name: String) { pods[id]?.name = name }
@@ -131,7 +132,7 @@ actor SharedRunPod: HTTPTransport {
         let env = String(decoding: try! JSONSerialization.data(withJSONObject: pod.env), as: UTF8.self)
         return """
         {"id":"\(id)","name":"\(pod.name)","status":"\(pod.status)","cloud":"COMMUNITY","cost":0.17,"disk":30,
-         "gpu":{"id":"NVIDIA RTX A4000","count":1},"mounts":{"persistent":{"size":18,"path":"/workspace"}},"env":\(env)}
+         "gpu":{"id":"NVIDIA RTX A4000","count":1},"mounts":{"persistent":{"size":18,"path":"/workspace"}},"image":"\(pod.image)","env":\(env)}
         """
     }
 
@@ -192,7 +193,8 @@ actor SharedRunPod: HTTPTransport {
             createdOn.append(card)
             next += 1
             let id = "pod\(next)"
-            pods[id] = Pod(name: body?["name"] as? String ?? "?", status: "RUNNING", env: body?["env"] as? [String: String] ?? [:])
+            pods[id] = Pod(name: body?["name"] as? String ?? "?", status: "RUNNING", env: body?["env"] as? [String: String] ?? [:],
+                           image: body?["image"] as? String ?? "")
             return reply(201, json(id, pods[id]!))
         case ("GET", 3):
             guard let pod = pods[parts[2]] else { return reply(404, #"{"detail":"pod not found"}"#) }
@@ -201,6 +203,7 @@ actor SharedRunPod: HTTPTransport {
             guard pods[parts[2]] != nil else { return reply(404, #"{"detail":"pod not found"}"#) }
             if let name = body?["name"] as? String { pods[parts[2]]!.name = name; renames.append(name) }
             if let env = body?["env"] as? [String: String] { pods[parts[2]]!.env = env }
+            if let image = body?["image"] as? String { pods[parts[2]]!.image = image }
             return reply(200, json(parts[2], pods[parts[2]]!))
         case ("DELETE", 3):
             pods[parts[2]] = nil
@@ -481,6 +484,28 @@ struct TakeOverFlowTests {
         #expect(await runpod.recordNames().isEmpty)
     }
 
+    @Test func aStoppedPodOfAnotherEngineIsReplacedNotResumed() async throws {
+        let runpod = SharedRunPod()
+        let a = try await Self.mac(runpod, tag: "mac-a-aaaa")
+        let model = ModlightModel(name: "coder", repoId: "Org/Coder-AWQ", format: .awq, weightBytes: 6e9,
+                                  nativeContextTokens: 131_072, toolCallParser: nil, reasoningParser: nil,
+                                  contextTokens: 16_384, preferredGPU: GPUChoice(gpuId: "NVIDIA RTX A4000", cloud: .community),
+                                  keepDisk: true)
+        try await a.manager.save(model)
+        defer { a.cleanUp(models: [model.id]) }
+        try await a.manager.start(model.id, until: nil)
+        let old = try #require(await a.manager.state().run(model.id).podId)
+        try await a.manager.stop(model.id)
+        await runpod.setEnv(old, "MODLIGHT_ENGINE", "strata")
+
+        try await a.manager.start(model.id, until: nil)
+        let run = await a.manager.state().run(model.id)
+        let new = try #require(run.podId)
+        #expect(new != old && run.replacing?.podId == old, "the old pod stays until the new one answers")
+        #expect(await runpod.env(of: new)?["MODLIGHT_ENGINE"] == "vllm")
+        #expect(await runpod.env(of: old) != nil)
+    }
+
     @Test func aStoppedPodResumesWithThisVersionsScripts() async throws {
         let runpod = SharedRunPod()
         let a = try await Self.mac(runpod, tag: "mac-a-aaaa")
@@ -496,6 +521,7 @@ struct TakeOverFlowTests {
         // As made by an older version.
         await runpod.setEnv(podId, "MODLIGHT_BOOT_B64", "old")
         await runpod.setEnv(podId, "MODLIGHT_WATCHDOG_B64", "old")
+        await runpod.setImage(podId, "ghcr.io/ggml-org/llama.cpp:full-cuda12-b12602")
         let key = await runpod.env(of: podId)?["MODLIGHT_API_KEY"]
 
         let until = Date().addingTimeInterval(3600)
@@ -505,6 +531,7 @@ struct TakeOverFlowTests {
         #expect(env["MODLIGHT_WATCHDOG_B64"] == PodPlan.resource("watchdog", "py").base64EncodedString())
         #expect(env["MODLIGHT_DEADLINE"] == String(Int(until.addingTimeInterval(PodPlan.deadlineGrace).timeIntervalSince1970)))
         #expect(env["MODLIGHT_API_KEY"] == key, "the rest stays")
+        #expect(await runpod.pods[podId]?.image == PodPlan.llamaImage, "and with this version's llama.cpp")
         #expect(PodPlan.freshenedEnv(env, runUntil: until) == nil, "nothing to change the second time")
         #expect(PodPlan.freshenedEnv(["X": "1"], runUntil: nil) == nil, "not Modlight's")
     }
@@ -679,6 +706,8 @@ struct EngineFailureTests {
         #expect(PodManager.engineFailureReason(Self.rtxProLog) == "gpu-unusable")
         #expect(PodManager.engineFailureReason(["torch.OutOfMemoryError: CUDA out of memory."]) == "engine-exited")
         #expect(PodManager.engineFailureReason([]) == "engine-exited")
+        #expect(PodManager.engineFailureReason(["ggml_cuda_init: failed to initialize CUDA: system not yet initialized"]) == "gpu-unusable")
+        #expect(PodManager.engineFailureReason(["warning: no usable GPU found, --gpu-layers option will be ignored"]) == "gpu-unusable")
     }
 
 }

@@ -728,6 +728,10 @@ extension AppModel {
     /// Hands one model of this Mac to a server, with its pod and disk. Returns an error sentence, or nil.
     func handOver(_ modelId: UUID, to serverId: UUID) async -> String? {
         guard let server = server(serverId) else { return nil }
+        // An older server would start the pod with a script that does not know the engine.
+        if let item = state.models.first(where: { $0.id == modelId }), item.engine.isExperimental, !supportsEngineChoice(.server(serverId)) {
+            return String(localized: "\(item.engine.title) needs ModLight server 0.19 or later. Update the server first.")
+        }
         let client = server.client(keychain)
         do {
             try await manager.handOver(modelId, toServer: server.entry.name) { model, key, podId in

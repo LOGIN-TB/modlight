@@ -130,9 +130,10 @@ export function looksDegenerate(text: string): boolean {
 }
 
 /** `gpu-unusable` when the pod's machine could not use its card at all (CUDA failed before the model
- * was touched), else `engine-exited`. The first is the machine's fault; another machine helps. */
+ * was touched), else `engine-exited`. The first is the machine's fault; another machine helps.
+ * boot.sh says "no CUDA-capable device"; the last two are llama.cpp's own words. */
 export function engineFailureReason(lines: string[]): string {
-  const pattern = /(CUDA unknown error|no CUDA-capable device|CUDA driver version is insufficient|NVIDIA driver on your system is too old|Failed to get device capability|cudaErrorNoDevice|CUDA error: initialization error)/
+  const pattern = /(CUDA unknown error|no CUDA-capable device|CUDA driver version is insufficient|NVIDIA driver on your system is too old|Failed to get device capability|cudaErrorNoDevice|CUDA error: initialization error|failed to initialize CUDA|no usable GPU found)/
   return lines.some((l) => pattern.test(l)) ? 'gpu-unusable' : 'engine-exited'
 }
 

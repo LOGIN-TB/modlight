@@ -231,6 +231,13 @@ final class AppModel {
         return version.compare("0.18.0", options: .numeric) != .orderedAscending
     }
 
+    /// A server before 0.19 would drop the chosen engine and start the usual one.
+    func supportsEngineChoice(_ source: Source) -> Bool {
+        guard case .server(let id) = source else { return true }
+        guard let version = server(id)?.snapshot?.version else { return false }
+        return version.compare("0.19.0", options: .numeric) != .orderedAscending
+    }
+
     func reloadState() async {
         let previous = state
         state = await manager.state()
@@ -752,14 +759,21 @@ final class AppModel {
     /// the price of its last pod after that is deleted, which may have been on another card.
     func hourlyPrice(of model: ModlightModel) -> Double? {
         let run = run(model.id)
-        return run.podId != nil ? run.pricePerHour ?? model.expectedPricePerHour : model.expectedPricePerHour ?? run.pricePerHour
+        return run.podId != nil && !buildsNewPod(model) ? run.pricePerHour ?? model.expectedPricePerHour : model.expectedPricePerHour ?? run.pricePerHour
+    }
+
+    /// The model was given another engine: its next start builds a new pod on the chosen card and
+    /// downloads again, instead of resuming the old one.
+    func buildsNewPod(_ model: ModlightModel) -> Bool {
+        let run = run(model.id)
+        return (run.phase == .stopped || run.phase == .failed) && PodPlan.isForOtherEngine(run, than: model)
     }
 
     /// What a run of `model` until `end` costs at most: cards plus storage.
     func maximumCost(of model: ModlightModel, until end: Date) -> Double? {
         let run = run(model.id)
         guard let price = hourlyPrice(of: model) else { return nil }
-        let storage = run.storagePerHour ?? PodPlan.storagePerHour(for: model)
+        let storage = buildsNewPod(model) ? PodPlan.storagePerHour(for: model) : run.storagePerHour ?? PodPlan.storagePerHour(for: model)
         return GPUSuggestion.cost(pricePerHour: price + storage, from: .now, until: end)
     }
 
@@ -774,7 +788,7 @@ final class AppModel {
     /// once it has one, else the planned size.
     func keptDiskGB(_ model: ModlightModel) -> Int? {
         guard model.keepDisk else { return nil }
-        return run(model.id).persistentGB ?? PodPlan.persistentGB(for: model)
+        return buildsNewPod(model) ? PodPlan.persistentGB(for: model) : run(model.id).persistentGB ?? PodPlan.persistentGB(for: model)
     }
 
     // MARK: Quit

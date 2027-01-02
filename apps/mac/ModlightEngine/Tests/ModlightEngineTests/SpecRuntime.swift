@@ -177,6 +177,12 @@ enum SpecRuntime {
             got = ModlightModel.isValidName(input["name"] as? String ?? "")
         case "summarizeEngineLog":
             got = PodManager.summarizeEngineLog(input["lines"] as? [String] ?? [])
+        case "engineFailureReason":
+            got = PodManager.engineFailureReason(input["lines"] as? [String] ?? [])
+        case "isForOtherEngine":
+            got = PodPlan.isForOtherEngine(input["env"] as? [String: String], than: try decode(ModlightModel.self, input["model"]))
+        case "freshenedImage":
+            got = PodPlan.freshenedImage(input["image"] as? String) ?? NSNull()
         case "looksDegenerate":
             got = PodManager.looksDegenerate(input["text"] as? String ?? "")
         case "anthropicRequest":

@@ -8,7 +8,7 @@ import { after, before, beforeEach, describe, test } from 'node:test'
 import { buildServer, type Server } from '../src/app.ts'
 import { sealer } from '../src/crypto.ts'
 import { openDatabase } from '../src/store/db.ts'
-import { POD_SCRIPTS } from '../src/rules/podPlan.ts'
+import { LLAMA_IMAGE, POD_SCRIPTS } from '../src/rules/podPlan.ts'
 
 // The server end to end, against a fake RunPod and a fake pod (engine on one port, watchdog on
 // another). Nothing here reaches the internet.
@@ -16,7 +16,7 @@ import { POD_SCRIPTS } from '../src/rules/podPlan.ts'
 interface Recorded { method: string; path: string; body: any }
 
 interface FakeRunpodPod {
-  id: string; name: string; status: string; cost: number; dataCenterId: string | null; env: Record<string, string>
+  id: string; name: string; status: string; cost: number; dataCenterId: string | null; env: Record<string, string>; image?: string
   gpu?: { id: string; count: number }; disk?: number; mounts?: { persistent?: { size: number } }
 }
 
@@ -69,7 +69,7 @@ class FakeRunPod {
         return json(400, { detail: 'There are no longer any instances available with the requested specifications.', status: 400 })
       }
       const id = `pod${++this.counter}`
-      const pod: FakeRunpodPod = { id, name: body.name, status: 'RUNNING', cost: 0.86, dataCenterId: this.dataCenterId, env: body.env }
+      const pod: FakeRunpodPod = { id, name: body.name, status: 'RUNNING', cost: 0.86, dataCenterId: this.dataCenterId, env: body.env, image: body.image }
       this.pods.set(id, pod)
       return json(201, pod)
     }
@@ -78,7 +78,7 @@ class FakeRunPod {
       const pod = this.pods.get(match[1]!)
       if (!pod) return json(404, { error: 'pod not found' })
       if (req.method === 'DELETE') { this.pods.delete(pod.id); return json(204, undefined) }
-      if (req.method === 'PATCH') { if (body.env) pod.env = body.env; if (body.name) pod.name = body.name; return json(200, pod) }
+      if (req.method === 'PATCH') { if (body.env) pod.env = body.env; if (body.name) pod.name = body.name; if (body.image) pod.image = body.image; return json(200, pod) }
       if (match[2]) {
         if (body.action === 'start' && this.hostBusyFor > 0) {
           this.hostBusyFor--
@@ -530,6 +530,69 @@ describe('Modlight server', () => {
     assert.ok(runpod.requests.some((r) => r.method === 'DELETE'))
   })
 
+  test('a stopped pod made for another engine is replaced, not resumed', async () => {
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { keepDisk: true }))
+    await admin('POST', `/admin/models/${MODEL_ID}/start`, {})
+    await admin('POST', `/admin/models/${MODEL_ID}/stop`)
+    const old = s.store.run(MODEL_ID).podId!
+    runpod.pods.get(old)!.env = { ...runpod.pods.get(old)!.env, MODLIGHT_ENGINE: 'strata' }
+    assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, {})).statusCode, 200)
+    const run = s.store.run(MODEL_ID)
+    assert.notEqual(run.podId, old)
+    assert.equal(run.replacing?.podId, old, 'the old pod stays until the new one answers')
+    assert.equal(runpod.pods.get(run.podId!)!.env.MODLIGHT_ENGINE, 'vllm')
+    assert.ok(runpod.pods.has(old))
+  })
+
+  test('another engine chosen while the model waits for its machine: the old pod is replaced, not resumed', async () => {
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { keepDisk: true }))
+    await admin('POST', `/admin/models/${MODEL_ID}/start`, {})
+    await admin('POST', `/admin/models/${MODEL_ID}/stop`)
+    const old = s.store.run(MODEL_ID).podId!
+    runpod.pods.get(old)!.env = { ...runpod.pods.get(old)!.env, MODLIGHT_ENGINE: 'strata' }
+    const until = new Date(Date.now() + 3_600_000).toISOString()
+    s.store.updateRun(MODEL_ID, (r) => { r.waitingForCard = { until, runUntil: until, manual: true } })
+    await s.manager.tick()
+    const run = s.store.run(MODEL_ID)
+    assert.notEqual(run.podId, old)
+    assert.equal(run.engine, 'vllm')
+    assert.notEqual(runpod.pods.get(old)!.status, 'RUNNING')
+  })
+
+  test('after a change of engine, a taken card is waited for although the old pod is kept', async () => {
+    const A6000 = { preferredGPU: { gpuId: 'NVIDIA RTX A6000', cloud: 'COMMUNITY', count: 2 }, otherCards: { allowed: false }, keepDisk: true }
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', A6000))
+    await admin('POST', `/admin/models/${MODEL_ID}/start`, {})
+    await admin('POST', `/admin/models/${MODEL_ID}/stop`)
+    const old = s.store.run(MODEL_ID).podId!
+    runpod.pods.get(old)!.env = { ...runpod.pods.get(old)!.env, MODLIGHT_ENGINE: 'strata' }
+    s.store.updateRun(MODEL_ID, (r) => { r.engine = 'strata' })
+    runpod.taken = new Set(['NVIDIA RTX A6000'])
+    assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, { until: new Date(Date.now() + 3_600_000).toISOString() })).statusCode, 503)
+    let run = s.store.run(MODEL_ID)
+    assert.equal(run.podId, old, 'the old pod is put back')
+    assert.equal(run.engine, 'strata')
+    assert.ok(run.waitingForCard)
+    await s.manager.tick()
+    assert.ok(s.store.run(MODEL_ID).waitingForCard, 'still taken: still waiting')
+    runpod.taken = new Set()
+    await s.manager.tick()
+    run = s.store.run(MODEL_ID)
+    assert.notEqual(run.podId, old)
+    assert.equal(run.waitingForCard ?? null, null)
+    assert.equal(run.engine, 'vllm')
+  })
+
+  test('an app that does not know the engine choice leaves it alone; null means automatic', async () => {
+    const stored = () => s.store.model(MODEL_ID)?.engineChoice ?? null
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { engineChoice: 'strata' }))
+    assert.equal(stored(), 'strata')
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder'))
+    assert.equal(stored(), 'strata')
+    await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { engineChoice: null }))
+    assert.equal(stored(), null)
+  })
+
   test('a stopped pod resumes with this version\'s start script and watchdog', async () => {
     await admin('PUT', `/admin/models/${MODEL_ID}`, model(MODEL_ID, 'coder', { keepDisk: true }))
     assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, {})).statusCode, 200)
@@ -541,12 +604,14 @@ describe('Modlight server', () => {
     assert.ok(key)
     // As made by an older version.
     stopped.env = { ...stopped.env, MODLIGHT_BOOT_B64: 'old', MODLIGHT_WATCHDOG_B64: 'old' }
+    stopped.image = 'ghcr.io/ggml-org/llama.cpp:full-cuda12-b12602'
     assert.equal((await admin('POST', `/admin/models/${MODEL_ID}/start`, {})).statusCode, 200)
     const patch = runpod.requests.find((r) => r.method === 'PATCH' && r.path === `/v2/pods/${podId}`)
     assert.ok(patch, 'the env is replaced before the resume')
     assert.equal(runpod.pods.get(podId)!.env.MODLIGHT_BOOT_B64, POD_SCRIPTS.boot)
     assert.equal(runpod.pods.get(podId)!.env.MODLIGHT_WATCHDOG_B64, POD_SCRIPTS.watchdog)
     assert.equal(runpod.pods.get(podId)!.env.MODLIGHT_API_KEY, key, 'the rest stays')
+    assert.equal(runpod.pods.get(podId)!.image, LLAMA_IMAGE, 'and with this version\'s llama.cpp')
     assert.equal(runpod.pods.get(podId)!.status, 'RUNNING')
   })
 

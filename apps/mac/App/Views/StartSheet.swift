@@ -108,7 +108,7 @@ struct StartSheet: View {
     private var startBody: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(model.startingOnNewCard ? "Start \(model_.name) on a New Card" : "Start \(model_.name)").font(.title2.weight(.semibold))
-            if model.startingOnNewCard {
+            if model.startingOnNewCard || model.buildsNewPod(model_) {
                 Text("A new pod downloads the model again, which takes 10–25 minutes. The old pod and its disk stay until the new one answers; if the new one fails, the old one is kept.")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }

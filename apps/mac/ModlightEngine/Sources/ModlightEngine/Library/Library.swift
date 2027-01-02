@@ -8,6 +8,8 @@ public enum InferenceEngine: String, Codable, Sendable {
     case vllm
     /// llama.cpp's llama-server: GGUF. Layers split across cards.
     case llamaCpp
+    /// Experimental, only for the models and cards in `EngineCatalog`.
+    case strata, basalt
 }
 
 public struct ModlightModel: Codable, Sendable, Equatable, Identifiable {
@@ -44,6 +46,8 @@ public struct ModlightModel: Codable, Sendable, Equatable, Identifiable {
     public var preferredGPUName: String?
     /// For GGUF repositories: which quantisation to run, e.g. `Q4_K_M` (llama.cpp's `-hf repo:quant`).
     public var quant: String?
+    /// An experimental engine the user picked. Nil: the usual one for the format.
+    public var engineChoice: InferenceEngine?
     /// Where the model runs: a pod Modlight starts (`runpod`) or an API provider that serves it.
     public var provider: ModelProvider = .runpod
     /// For API models: the provider's id, prices and traits. Nil for pods.
@@ -59,8 +63,15 @@ public struct ModlightModel: Codable, Sendable, Equatable, Identifiable {
     /// The model reads images: an API model whose provider says so. Pods are set up for text.
     public var supportsImages: Bool { !isPod && api?.capabilities.contains("vision") == true }
 
-    /// Which engine serves this model: GGUF runs on llama.cpp, everything else on vLLM.
-    public var engine: InferenceEngine { format == .gguf ? .llamaCpp : .vllm }
+    /// Which engine serves this model: the user's choice, else llama.cpp for GGUF and vLLM for the rest.
+    public var engine: InferenceEngine { info.engine }
+    /// What a pod downloads: the engine's own file, or the repository's weights.
+    public var downloadBytes: Double { info.downloadBytes }
+    /// The weights' format as shown, e.g. `GGUF UD-Q4_K_XL`; Basalt loads a file of its own.
+    public var weightsLabel: String {
+        EngineCatalog.bundled.model(engine, repoId: repoId, quant: quant)?.variant
+            ?? format.rawValue.uppercased() + (quant.map { " \($0)" } ?? "")
+    }
 
     public init(id: UUID = UUID(), name: String, repoId: String, format: WeightFormat, weightBytes: Double,
                 nativeContextTokens: Int?, toolCallParser: String?, reasoningParser: String?,
@@ -98,6 +109,7 @@ public struct ModlightModel: Codable, Sendable, Equatable, Identifiable {
                              nativeContextTokens: nativeContextTokens, license: nil,
                              toolCallParser: toolCallParser, reasoningParser: reasoningParser, kvProfile: kvProfile)
         info.quant = quant
+        info.engineChoice = engineChoice
         return info
     }
 
@@ -107,7 +119,7 @@ public struct ModlightModel: Codable, Sendable, Equatable, Identifiable {
     private enum CodingKeys: String, CodingKey {
         case id, name, repoId, format, weightBytes, nativeContextTokens, toolCallParser, reasoningParser,
              contextTokens, concurrency, goal, preferredGPU, expectedPricePerHour, otherCards, schedule, createdAt,
-             kvProfile, keepDisk, hosting, preferredGPUName, quant, provider, api
+             kvProfile, keepDisk, hosting, preferredGPUName, quant, engineChoice, provider, api
     }
 
     public init(from decoder: Decoder) throws {
@@ -134,6 +146,8 @@ public struct ModlightModel: Codable, Sendable, Equatable, Identifiable {
         hosting = try c.decodeIfPresent(HostingPolicy.self, forKey: .hosting)
         preferredGPUName = try c.decodeIfPresent(String.self, forKey: .preferredGPUName)
         quant = try c.decodeIfPresent(String.self, forKey: .quant)
+        // An engine this version does not know must not make the whole library unreadable.
+        engineChoice = (try? c.decodeIfPresent(String.self, forKey: .engineChoice)).flatMap { $0 }.flatMap(InferenceEngine.init(rawValue:))
         // Models from before 0.11 have no provider: they are pods.
         provider = try c.decodeIfPresent(ModelProvider.self, forKey: .provider) ?? .runpod
         api = try c.decodeIfPresent(APIModelSpec.self, forKey: .api)
@@ -170,6 +184,8 @@ public enum RunPhase: String, Codable, Sendable {
 /// when it may run).
 public struct ModelRun: Codable, Sendable, Equatable {
     public var podId: String?
+    /// The engine the pod was made with, as in `MODLIGHT_ENGINE` (0.19). Nil: the usual one for the model's format.
+    public var engine: String?
     public var gpu: GPUChoice?
     public var gpuName: String?
     public var pricePerHour: Double?
@@ -281,6 +297,7 @@ public struct PricedChoice: Codable, Sendable, Equatable, Hashable {
 /// The parts of a run that belong to its pod, so a replaced pod can be put back.
 public struct ReplacedPod: Codable, Sendable, Equatable {
     public var podId: String
+    public var engine: String?
     public var gpu: GPUChoice?
     public var gpuName: String?
     public var pricePerHour: Double?
@@ -291,14 +308,14 @@ public struct ReplacedPod: Codable, Sendable, Equatable {
     public var hosting: HostingPolicy?
 
     public init(of run: ModelRun, podId: String) {
-        self.podId = podId; gpu = run.gpu; gpuName = run.gpuName; pricePerHour = run.pricePerHour
+        self.podId = podId; engine = run.engine; gpu = run.gpu; gpuName = run.gpuName; pricePerHour = run.pricePerHour
         persistentGB = run.persistentGB; containerGB = run.containerGB; storagePerHour = run.storagePerHour
         dataCenterId = run.dataCenterId; hosting = run.hosting
     }
 
     /// Puts this pod back as the run's pod, stopped.
     public func restore(into run: inout ModelRun) {
-        run.podId = podId; run.gpu = gpu; run.gpuName = gpuName; run.pricePerHour = pricePerHour
+        run.podId = podId; run.engine = engine; run.gpu = gpu; run.gpuName = gpuName; run.pricePerHour = pricePerHour
         run.persistentGB = persistentGB; run.containerGB = containerGB; run.storagePerHour = storagePerHour
         run.dataCenterId = dataCenterId; run.hosting = hosting
         run.podStatus = .exited; run.engineReady = false; run.replacing = nil

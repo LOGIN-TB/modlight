@@ -131,6 +131,11 @@ public struct RunpodClient: Sendable {
         _ = try await raw("updatePod", "PATCH", "/v2/pods/\(escape(id))", body: Body(env: env))
     }
 
+    /// Replaces a pod's image. Used on stopped pods only; the kept disk stays.
+    public func updateImage(pod id: String, to image: String) async throws {
+        _ = try await raw("updatePod", "PATCH", "/v2/pods/\(escape(id))", body: ["image": image])
+    }
+
     /// Renames a pod. RunPod applies it without restarting the pod, running or stopped.
     public func rename(pod id: String, to name: String) async throws {
         _ = try await raw("updatePod", "PATCH", "/v2/pods/\(escape(id))", body: ["name": name])

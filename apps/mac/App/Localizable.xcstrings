@@ -89,6 +89,16 @@
         }
       }
     },
+    "%@ (experimental)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ (experimentell)"
+          }
+        }
+      }
+    },
     "%@ (this Mac)": {
       "localizations": {
         "de": {
@@ -269,6 +279,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ nimmt diesen Schlüssel nicht an. Vielleicht ist er widerrufen oder gehört zu einem anderen Server."
+          }
+        }
+      }
+    },
+    "%@ does not run on your card, so the suggestion is selected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ läuft nicht auf deiner Karte, deshalb ist die Empfehlung gewählt."
           }
         }
       }
@@ -475,6 +495,16 @@
           "stringUnit": {
             "state": "new",
             "value": "%1$@ moved to %2$@"
+          }
+        }
+      }
+    },
+    "%@ needs ModLight server 0.19 or later. Update the server first.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ braucht den ModLight-Server 0.19 oder neuer. Aktualisiere zuerst den Server."
           }
         }
       }
@@ -727,6 +757,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ Token/s"
+          }
+        }
+      }
+    },
+    "%@ uses one card; the selection follows.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ nutzt eine Karte; die Auswahl folgt."
           }
         }
       }
@@ -1595,6 +1635,16 @@
         }
       }
     },
+    "A new pod can take 5–20 minutes: the GPU host first downloads the engine, then the model.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein neuer Pod kann 5–20 Minuten brauchen: Der Host lädt zuerst die Engine, dann das Modell."
+          }
+        }
+      }
+    },
     "A new pod downloads the model again, which takes 10–25 minutes. The old pod and its disk stay until the new one answers; if the new one fails, the old one is kept.": {
       "localizations": {
         "de": {
@@ -2345,6 +2395,16 @@
         }
       }
     },
+    "Automatic (llama.cpp or vLLM)": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch (llama.cpp oder vLLM)"
+          }
+        }
+      }
+    },
     "Available throughout": {
       "localizations": {
         "de": {
@@ -2391,6 +2451,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ausgewogen"
+          }
+        }
+      }
+    },
+    "Basalt was three to five times as fast as llama.cpp in our tests with this model. It runs on RTX 50 and RTX PRO Blackwell cards only and loads its own 4-bit file of the model. It is a young engine: if it fails, switch back to Automatic.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basalt war in unseren Tests mit diesem Modell drei- bis fünfmal so schnell wie llama.cpp. Es läuft nur auf Karten der Reihen RTX 50 und RTX PRO Blackwell und lädt eine eigene 4-Bit-Datei des Modells. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“."
           }
         }
       }
@@ -8433,6 +8503,16 @@
         }
       }
     },
+    "Strata was two to three and a half times as fast as llama.cpp in our tests with this model, depending on the card. It is a young engine: if it fails, switch back to Automatic.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strata war in unseren Tests mit diesem Modell je nach Karte zwei- bis dreieinhalbmal so schnell wie llama.cpp. Die Engine ist noch jung: Wenn sie versagt, stell zurück auf „Automatisch“."
+          }
+        }
+      }
+    },
     "Suggested": {
       "localizations": {
         "de": {
@@ -10387,6 +10467,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Dein RunPod-Schlüssel"
+          }
+        }
+      }
+    },
+    "Your card is taken right now, so the suggestion is selected.": {
+      "localizations": {
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Karte ist gerade belegt, deshalb ist die Empfehlung gewählt."
           }
         }
       }
