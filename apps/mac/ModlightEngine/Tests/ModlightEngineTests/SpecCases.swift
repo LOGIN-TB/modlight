@@ -185,7 +185,7 @@ struct SpecCaseTests {
              "mayHaveCapacity", "dataCenterIds", "storagePricing", "systemMessagesAsReminders", "gatewayError",
              "isValidName", "summarizeEngineLog", "looksDegenerate", "priceGuard",
              "veniceOffers", "veniceOffer", "apiCost", "apiUsage", "apiForward", "apiPathSupported",
-             "providerFailure", "veniceAccount", "hetznerOffers", "countedAccount", "ecbRates", "convertCurrency", "redact",
+             "providerFailure", "veniceAccount", "hetznerOffers", "hetznerPriceList", "countedAccount", "ecbRates", "convertCurrency", "redact",
              "anthropicRequest", "anthropicResponse", "anthropicStream", "anthropicError", "anthropicTokenEstimate",
              "apiTelemetrySummary", "apiRateLimitHeaders", "apiChunkHasContent", "apiCacheKey":
             try SpecRuntime.check(c)

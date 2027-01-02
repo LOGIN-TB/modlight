@@ -1744,6 +1744,374 @@
       "title": "Models Hetzner serves that the catalog does not know yet are offered last, once each, under the capitalised name, unpriced. Second names of known models are not new."
     },
     {
+      "expected": "published",
+      "function": "hetznerPriceList",
+      "id": "hetzner-price-list-newer",
+      "input": {
+        "bundled": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        },
+        "published": {
+          "pricedAt": "2027-02-01",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.5,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        }
+      },
+      "title": "A list published after the release brings new prices without an update."
+    },
+    {
+      "expected": "published",
+      "function": "hetznerPriceList",
+      "id": "hetzner-price-list-same-day",
+      "input": {
+        "bundled": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        },
+        "published": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.5,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        }
+      },
+      "title": "On the same day the published list wins: it may hold a correction."
+    },
+    {
+      "expected": "bundled",
+      "function": "hetznerPriceList",
+      "id": "hetzner-price-list-older",
+      "input": {
+        "bundled": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        },
+        "published": {
+          "pricedAt": "2026-12-01",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.5,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        }
+      },
+      "title": "After an app update the website may still have the older list; the app's own is right."
+    },
+    {
+      "expected": "bundled",
+      "function": "hetznerPriceList",
+      "id": "hetzner-price-list-none",
+      "input": {
+        "bundled": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        },
+        "published": null
+      },
+      "title": "Nothing downloaded yet, or modlight.ai not reachable."
+    },
+    {
+      "expected": "bundled",
+      "function": "hetznerPriceList",
+      "id": "hetzner-price-list-free-model",
+      "input": {
+        "bundled": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        },
+        "published": {
+          "pricedAt": "2027-02-01",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            },
+            {
+              "id": "Example/Neu-2",
+              "contextTokens": 262144,
+              "pricing": {
+                "input": 0,
+                "output": 0.8
+              }
+            }
+          ]
+        }
+      },
+      "title": "A price of 0 would switch off the spending limits for that model: the whole list is refused."
+    },
+    {
+      "expected": "bundled",
+      "function": "hetznerPriceList",
+      "id": "hetzner-price-list-no-price",
+      "input": {
+        "bundled": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        },
+        "published": {
+          "pricedAt": "2027-02-01",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            },
+            {
+              "id": "Example/Neu-2",
+              "contextTokens": 262144
+            }
+          ]
+        }
+      },
+      "title": "An entry without a price is a mistake in the list, not a free model."
+    },
+    {
+      "expected": "bundled",
+      "function": "hetznerPriceList",
+      "id": "hetzner-price-list-price-typo",
+      "input": {
+        "bundled": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        },
+        "published": {
+          "pricedAt": "2027-02-01",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 630000,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        }
+      },
+      "title": "A price in the wrong unit would use up the spending limit with one request."
+    },
+    {
+      "expected": "bundled",
+      "function": "hetznerPriceList",
+      "id": "hetzner-price-list-no-date",
+      "input": {
+        "bundled": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        },
+        "published": {
+          "pricedAt": "soon",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.5,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        }
+      },
+      "title": "Without a date nobody can tell which list is newer."
+    },
+    {
+      "expected": "bundled",
+      "function": "hetznerPriceList",
+      "id": "hetzner-price-list-currency",
+      "input": {
+        "bundled": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        },
+        "published": {
+          "pricedAt": "2027-02-01",
+          "currency": "CHF",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.5,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        }
+      },
+      "title": "Prices in a currency Modlight does not know cannot be counted."
+    },
+    {
+      "expected": "bundled",
+      "function": "hetznerPriceList",
+      "id": "hetzner-price-list-empty",
+      "input": {
+        "bundled": {
+          "pricedAt": "2026-12-31",
+          "currency": "EUR",
+          "models": [
+            {
+              "id": "zai-org/GLM-5.3",
+              "contextTokens": 1048576,
+              "pricing": {
+                "input": 0.63,
+                "cacheRead": 0.158,
+                "output": 2.52
+              }
+            }
+          ]
+        },
+        "published": {
+          "pricedAt": "2027-02-01",
+          "currency": "EUR",
+          "models": []
+        }
+      },
+      "title": "An empty list is a mistake, not the end of every model."
+    },
+    {
       "expected": {
         "balances": [
           {
