@@ -509,6 +509,32 @@ class BootGpuCheckTest(unittest.TestCase):
         self.assertIsNotNone(args)
         self.assertEqual(sleeps, ["900"])
 
+    def strata(self, answers):
+        """Starts a fake Strata that ends with each of `answers` in turn: late, broken or 0."""
+        folder = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, folder)
+        script = f"""#!/bin/bash
+echo x >> {folder}/calls; n=$(wc -l < {folder}/calls); plan=({" ".join(answers)}); answer=${{plan[$((n-1))]}}
+[ $answer = late ] && echo "strata: The model did not finish loading in time: engine started"
+[ $answer = broken ] && echo "strata: The engine stopped while it was loading the model"
+/bin/sleep 0.3; [ $answer = 0 ] || exit 6
+"""
+        with open(os.path.join(folder, "entrypoint.sh"), "w") as f: f.write(script)
+        os.chmod(os.path.join(folder, "entrypoint.sh"), 0o755)
+        log, code, sleeps, _ = self.boot(engine="strata", MODLIGHT_STRATA_DIR=folder, MODLIGHT_STRATA_DATA=folder, MODLIGHT_STRATA_FAMILY="qwen")
+        with open(os.path.join(folder, "calls")) as f: return log, code, sleeps, len(f.readlines())
+
+    def test_strata_that_ran_out_of_time_is_started_again(self):
+        log, code, sleeps, calls = self.strata(["late", "0"])
+        self.assertIn("starting it again (2 of 3)", log)
+        self.assertEqual((code, sleeps, calls), ("0", ["2", "900"], 2))
+        _, code, _, calls = self.strata(["late", "late", "late", "0"])
+        self.assertEqual((code, calls), ("6", 3), "three tries, then the start ends")
+        log, code, _, calls = self.strata(["broken", "0"])
+        self.assertNotIn("starting it again", log)
+        self.assertEqual((code, calls), ("6", 1), "another failure ends the start at once")
+        self.assertEqual(self.strata(["late", "broken", "0"])[3], 2)
+
     def test_the_apps_copy_is_the_same(self):
         for name in ("boot.sh", "watchdog.py"):
             pod = os.path.join(os.path.dirname(BOOT), name)

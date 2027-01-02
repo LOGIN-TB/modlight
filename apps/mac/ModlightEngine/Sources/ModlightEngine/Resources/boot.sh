@@ -30,9 +30,25 @@ if [[ "${MODLIGHT_ENGINE:-vllm}" == "strata" ]]; then
   # and serves it. Everything is an environment variable. It keeps its files under /data.
   export API_KEY="$MODLIGHT_API_KEY" PORT=8000 FAMILY="$MODLIGHT_STRATA_FAMILY" MODEL="$MODLIGHT_QUANT"
   export CONTEXT="$MODLIGHT_MAX_LEN" PARALLEL="${MODLIGHT_PARALLEL:-1}" DRAFTING="${MODLIGHT_STRATA_DRAFTING:-mtp}" VISION=off
-  args=(run)
+  # Strata gives a model ten minutes to load and has no setting for it. On a kept disk, which is a
+  # network drive, that can be too short (H100 in AP-JP-1, 2027-01-02). It stops its engine then, and
+  # started again it goes on with what is already in memory. Any other failure ends the start. A
+  # script of its own, so that the watchdog sees one process throughout.
+  cat > /tmp/modlight-strata.sh <<'STRATA'
+log=/tmp/modlight-engine.log
+for try in 1 2 3; do
+  "${MODLIGHT_STRATA_DIR:-/opt/strata}/entrypoint.sh" "$@"
+  code=$?
+  [[ "$code" == 6 && "$try" -lt 3 ]] || break
+  sleep 2  # the log is written by a process of its own
+  [[ "$(grep -c "did not finish loading in time" "$log")" -ge "$try" ]] || break
+  echo "[modlight] Strata ran out of time while loading, starting it again ($((try + 1)) of 3)"
+done
+exit "$code"
+STRATA
+  args=(/tmp/modlight-strata.sh run)
   # The pod's RunPod key is for the watchdog alone.
-  engine=(env -u RUNPOD_API_KEY "${MODLIGHT_STRATA_DIR:-/opt/strata}/entrypoint.sh")
+  engine=(env -u RUNPOD_API_KEY bash)
   engine_name="Strata"
   model_label="$FAMILY:$MODEL"
 elif [[ "${MODLIGHT_ENGINE:-vllm}" == "basalt" ]]; then
