@@ -24,7 +24,11 @@ Für einige Modelle bietet ModLight beim Anlegen und unter „Bearbeiten …“ 
 | Strata | 572 | 724 | 430 | NVIDIA ab der RTX-Generation | Qwen4-35B-A3B als GGUF von unsloth in UD-Q4_K_XL |
 | Basalt | 496 und 705 | 910 und 1.262 | 296 und 430 | RTX 50 und RTX PRO Blackwell | Qwen4-35B-A3B |
 
-Beide raten die nächsten Wörter voraus. Deshalb sind sie am schnellsten, wenn sich Text wiederholt, etwa beim Ändern von Code. Auf einer A100 war Strata etwa zweieinhalbmal so schnell wie llama.cpp. Basalt lädt eine eigene 4-Bit-Datei des Modells, egal welche Quantisierung du gewählt hast. Die Qualität der Antworten haben wir nicht verglichen.
+Beide raten die nächsten Wörter voraus. Deshalb sind sie am schnellsten, wenn sich Text wiederholt, etwa beim Ändern von Code. Auf einer A100 war Strata etwa zweieinhalbmal so schnell wie llama.cpp.
+
+Mit 32.768 Token Kontext passt das Modell bei beiden auch auf eine einzelne Karte mit 32 GB. Auf einer RTX PRO 4500 Blackwell schrieb Strata 329, 501 und 254 Token pro Sekunde, Basalt 492, 854 und 307, in der Reihenfolge der Tabelle.
+
+Basalt lädt eine eigene 4-Bit-Datei des Modells, egal welche Quantisierung du gewählt hast. Die Qualität der Antworten haben wir nicht verglichen.
 
 Beide Engines stammen von kleinen Projekten und ändern sich schnell. ModLight legt deshalb ihre Version fest. Startet ein Modell damit nicht oder antwortet es schlecht, stell die Engine zurück auf „Automatisch“. Nach einem Wechsel lädt der nächste Start das Modell neu herunter, auch wenn es auf der Festplatte behalten wurde.
 

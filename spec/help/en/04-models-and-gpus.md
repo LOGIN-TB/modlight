@@ -24,7 +24,11 @@ For some models ModLight offers the field "Engine" when you add them and under "
 | Strata | 572 | 724 | 430 | NVIDIA from the RTX generation on | Qwen4-35B-A3B as GGUF by unsloth in UD-Q4_K_XL |
 | Basalt | 496 and 705 | 910 and 1,262 | 296 and 430 | RTX 50 and RTX PRO Blackwell | Qwen4-35B-A3B |
 
-Both guess the next words ahead, so they are fastest when text repeats, as when editing code. On an A100, Strata was about two and a half times as fast as llama.cpp. Basalt loads its own 4-bit file of the model, whichever quantisation you picked. We did not compare the quality of the answers.
+Both guess the next words ahead, so they are fastest when text repeats, as when editing code. On an A100, Strata was about two and a half times as fast as llama.cpp.
+
+With 32,768 tokens of context, the model also fits on a single 32 GB card with either engine. On an RTX PRO 4500 Blackwell, Strata wrote 329, 501 and 254 tokens per second and Basalt 492, 854 and 307, in the order of the table.
+
+Basalt loads its own 4-bit file of the model, whichever quantisation you picked. We did not compare the quality of the answers.
 
 Both engines come from small projects and change quickly, so ModLight pins their version. If a model does not start with one, or answers badly, set the engine back to "Automatic". After a change, the next start downloads the model again, even if it was kept on disk.
 
