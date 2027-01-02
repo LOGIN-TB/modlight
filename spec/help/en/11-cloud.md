@@ -34,7 +34,7 @@ Under "Connection" of the server, "Agents connect" chooses "From anywhere (ModLi
 
 The server reports to modlight.cloud every six hours. If a payment is open, the address keeps working for a few more days. When the subscription ends, the address stops working; the server itself and everything on it keep running and stay reachable in your network.
 
-One subscription can cover several servers, each with its own address and its own activation code. You add further servers in your account at [modlight.ai](https://modlight.ai/account) and cancel them there one by one. Entering a server's code on another server moves the address there; the first one then shows "Activated elsewhere". "Disconnect…" ends the tunnel and deletes the server's tunnel keys. You manage the subscription in your account.
+One subscription can cover several servers, each with its own address and its own activation code. You add further servers in your account at [modlight.ai](https://modlight.ai/account/) and cancel them there one by one. Entering a server's code on another server moves the address there; the first one then shows "Activated elsewhere". "Disconnect…" ends the tunnel and deletes the server's tunnel keys. You manage the subscription in your account.
 
 ## Privacy
 
