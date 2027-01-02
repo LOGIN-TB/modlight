@@ -44,7 +44,7 @@ public struct LocalGateway: Sendable {
         let router = Router()
         router.middlewares.add(AuthMiddleware(access: access, key: keyProvider))
 
-        router.get("/v1/models") { _, _ -> Response in
+        router.get("/v1/models") { request, _ -> Response in
             await manager.clientSeen()
             let state = await manager.state()
             // OpenAI's fields, plus Anthropic's `type` and `display_name` for Claude Code's model list.
@@ -59,6 +59,8 @@ public struct LocalGateway: Sendable {
                 list["first_id"] = first
                 list["last_id"] = last
             }
+            // Only Codex sends its version; it reads `models` and nothing else.
+            if request.uri.queryParameters["client_version"] != nil { list["models"] = CodexModels.catalog(state.models) }
             return Self.json(200, list)
         }
 

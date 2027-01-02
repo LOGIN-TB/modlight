@@ -22,6 +22,8 @@ curl -fsSL https://claude.ai/install.sh | bash
 
 Wähle unter „Agenten“ „Claude Code“. Dort steht ein fertiger Befehl mit deiner Adresse, deinem Schlüssel und dem Modellnamen. Er startet Claude Code einmalig mit ModLight. In einem eigenen Kasten darunter steht dieselbe Einstellung als Funktion `claude-modlight` für die Datei `~/.zshrc`. Danach öffnest du ein neues Terminal und startest mit `claude-modlight`. Der normale Befehl `claude` behält deine übliche Anmeldung. Jeder Kasten hat einen eigenen Knopf „Kopieren“, der genau diesen Teil kopiert.
 
+Mit `/model` siehst du in Claude Code alle passenden Modelle. Drück dort die Taste S, dann gilt die Wahl nur für diese Sitzung. Die Eingabetaste würde das Modell auch zum Standard deines normalen `claude` machen. Ist das schon passiert, wähle dort mit `/model` wieder „Default“. Modelle mit weniger als 128.000 Token Kontext oder ohne Werkzeugaufrufe lässt ModLight weg. Claude Code kennt nur eine Kontextgröße für alle Modelle; ModLight setzt die des kleinsten ein.
+
 Gut zu wissen: Anthropic unterstützt andere Modelle in Claude Code nicht offiziell. Es funktioniert über die Anthropic-kompatible Schnittstelle, die Websuche und einige neuere Funktionen gehen aber nicht.
 
 ## Codex
@@ -32,6 +34,10 @@ Installieren im Terminal (braucht Node.js):
 npm install -g @openai/codex
 ```
 
-Wähle unter „Agenten“ „Codex“. Dort stehen zwei Teile, jeder in einem eigenen Kasten zum Kopieren: ein Anbieter `modlight` für die Datei `~/.codex/config.toml` und eine Funktion `codex-modlight` für `~/.zshrc`. „Ordner im Finder öffnen“ zeigt den Ordner `.codex`. Danach startest du mit `codex-modlight`. Der normale Befehl `codex` bleibt, wie er war.
+Wähle unter „Agenten“ „Codex“. Dort stehen zwei Teile, jeder in einem eigenen Kasten zum Kopieren: der Inhalt für die neue Datei `~/.codex/modlight.config.toml` und eine Funktion `codex-modlight` für `~/.zshrc`. „Ordner im Finder öffnen“ zeigt den Ordner `.codex`. Danach startest du mit `codex-modlight`. Der normale Befehl `codex` bleibt, wie er war.
+
+Mit `/model` wechselst du zwischen allen Modellen, die dein Schlüssel nutzen darf. Liegen sie auf einem Server, braucht er dafür die Version 0.20 oder neuer.
+
+Hast du Codex schon mit einer älteren ModLight-Version eingerichtet, funktioniert das weiter, aber nur mit dem einen Modell. Für die Auswahl kopiere beide Teile neu und entferne den alten Abschnitt `[model_providers.modlight]` aus `config.toml`.
 
 Die Texte enthalten deinen ModLight-Schlüssel. Leg sie in deinen Benutzerordner, nie in ein Projekt-Repository.

@@ -140,6 +140,8 @@ enum Links {
     static let openCode = URL(string: "https://opencode.ai/docs/models")!
     static let claudeCodeGateway = URL(string: "https://code.claude.com/docs/en/llm-gateway")!
     static let codexConfig = URL(string: "https://learn.chatgpt.com/docs/config-file/config-reference")!
+    static let hermes = URL(string: "https://hermes-agent.nousresearch.com/docs/integrations/providers")!
+    static let openClaw = URL(string: "https://docs.openclaw.ai/gateway/config-tools/custom-providers")!
     static let pi = URL(string: "https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/models.md")!
     static let serverCompose = URL(string: "https://github.com/LOGIN-TB/modlight/blob/main/server/docker-compose.yml")!
     static let serverDocs = URL(string: "https://github.com/LOGIN-TB/modlight/blob/main/server/README.md")!

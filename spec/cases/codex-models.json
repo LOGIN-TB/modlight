@@ -1,0 +1,159 @@
+{
+  "cases": [
+    {
+      "id": "codex-pod-and-provider",
+      "title": "Every model in the given order with its real context; images only where the model takes them.",
+      "function": "codexModels",
+      "input": {
+        "models": [
+          {
+            "concurrency": 1,
+            "contextTokens": 65536,
+            "createdAt": "2025-11-21T00:00:00Z",
+            "format": "awq",
+            "goal": "balanced",
+            "id": "00000000-0000-4000-8000-000000000001",
+            "keepDisk": false,
+            "kvProfile": {
+              "attentionHeads": 24,
+              "bytesPerToken": 65536,
+              "hybrid": false
+            },
+            "name": "qwen-27b-awq",
+            "nativeContextTokens": 262144,
+            "reasoningParser": "qwen3",
+            "repoId": "QuantTrio/Qwen3.8-27B-AWQ",
+            "schedule": {
+              "enabled": false,
+              "idleStopMinutes": 30,
+              "maxRuntimeHours": 12,
+              "startAt": "08:00",
+              "stopAt": "18:00",
+              "timezone": "Europe/Berlin",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            "toolCallParser": "qwen3_xml",
+            "weightBytes": 19000000000
+          },
+          {
+            "id": "00000000-0000-4000-8000-000000000002",
+            "name": "glm-5.3-flash",
+            "repoId": "zai-org/GLM-5.3-Flash",
+            "format": "unknown",
+            "weightBytes": 0,
+            "contextTokens": 200000,
+            "concurrency": 1,
+            "goal": "balanced",
+            "keepDisk": false,
+            "createdAt": "2026-12-08T10:00:00Z",
+            "schedule": {
+              "enabled": false,
+              "idleStopMinutes": 30,
+              "maxRuntimeHours": 12,
+              "startAt": "08:00",
+              "stopAt": "18:00",
+              "timezone": "Europe/Berlin",
+              "weekdays": [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            },
+            "provider": "hetzner",
+            "api": {
+              "providerModelId": "zai-org/GLM-5.3-Flash",
+              "displayName": "GLM 5.3 Flash",
+              "privacy": "private",
+              "capabilities": [
+                "tools",
+                "vision"
+              ],
+              "pricing": {
+                "input": 0.1,
+                "output": 0.4,
+                "currency": "EUR"
+              },
+              "pricedAt": "2026-12-08T10:00:00Z"
+            }
+          }
+        ]
+      },
+      "expected": [
+        {
+          "slug": "qwen-27b-awq",
+          "display_name": "qwen-27b-awq",
+          "description": "On your own graphics card. If it is stopped, the first request starts it.",
+          "supported_reasoning_levels": [],
+          "shell_type": "unified_exec",
+          "visibility": "list",
+          "supported_in_api": true,
+          "priority": 0,
+          "availability_nux": null,
+          "upgrade": null,
+          "support_verbosity": false,
+          "default_verbosity": null,
+          "apply_patch_tool_type": null,
+          "truncation_policy": {
+            "mode": "bytes",
+            "limit": 10000
+          },
+          "context_window": 65536,
+          "max_context_window": 65536,
+          "experimental_supported_tools": [],
+          "input_modalities": [
+            "text"
+          ],
+          "supports_reasoning_summaries": false,
+          "supports_parallel_tool_calls": false
+        },
+        {
+          "slug": "glm-5.3-flash",
+          "display_name": "glm-5.3-flash",
+          "description": "Served by Hetzner.",
+          "supported_reasoning_levels": [],
+          "shell_type": "unified_exec",
+          "visibility": "list",
+          "supported_in_api": true,
+          "priority": 1,
+          "availability_nux": null,
+          "upgrade": null,
+          "support_verbosity": false,
+          "default_verbosity": null,
+          "apply_patch_tool_type": null,
+          "truncation_policy": {
+            "mode": "bytes",
+            "limit": 10000
+          },
+          "context_window": 200000,
+          "max_context_window": 200000,
+          "experimental_supported_tools": [],
+          "input_modalities": [
+            "text",
+            "image"
+          ],
+          "supports_reasoning_summaries": false,
+          "supports_parallel_tool_calls": false
+        }
+      ]
+    },
+    {
+      "id": "codex-none",
+      "title": "No models, an empty list.",
+      "function": "codexModels",
+      "input": {
+        "models": []
+      },
+      "expected": []
+    }
+  ],
+  "description": "The model list `GET /v1/models?client_version=…` gives Codex under `models` (codex-rs/protocol, ModelInfo), without `base_instructions`, which is `data/codex-instructions.md` for every model.",
+  "recordedFrom": "Written by hand, checked with Codex"
+}

@@ -143,7 +143,7 @@ export function openapi(): object {
         requestBody: { required: true, content: json({ type: 'object', required: ['code'], properties: { code: { type: 'string' }, deviceName: { type: 'string' } } }) },
         responses: { 200: ok('Device token', { type: 'object', properties: { token: { type: 'string' }, id: { type: 'string' }, version: { type: 'string' } } }), 403: error },
       } },
-      '/v1/models': { get: { tags: ['gateway'], security: client, summary: 'Models this key may use (OpenAI and Anthropic fields)', responses: { 200: ok('List'), 401: error } } },
+      '/v1/models': { get: { tags: ['gateway'], security: client, summary: 'Models this key may use (OpenAI and Anthropic fields; with `client_version` also `models` in the format of Codex)', responses: { 200: ok('List'), 401: error } } },
       ...forwarded,
       '/admin/state': { get: { tags: ['admin'], security: device, summary: 'Everything the app shows: models, runs, settings, spend', responses: { 200: ok('State', ref('State')), 401: error } } },
       '/admin/refresh': { post: { tags: ['admin'], security: device, summary: 'Compare the stored pods with RunPod now and let go of deleted ones', responses: { 200: ok('Done', { type: 'object', properties: { ok: { type: 'boolean' } } }) } } },

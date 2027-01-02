@@ -238,6 +238,13 @@ final class AppModel {
         return version.compare("0.19.0", options: .numeric) != .orderedAscending
     }
 
+    /// A server before 0.20 does not know the list Codex asks for.
+    func supportsCodexModels(_ source: Source) -> Bool {
+        guard case .server(let id) = source else { return true }
+        guard let version = server(id)?.snapshot?.version else { return false }
+        return version.compare("0.20.0", options: .numeric) != .orderedAscending
+    }
+
     func reloadState() async {
         let previous = state
         state = await manager.state()

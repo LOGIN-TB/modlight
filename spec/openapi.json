@@ -2213,7 +2213,7 @@
             "clientApiKey": []
           }
         ],
-        "summary": "Models this key may use (OpenAI and Anthropic fields)",
+        "summary": "Models this key may use (OpenAI and Anthropic fields; with `client_version` also `models` in the format of Codex)",
         "responses": {
           "200": {
             "description": "List",

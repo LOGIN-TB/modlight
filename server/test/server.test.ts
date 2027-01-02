@@ -426,6 +426,10 @@ describe('Modlight server', () => {
     const limited = await clientToken([OTHER_ID])
     const list = (await s.app.inject({ method: 'GET', url: '/v1/models', headers: { authorization: `Bearer ${limited}` } })).json()
     assert.deepEqual(list.data.map((m: { id: string }) => m.id), ['other'])
+    assert.equal(list.models, undefined, 'only Codex gets its own list')
+    const codex = (await s.app.inject({ method: 'GET', url: '/v1/models?client_version=0.180.0', headers: { authorization: `Bearer ${limited}` } })).json()
+    assert.deepEqual(codex.models.map((m: { slug: string }) => m.slug), ['other'])
+    assert.ok(codex.models[0].base_instructions.length > 0, 'Codex refuses a model without instructions')
     const refused = await s.app.inject({ method: 'POST', url: '/v1/chat/completions', headers: { authorization: `Bearer ${limited}` },
       payload: { model: 'coder', messages: [] } })
     assert.equal(refused.statusCode, 403)

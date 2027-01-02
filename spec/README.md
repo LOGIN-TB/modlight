@@ -19,11 +19,13 @@ against each other.
 | `cases/kv-profile.json`, `cases/gguf.json` | KV cache per token from `config.json` or a GGUF header; GGUF quantisations. | Planning, done in the app only (`status: swift`) |
 | `cases/telemetry.json` | What the pod's watchdog reads from `nvidia-smi` and the engine's `/metrics` (requests, KV cache, token rates). | Parsed in the pod only (`status: pod`), run by `tools/test_watchdog.py`; the app and the server store and show the result |
 | `cases/api-provider.json` | API providers (Venice, since 0.11): catalog entry → offer, cost of a request from its usage, the request rewrite, paths a provider serves, provider errors, the account, which Hetzner price list counts. 71 cases. | Swift and the server |
+| `cases/codex-models.json` | The model list in Codex's own format (since 0.20), which Codex shows under `/model`. 2 cases. | Swift and the server |
 | `cases/feedback.json` | What is taken out of messages before they go into the diagnostics for feedback (addresses, keys, given names). 10 cases. | Written by hand (0.16.0); Swift and the server |
 | `fixtures/catalog.json` | A RunPod GPU catalog the card cases are computed against. | |
 | `fixtures/venice-models.json` | Five entries of Venice's text catalog, recorded from `GET /models?type=text` on 2026-11-26. | |
 | `data/gpus.json` | Memory bandwidth per card for the speed estimate. | Swift bundles a byte-identical copy (tested) |
 | `data/engines.json` | Strata and Basalt: pinned versions, the models and cards they serve. | The server reads it; Swift bundles a byte-identical copy (tested) |
+| `data/codex-instructions.md` | The instructions Codex uses for models it does not know, unchanged from `codex-rs/models-manager/prompt.md` of openai/codex 0.180.0 (© OpenAI, Apache License 2.0). Codex requires them for every model in a list. | The server reads it; Swift bundles a byte-identical copy (tested) |
 | `data/regions.json` | Region prefixes and RunPod storage prices. | The server reads it; Swift's constants are tested against it |
 | `data/hetzner-models.json` | Hetzner's models and prices. Published at `https://modlight.ai/data/hetzner-models.json`, see below. | Swift bundles a byte-identical copy (tested), the server image contains it; both prefer the published one |
 | `pod/boot.sh`, `pod/watchdog.py` | The pod's start script and dead-man switch. | The server sends these; Swift bundles byte-identical copies (tested) |
