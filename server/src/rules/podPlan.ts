@@ -15,7 +15,7 @@ import { clouds, StoragePricing } from './hosting.ts'
 export const VLLM_IMAGE = 'vllm/vllm-openai:v0.28.0'
 const LLAMA_IMAGE_FAMILY = 'ghcr.io/ggml-org/llama.cpp:full-cuda12-'
 /** `full` carries the Python the watchdog needs. Needs CUDA 12.8 hosts. b13043 is the first build
- * measured with Qwen4; before a newer one, look at llama.cpp issue 34920 (see PodPlan.swift). */
+ * measured with Qwen4; before another one, look at llama.cpp issue 34920 (see PodPlan.swift). */
 export const LLAMA_IMAGE = `${LLAMA_IMAGE_FAMILY}b13043`
 export const ENGINE_PORT = 8000
 export const WATCHDOG_PORT = 8001

@@ -13,8 +13,9 @@ public enum PodPlan {
 
     /// llama.cpp's server image, `full` because it carries the Python the watchdog needs. Pinned to
     /// a build; its cuda12 flavour needs a host with CUDA 12.8 or newer (NVIDIA_REQUIRE_CUDA).
-    /// b13043 is the first one measured with Qwen4 (2027-01-02, A100). Before a newer one, look at
-    /// llama.cpp issue 34920: in builds after b13059 Qwen4's answers can collapse into slashes.
+    /// b13043 is the first one measured with Qwen4 (2027-01-02, A100). Before another one, look at
+    /// llama.cpp issue 34920 and PR 34963: Qwen4's answers can collapse into slashes on CUDA. Whether
+    /// this build is affected is open (one suspicious answer of 24 measured).
     public static let llamaImage = llamaImageFamily + "b13043"
     static let llamaImageFamily = "ghcr.io/ggml-org/llama.cpp:full-cuda12-"
     public static let llamaMinCudaVersion = "12.8"
