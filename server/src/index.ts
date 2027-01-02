@@ -62,6 +62,14 @@ const ratesLoop = async (): Promise<void> => {
 }
 void ratesLoop()
 
+// Prices of ready models, once a day each.
+const pricesLoop = async (): Promise<void> => {
+  if (stopping) return
+  await server.manager.refreshPrices()
+  setTimeout(pricesLoop, 3600_000).unref()
+}
+void pricesLoop()
+
 // Apart from the tick, which can wait minutes on a start: every 10 s, let go of pods RunPod no
 // longer has, so a pod deleted elsewhere does not linger in the app.
 const reconcileLoop = async (): Promise<void> => {

@@ -127,6 +127,10 @@ enum SpecRuntime {
             let catalog = try Data(contentsOf: Spec.root.appendingPathComponent(try #require(input["catalog"] as? String)))
             let served = try (input["served"] as? [String: Any]).map { try JSONSerialization.data(withJSONObject: $0) }
             got = try json(try HetznerClient.offers(catalog: catalog, served: served))
+        case "hetznerPriceList":
+            let bundled = try JSONSerialization.data(withJSONObject: try #require(input["bundled"]))
+            let published = try (input["published"] as? [String: Any]).map { try JSONSerialization.data(withJSONObject: $0) }
+            got = HetznerPriceList.choose(bundled: bundled, published: published) == bundled ? "bundled" : "published"
         case "countedAccount":
             got = try json(APIAccount.counted(spent: try decode(Double.self, input["spent"]), limit: input["limit"] as? Double,
                                               currency: try decode(Currency.self, input["currency"])))

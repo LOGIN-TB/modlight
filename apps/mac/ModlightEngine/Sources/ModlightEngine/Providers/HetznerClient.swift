@@ -3,8 +3,8 @@ import Foundation
 /// Hetzner's Inference API (https://docs.hetzner.com/de/ai/inference-api/overview/): a few ready
 /// models in Hetzner's own European data centers, billed per token in euros, OpenAI-compatible.
 /// Prompts and answers are not stored (zero data retention). `GET /v1/models` only names the models,
-/// so names, capabilities and prices come from `spec/data/hetzner-models.json`, bundled with the
-/// engine; with a token, the list is what the token's project may use right now.
+/// so names, capabilities and prices come from `spec/data/hetzner-models.json`, as published at
+/// modlight.ai (`HetznerPriceList`) or bundled with the engine; with a token, the list is what the token's project may use right now.
 public struct HetznerClient: APIProviderClient {
     public static let baseURL = URL(string: "https://inference.hetzner.com/v1")!
     /// Where people create an inference token: Console → project → Inference.
@@ -14,18 +14,24 @@ public struct HetznerClient: APIProviderClient {
     private let apiKey: String?
     private let transport: HTTPTransport
     private let base: URL
+    private let priceList: HetznerPriceList?
 
-    public init(apiKey: String?, transport: HTTPTransport = URLSession.shared, baseURL: URL = HetznerClient.baseURL) {
+    /// Without `priceList`, only the prices bundled with the engine.
+    public init(apiKey: String?, transport: HTTPTransport = URLSession.shared, baseURL: URL = HetznerClient.baseURL,
+                priceList: HetznerPriceList? = nil) {
+        self.priceList = priceList
         self.apiKey = apiKey
         self.transport = transport
         self.base = baseURL
     }
 
-    /// The models the token's project may use right now, or the bundled catalog without a token.
-    /// A list that cannot be read is an error: the bundled one may be out of date.
+    /// The models the token's project may use right now, or every model of the price list without
+    /// a token. Hetzner's own list not being readable is an error: the price list may name others.
     public func catalog() async throws -> [APIModelOffer] {
-        guard let apiKey, !apiKey.isEmpty else { return try Self.offers(catalog: Self.bundledCatalog(), served: nil) }
-        return try Self.offers(catalog: Self.bundledCatalog(), served: try await get("models").0)
+        async let prices = priceList?.current() ?? Self.bundledCatalog()
+        guard let apiKey, !apiKey.isEmpty else { return try Self.offers(catalog: try await prices, served: nil) }
+        let served = try await get("models").0
+        return try Self.offers(catalog: try await prices, served: served)
     }
 
     /// A token is valid when Hetzner lists the models for it.
@@ -164,11 +170,12 @@ extension VeniceClient: APIProviderClient {}
 public enum APIProviderClients {
     /// A client for a per-token provider with `apiKey`; nil for RunPod.
     public static func client(for provider: ModelProvider, apiKey: String?,
-                              transport: HTTPTransport = URLSession.shared, baseURL: URL? = nil) -> (any APIProviderClient)? {
+                              transport: HTTPTransport = URLSession.shared, baseURL: URL? = nil,
+                              priceList: HetznerPriceList? = nil) -> (any APIProviderClient)? {
         switch provider {
         case .runpod: nil
         case .venice: VeniceClient(apiKey: apiKey, transport: transport, baseURL: baseURL ?? VeniceClient.baseURL)
-        case .hetzner: HetznerClient(apiKey: apiKey, transport: transport, baseURL: baseURL ?? HetznerClient.baseURL)
+        case .hetzner: HetznerClient(apiKey: apiKey, transport: transport, baseURL: baseURL ?? HetznerClient.baseURL, priceList: priceList)
         }
     }
 }

@@ -14,6 +14,8 @@ Hetzner bietet diese Modelle an (Stand Dezember 2026):
 
 Die Preise stehen beim Hinzufügen neben jedem Modell, pro 1 Million Token Eingabe und Ausgabe, so wie Hetzner sie festlegt. Was Hetzner aus dem Cache liest, kostet etwa ein Viertel. Hetzner cacht jede Anfrage von selbst; anders als bei Venice muss ModLight dafür nichts mitschicken.
 
+Hetzner nennt die Preise nicht über seine Schnittstelle. ModLight holt sie deshalb als Liste von modlight.ai, auch für neue Modelle, ohne dass du die App aktualisieren musst. Modelle, die du schon eingerichtet hast, bekommen einmal am Tag die aktuellen Preise. Bei diesem Abruf geht nichts über dich an modlight.ai. Ist die Liste nicht erreichbar, rechnet ModLight mit der letzten weiter.
+
 ## Einen Token anlegen
 
 - Melde dich in der Hetzner Console an, oder lege dort ein Konto an, und wähle ein Projekt.
@@ -38,7 +40,7 @@ Nutzt du denselben Token auch außerhalb von ModLight, fehlt dieser Verbrauch in
 ## Ein Hetzner-Modell hinzufügen
 
 - Klicke auf „Modell hinzufügen …“ und wähle oben im Fenster „Hetzner · pro Token“.
-- ModLight fragt Hetzner bei jedem Öffnen der Liste nach den aktuellen Modellen, und noch einmal über „Aktualisieren“. Ist ein Modell so neu, dass ModLight den Preis nicht kennt, trägst du ihn von Hetzners Preisseite ein.
+- ModLight fragt Hetzner bei jedem Öffnen der Liste nach den aktuellen Modellen, und noch einmal über „Aktualisieren“. Ist ein Modell so neu, dass sein Preis noch nicht in der Liste steht, trägst du ihn von Hetzners Preisseite ein. Sobald die Liste ihn kennt, gilt der Preis aus der Liste.
 - Filter grenzen die Liste nach Fähigkeiten ein: Werkzeuge, Code, Reasoning, Bilder, Embeddings. Für Coding-Agenten brauchst du Werkzeugaufrufe.
 - Vergib einen Namen. Unter diesem Namen fragt dein Agent das Modell an.
 

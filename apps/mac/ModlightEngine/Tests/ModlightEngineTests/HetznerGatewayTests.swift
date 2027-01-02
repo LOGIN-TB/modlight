@@ -157,6 +157,51 @@ struct HetznerCatalogTests {
         #expect(try await HetznerClient(apiKey: nil, transport: FakeTransport([])).catalog().count == 6)
     }
 
+    /// The published list with another price for GLM 5.3 and a model the app was not shipped with.
+    private func published(pricedAt: String = "2099-01-01") throws -> String {
+        var json = try #require(try JSONSerialization.jsonObject(with: HetznerClient.bundledCatalog()) as? [String: Any])
+        var models = try #require(json["models"] as? [[String: Any]])
+        models[0]["pricing"] = ["input": 0.5, "cacheRead": 0.1, "output": 2]
+        models.append(["id": "Example/Neu-2", "name": "Neu 2", "contextTokens": 262_144, "pricing": ["input": 0.2, "output": 0.8]])
+        json["models"] = models
+        json["pricedAt"] = pricedAt
+        return String(decoding: try JSONSerialization.data(withJSONObject: json), as: UTF8.self)
+    }
+
+    @Test func publishedPricesReachTheAppWithoutAnUpdate() async throws {
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("modlight-prices-\(UUID())/hetzner-models.json")
+        defer { try? FileManager.default.removeItem(at: file.deletingLastPathComponent()) }
+        let web = FakeTransport([.status(200, try published())])
+        let list = HetznerPriceList(file: file, transport: web)
+        let served = #"{"data":[{"id":"zai-org/GLM-5.3"},{"id":"Example/Neu-2"}]}"#
+        let client = HetznerClient(apiKey: "secret", transport: FakeTransport([.status(200, served), .status(200, served)]), priceList: list)
+        for _ in 0..<2 {
+            let offers = try await client.catalog()
+            #expect(offers.map(\.pricing.input) == [0.5, 0.2])
+            #expect(offers.allSatisfy { !$0.isUnpriced })
+        }
+        // Once an hour is enough, and modlight.ai never sees the Hetzner token.
+        let requests = await web.requests
+        #expect(requests.count == 1 && requests[0].url == HetznerPriceList.published)
+        #expect(requests[0].value(forHTTPHeaderField: "Authorization") == nil)
+        // The next start without internet goes on with the last download.
+        let offline = HetznerPriceList(file: file, transport: FakeTransport([]))
+        #expect(try await HetznerClient(apiKey: nil, priceList: offline).catalog().count == 7)
+    }
+
+    @Test func aPriceListThatIsDownOrBrokenLeavesTheBundledOne() async throws {
+        let bundled = try HetznerClient.bundledCatalog()
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        let web = FakeTransport([.status(404, "nope"), .status(200, "<html>"), .status(200, try published(pricedAt: "2020-01-01")), .status(200, try published())])
+        let list = HetznerPriceList(file: nil, transport: web)
+        #expect(try await list.current(now: now) == bundled)
+        #expect(try await list.current(now: now.addingTimeInterval(60)) == bundled)
+        #expect(await web.requests.count == 1, "a failure is not repeated at once")
+        #expect(try await list.current(now: now.addingTimeInterval(301)) == bundled)
+        #expect(try await list.current(now: now.addingTimeInterval(700)) == bundled, "older than the app's own")
+        #expect(try await list.current(now: now.addingTimeInterval(4400)) != bundled)
+    }
+
     @Test func settingsFromBeforeCurrenciesKeepDollars() throws {
         let old = #"{"dailyLimitUsd":5,"monthlyLimitUsd":50}"#
         let settings = try JSONDecoder().decode(ModlightSettings.self, from: Data(old.utf8))

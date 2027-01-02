@@ -14,6 +14,8 @@ Hetzner offers these models (as of December 2026):
 
 When you add a model, its prices are shown beside it, per 1 million tokens in and out, as Hetzner sets them. Input Hetzner reads from its cache costs about a quarter. Hetzner caches every request by itself; unlike with Venice, ModLight has nothing to send for it.
 
+Hetzner does not give its prices through its API. ModLight therefore reads them as a list from modlight.ai, new models included, without an update of the app. Models you have already set up get the current prices once a day. Nothing about you is sent to modlight.ai for this. If the list cannot be reached, ModLight goes on with the last one.
+
 ## Creating a token
 
 - Sign in to the Hetzner Console, or create an account there, and choose a project.
@@ -38,7 +40,7 @@ If you also use the same token outside ModLight, that use is missing from ModLig
 ## Adding a Hetzner model
 
 - Click "Add Model…" and choose "Hetzner · per token" at the top of the window.
-- ModLight asks Hetzner for the current models each time you open the list, and again with "Refresh". For a model so new that ModLight does not know its price, enter the price from Hetzner's price page.
+- ModLight asks Hetzner for the current models each time you open the list, and again with "Refresh". For a model so new that its price is not in the list yet, enter the price from Hetzner's price page. Once the list has it, the price from the list applies.
 - Filters narrow the list by capability: tools, code, reasoning, images, embeddings. Coding agents need tool calls.
 - Give it a name. Your agent asks for the model by this name.
 

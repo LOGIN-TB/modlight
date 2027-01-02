@@ -98,6 +98,8 @@ final class AppModel {
     private var showsSampleCloud = false
     /// When this Mac last asked modlight.cloud whether its address is still its own.
     var askedAboutMacAddress = Date.distantPast
+    /// Hetzner's models and prices as modlight.ai publishes them.
+    private let hetznerPrices: HetznerPriceList
     private var gatewayTask: Task<Void, Never>?
     private var loops: [Task<Void, Never>] = []
 
@@ -112,6 +114,7 @@ final class AppModel {
     init(storeURL: URL = StateStore.defaultURL(), keychainService: String = "io.github.login-tb.modlight") {
         keychain = KeychainStore(service: keychainService)
         manager = PodManager(store: StateStore(url: storeURL), keychain: keychain)
+        hetznerPrices = HetznerPriceList(file: storeURL.deletingLastPathComponent().appending(path: "hetzner-models.json"))
         cloud = MacCloud(manager: manager, keychain: keychain, client: CloudClient(base: Self.cloudAPI),
                          tunnel: CloudTunnel(program: CloudTunnel.bundled), version: Format.appVersion)
         refreshSecrets()
@@ -367,7 +370,7 @@ final class AppModel {
 
     /// A client for a per-token provider with this Mac's key, if there is one.
     func client(_ provider: ModelProvider) -> (any APIProviderClient)? {
-        APIProviderClients.client(for: provider, apiKey: try? keychain.read(provider.keychainItem))
+        APIProviderClients.client(for: provider, apiKey: try? keychain.read(provider.keychainItem), priceList: hetznerPrices)
     }
 
     /// Reads a provider's balance. A failure keeps the last answer (it shows its time).
