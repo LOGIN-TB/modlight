@@ -134,6 +134,29 @@
       }
     },
     {
+      "id": "engineTelemetry/basalt",
+      "status": "pod",
+      "title": "Basalt: its own counter names; the KV cache is tokens used of the tokens it can hold, the prefix cache counts in tokens",
+      "function": "engineTelemetry",
+      "input": {
+        "metrics": "basalt_requests_running{model_name=\"m\"} 1\nbasalt_requests_waiting{model_name=\"m\"} 0\nbasalt_kv_cache_used_tokens{model_name=\"m\"} 8192\nbasalt_kv_cache_capacity_tokens{model_name=\"m\"} 32768\nbasalt_prompt_tokens_total{model_name=\"m\"} 80000\nbasalt_generation_tokens_total{model_name=\"m\"} 12000\nbasalt_prefix_cache_hit_tokens_total{model_name=\"m\"} 40000\nbasalt_prefix_cache_query_tokens_total{model_name=\"m\"} 80000\nbasalt_prompt_seconds_total{model_name=\"m\"} 3.5\nbasalt_decode_seconds_total{model_name=\"m\"} 28.5\n",
+        "previousMetrics": "basalt_prompt_tokens_total{model_name=\"m\"} 60000\nbasalt_generation_tokens_total{model_name=\"m\"} 8000\nbasalt_prompt_seconds_total{model_name=\"m\"} 1.5\nbasalt_decode_seconds_total{model_name=\"m\"} 18.5\n",
+        "seconds": 10
+      },
+      "expected": {
+        "running": 1,
+        "waiting": 0,
+        "kvCachePercent": 25.0,
+        "promptTokensPerSecond": 2000.0,
+        "generationTokensPerSecond": 400.0,
+        "promptTokensTotal": 80000,
+        "generationTokensTotal": 12000,
+        "promptCacheHitPercent": 50.0,
+        "promptSpeed": 10000.0,
+        "generationSpeed": 400.0
+      }
+    },
+    {
       "id": "engineTelemetry/old-vllm-cache-name",
       "status": "pod",
       "title": "Older vLLM called the KV cache gauge gpu_cache_usage_perc",

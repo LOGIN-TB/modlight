@@ -176,6 +176,11 @@ if [[ "$gpu" == bad* ]]; then
 fi
 
 log "GPU check: ${gpu:-no answer}" 2>&1 | tee -a "$engine_log" >&2
+# Memory another tenant's process still holds is missing here; Basalt and Strata then quietly move
+# part of the model to RAM and are slower.
+nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader,nounits 2>/dev/null | while IFS=', ' read -r used total; do
+  [[ "$used" =~ ^[0-9]+$ && "$used" -gt 2048 ]] && log "the card is already in use: $used of $total MiB taken before the engine starts"
+done 2>&1 | tee -a "$engine_log" >&2
 
 log "starting $engine_name for $model_label as $MODLIGHT_SERVED_NAME" 2>&1 | tee -a "$engine_log" >&2
 # shellcheck disable=SC2086 # extra args are intentionally word-split

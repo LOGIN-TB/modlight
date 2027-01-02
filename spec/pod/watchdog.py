@@ -249,18 +249,20 @@ ENGINE_METRICS = {
     "running": (["vllm:num_requests_running", "llamacpp:requests_processing", "basalt_requests_running"], sum),
     "waiting": (["vllm:num_requests_waiting", "llamacpp:requests_deferred", "basalt_requests_waiting"], sum),
     "kvCache": (["vllm:kv_cache_usage_perc", "vllm:gpu_cache_usage_perc", "llamacpp:kv_cache_usage_ratio"], max),
-    "promptTokens": (["vllm:prompt_tokens_total", "llamacpp:prompt_tokens_total"], sum),
-    "generationTokens": (["vllm:generation_tokens_total", "llamacpp:tokens_predicted_total"], sum),
+    "promptTokens": (["vllm:prompt_tokens_total", "llamacpp:prompt_tokens_total", "basalt_prompt_tokens_total"], sum),
+    "generationTokens": (["vllm:generation_tokens_total", "llamacpp:tokens_predicted_total", "basalt_generation_tokens_total"], sum),
     # llama.cpp counts reused prompt tokens apart (its prompt_tokens_total leaves them out);
-    # vLLM counts prefix-cache lookups and hits in tokens.
+    # vLLM and Basalt count prefix-cache lookups and hits in tokens.
     "cachedPromptTokens": (["llamacpp:prompt_tokens_cached_total"], sum),
-    "cacheQueries": (["vllm:prefix_cache_queries_total", "vllm:gpu_prefix_cache_queries_total"], sum),
-    "cacheHits": (["vllm:prefix_cache_hits_total", "vllm:gpu_prefix_cache_hits_total"], sum),
+    "cacheQueries": (["vllm:prefix_cache_queries_total", "vllm:gpu_prefix_cache_queries_total",
+                      "basalt_prefix_cache_query_tokens_total"], sum),
+    "cacheHits": (["vllm:prefix_cache_hits_total", "vllm:gpu_prefix_cache_hits_total",
+                   "basalt_prefix_cache_hit_tokens_total"], sum),
     # Time spent reading prompts and writing answers, for the speed of one request rather than
     # the throughput of the last few seconds (which is 0 between requests).
-    "promptSeconds": (["vllm:request_prefill_time_seconds_sum", "llamacpp:prompt_seconds_total"], sum),
+    "promptSeconds": (["vllm:request_prefill_time_seconds_sum", "llamacpp:prompt_seconds_total", "basalt_prompt_seconds_total"], sum),
     "generationSeconds": (["vllm:inter_token_latency_seconds_sum", "vllm:time_per_output_token_seconds_sum",
-                           "llamacpp:tokens_predicted_seconds_total"], sum),
+                           "llamacpp:tokens_predicted_seconds_total", "basalt_decode_seconds_total"], sum),
     "generationIntervals": (["vllm:inter_token_latency_seconds_count", "vllm:time_per_output_token_seconds_count"], sum),
 }
 
@@ -272,6 +274,10 @@ def engine_values(metrics):
             if metrics.get(name):
                 values[key] = combine(metrics[name])
                 break
+    # Basalt reports the KV cache as tokens used and tokens it can hold.
+    used, room = (sum(metrics.get(f"basalt_kv_cache_{k}_tokens") or [0]) for k in ("used", "capacity"))
+    if room > 0:
+        values["kvCache"] = min(1.0, used / room)
     return values
 
 

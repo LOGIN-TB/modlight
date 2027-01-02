@@ -437,7 +437,7 @@ class BootGpuCheckTest(unittest.TestCase):
         with open(source, "w") as f: f.write("#include <signal.h>\n" + cls.CUDA)
         subprocess.run(["cc", "-shared", "-fPIC", "-o", cls.library, source], check=True)
 
-    def boot(self, cuinit="0", count=1, engine="llamacpp", library=None, **env):
+    def boot(self, cuinit="0", count=1, engine="llamacpp", library=None, smi="0, 97887", **env):
         """Runs boot.sh to its end. Returns the engine log, the exit file, the sleeps and the engine's arguments."""
         home = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, home)
@@ -450,7 +450,7 @@ class BootGpuCheckTest(unittest.TestCase):
         with open(path("boot.sh"), "w") as f: f.write(script)
         os.mkdir(path("bin"))
         for name, text in {"sleep": f'echo "$1" >> {home}/sleeps', "llama-server": f'echo "$@" > {home}/engine; exit 3',
-                           "vllm": f'echo "$@" > {home}/engine; exit 3'}.items():
+                           "vllm": f'echo "$@" > {home}/engine; exit 3', "nvidia-smi": f'echo "{smi}"'}.items():
             with open(path(f"bin/{name}"), "w") as f: f.write(f"#!/bin/sh\n{text}\n")
             os.chmod(path(f"bin/{name}"), 0o755)
         full = dict(os.environ, PATH=f"{home}/bin:{os.environ['PATH']}", MODLIGHT_ENGINE=engine, MODLIGHT_MODEL="Org/M", MODLIGHT_QUANT="Q4_K_M",
@@ -466,6 +466,13 @@ class BootGpuCheckTest(unittest.TestCase):
             self.assertIn("GPU check: ok 1", log)
             self.assertIn("Org/M", args)
             self.assertEqual((code, sleeps), ("3", ["900"]), "the engine's own exit code, no waiting before")
+
+    def test_says_when_another_process_holds_the_cards_memory(self):
+        for used, said in (("87211, 97887", True), ("4, 97887", False), ("[N/A], [N/A]", False)):
+            log, _, _, args = self.boot(smi=used)
+            self.assertEqual("already in use: 87211 of 97887 MiB" in log, said, used)
+            self.assertEqual("already in use" in log, said, used)
+            self.assertIn("Org/M", args, "the engine starts either way")
 
     def test_several_cards(self):
         log, _, _, args = self.boot(count=4, MODLIGHT_TP="4")
